@@ -2,7 +2,7 @@
 
 Use sempre que for entregar uma narração do Voice Studio. Com o programa aberto:
 
-    python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao feminina-1 --saida narracao.mp3
+    python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao feminina-jovem --saida narracao.mp3
 
 Troque `--padrao` por `--voz "Minha Voz"` para um perfil, ou por `--amostra` e `--texto-amostra` para uma voz escolhida em [outras-vozes.md](outras-vozes.md).
 

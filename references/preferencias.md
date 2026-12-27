@@ -3,12 +3,12 @@
 Guardam o que se repete de um vídeo para o outro, em `.storyvoz/preferencias.json`, na pasta da pessoa no computador. Nada vai para a internet.
 
     python scripts/preferencias.py mostrar
-    python scripts/preferencias.py guardar voz=feminina-1 tom=animado plataforma=Reels duracao=30
+    python scripts/preferencias.py guardar voz=feminina-jovem tom=animado plataforma=Reels duracao=30
     python scripts/preferencias.py esquecer tom
 
 `esquecer` sem nenhum campo apaga todas.
 
-Campos: `ferramenta`, `voz`, `idioma`, `plataforma`, `duracao`, `tom`, `ritmo`, `publico` e `comercial`. Em `voz`, use o nome da voz padrão (`feminina-1`), de um perfil do Voice Studio ou o ID da ElevenLabs.
+Campos: `ferramenta`, `voz`, `idioma`, `plataforma`, `duracao`, `tom`, `ritmo`, `publico` e `comercial`. Em `voz`, use o nome da voz padrão (`feminina-jovem`), de um perfil do Voice Studio ou o ID da ElevenLabs.
 
 ## Como usar
 

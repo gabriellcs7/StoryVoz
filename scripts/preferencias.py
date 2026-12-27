@@ -8,7 +8,7 @@ from pathlib import Path
 CAMINHO = Path.home() / ".storyvoz" / "preferencias.json"
 CAMPOS = {
     "ferramenta": "elevenlabs ou voicestudio",
-    "voz": "feminina-1, nome do perfil ou ID da voz",
+    "voz": "feminina-jovem, nome do perfil ou ID da voz",
     "idioma": "pt, en, es, fr ou it",
     "plataforma": "por exemplo, Reels",
     "duracao": "em segundos",

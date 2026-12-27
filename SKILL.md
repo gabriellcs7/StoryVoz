@@ -46,7 +46,7 @@ Peça a aprovação do texto antes de gerar qualquer áudio.
 Se a pessoa ainda não disse, ofereça as três opções e **espere a escolha**:
 
 > Como você quer a voz da narração?
-> 1. **Voz padrão da skill:** feminina ou masculina, já escolhidas por soarem melhor. Você pode ouvir antes.
+> 1. **Voz padrão da skill:** duas femininas (jovem e aguda) e duas masculinas (jovem e adulta), já prontas. Você pode ouvir antes.
 > 2. **Criar uma voz no Voice Studio:** a sua própria voz, ou uma que você descrever.
 > 3. **ElevenLabs:** vozes profissionais na internet, com assinatura paga.
 
@@ -81,13 +81,13 @@ Uma resposta vale para a narração em andamento, ou para a fila de roteiros: n�
 
 Leia [references/voicestudio.md](references/voicestudio.md): instalação, licença e solução de problemas. Use a voz escolhida no passo 3:
 
-- **Voz padrão da skill:** `--padrao feminina-1` ou `--padrao masculina-1`.
+- **Voz padrão da skill:** `--padrao` com `feminina-jovem`, `feminina-aguda`, `masculina-jovem` ou `masculina-adulta`. Veja com que tom cada uma combina em [vozes/LEIA-ME.md](vozes/LEIA-ME.md).
 - **Uma voz descrita pela pessoa:** siga [references/outras-vozes.md](references/outras-vozes.md).
 - **A própria voz:** siga [references/clonar-minha-voz.md](references/clonar-minha-voz.md).
 
 Com o programa aberto, gere a narração já conferida:
 
-    python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao feminina-1 --saida narracao.mp3
+    python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao feminina-jovem --saida narracao.mp3
 
 O script grava cada frase pelo menos 3 vezes, mede os defeitos e junta as melhores versões. Veja [references/conferencia.md](references/conferencia.md) para entender o resultado e o que instalar. Fora do português, informe `--idioma`.
 
