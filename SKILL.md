@@ -41,21 +41,27 @@ Ofereça **três opções de gancho** para o começo, seguindo [references/ganch
 
 Peça a aprovação do texto antes de gerar qualquer áudio.
 
-## 3. Escolha a ferramenta
+## 3. Pergunte qual voz usar
 
-Indique primeiro a **ElevenLabs** e pergunte se a pessoa tem assinatura paga. Se ela já disse qual ferramenta quer, siga a escolha dela.
+Se a pessoa ainda não disse, ofereça as três opções e **espere a escolha**:
 
-| Situação | Caminho |
+> Como você quer a voz da narração?
+> 1. **Voz padrão da skill:** feminina ou masculina, já escolhidas por soarem melhor. Você pode ouvir antes.
+> 2. **Criar uma voz no Voice Studio:** a sua própria voz, ou uma que você descrever.
+> 3. **ElevenLabs:** vozes profissionais na internet, com assinatura paga.
+
+| Escolha | Caminho |
 |---|---|
-| Tem assinatura | ElevenLabs: [references/elevenlabs.md](references/elevenlabs.md) |
-| Não tem, e o uso é pessoal | Voice Studio: passo 4 |
-| Quer usar a própria voz, sem fins comerciais | Voice Studio: passo 4 |
-| Não tem, e o uso é comercial | As três opções abaixo |
+| Voz padrão da skill | Mostre os áudios que `python scripts/vozes_prontas.py` lista, para a pessoa ouvir e escolher. Depois, passo 4 |
+| Criar no Voice Studio | Passo 4 |
+| ElevenLabs | [references/elevenlabs.md](references/elevenlabs.md) |
 
-**Sem assinatura e com uso comercial**, explique que o modelo padrão do Voice Studio não permite esse uso e ofereça:
+As opções 1 e 2 dependem do Voice Studio: a voz padrão já vem pronta, mas é ele que a faz falar o roteiro. Diga isso à pessoa. **Só servem para uso não comercial**, por causa da licença do modelo.
+
+**Se o vídeo for comercial**, indique a ElevenLabs. Sem assinatura, ofereça:
 
 1. Assinar um plano pago da ElevenLabs, depois de conferir os termos.
-2. Usar no Voice Studio um modelo que permita uso comercial, com a licença conferida pela própria pessoa.
+2. Usar no Voice Studio um modelo que permita uso comercial, com a licença conferida pela própria pessoa. As vozes padrão não entram aqui.
 3. Gravar a narração com a própria voz, sem IA.
 
 Entregue o roteiro ajustado em qualquer caso.
@@ -73,16 +79,15 @@ Uma resposta vale para a narração em andamento, ou para a fila de roteiros: n�
 
 ## 5. Narre no Voice Studio
 
-Leia [references/voicestudio.md](references/voicestudio.md): instalação, licença e solução de problemas. Depois pergunte qual voz a pessoa prefere, se ela ainda não disse:
+Leia [references/voicestudio.md](references/voicestudio.md): instalação, licença e solução de problemas. Use a voz escolhida no passo 3:
 
-1. **Padrão feminina:** `--genero female`.
-2. **Padrão masculina:** `--genero male`.
-3. **Outra voz:** siga [references/outras-vozes.md](references/outras-vozes.md).
-4. **A própria voz:** siga [references/clonar-minha-voz.md](references/clonar-minha-voz.md).
+- **Voz padrão da skill:** `--padrao feminina-1` ou `--padrao masculina-1`.
+- **Uma voz descrita pela pessoa:** siga [references/outras-vozes.md](references/outras-vozes.md).
+- **A própria voz:** siga [references/clonar-minha-voz.md](references/clonar-minha-voz.md).
 
 Com o programa aberto, gere a narração já conferida:
 
-    python scripts/narrar_conferido.py roteiro.txt --confirmar --genero female --saida narracao.mp3
+    python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao feminina-1 --saida narracao.mp3
 
 O script grava cada frase pelo menos 3 vezes, mede os defeitos e junta as melhores versões. Veja [references/conferencia.md](references/conferencia.md) para entender o resultado e o que instalar. Fora do português, informe `--idioma`.
 

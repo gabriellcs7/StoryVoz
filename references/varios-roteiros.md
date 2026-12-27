@@ -12,9 +12,9 @@ Para quando a pessoa quer narrar uma série de vídeos com a mesma voz.
 
 ## Narrar
 
-    python scripts/narrar_varios.py pasta-dos-roteiros --pasta narracoes --confirmar --genero female
+    python scripts/narrar_varios.py pasta-dos-roteiros --pasta narracoes --confirmar --padrao feminina-1
 
-Aceita as mesmas opções de voz de `narrar_conferido.py`: `--voz`, `--genero`, `--idioma`, `--amostra` com `--texto-amostra`, `--tentativas` e `--rapido`. Rode em segundo plano, se puder.
+Aceita as mesmas opções de voz de `narrar_conferido.py`: `--padrao`, `--voz`, `--idioma`, `--amostra` com `--texto-amostra`, `--tentativas` e `--rapido`. Rode em segundo plano, se puder.
 
 - Depois de cada narração, o script calcula quanto falta.
 - Se um roteiro falhar, os outros continuam.

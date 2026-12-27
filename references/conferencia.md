@@ -2,9 +2,9 @@
 
 Use sempre que for entregar uma narração do Voice Studio. Com o programa aberto:
 
-    python scripts/narrar_conferido.py roteiro.txt --confirmar --genero female --saida narracao.mp3
+    python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao feminina-1 --saida narracao.mp3
 
-Troque `--genero` por `--voz "Minha Voz"` para um perfil, ou por `--amostra` e `--texto-amostra` para uma voz escolhida em [outras-vozes.md](outras-vozes.md).
+Troque `--padrao` por `--voz "Minha Voz"` para um perfil, ou por `--amostra` e `--texto-amostra` para uma voz escolhida em [outras-vozes.md](outras-vozes.md).
 
 ## O que ele faz
 

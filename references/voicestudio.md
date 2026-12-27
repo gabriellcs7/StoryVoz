@@ -28,9 +28,9 @@ Os scripts conversam com o programa aberto, no próprio computador (porta 3900).
 
 ## Vozes padrão
 
-Foram as preferidas em um teste de escuta em português, com uma pessoa. `narrar_conferido.py` grava primeiro uma amostra da voz e a usa em todas as frases, para o timbre não mudar no meio da narração.
+Vêm com a skill, na pasta [vozes](../vozes/LEIA-ME.md), e foram as preferidas em um teste de escuta em português, com uma pessoa. `narrar_conferido.py` usa o áudio delas como referência em todas as frases, para o timbre não mudar no meio da narração.
 
-Se existirem perfis chamados **StoryVoz Feminina** ou **StoryVoz Masculina** no programa, eles são usados no lugar, em português. Para ignorá-los, use `--sem-perfil`.
+Falam português. Em outro idioma, o script grava antes uma amostra nesse idioma, para não carregar o sotaque: o timbre muda e **não passou por teste de escuta**. Peça para a pessoa ouvir com atenção.
 
 ## Se a voz soar robótica
 
