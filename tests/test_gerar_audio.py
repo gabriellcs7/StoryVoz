@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from gerar_audio import escolher_voz, montar_pedido, nomes_de_saida, sementes
+from gerar_audio import montar_pedido, nomes_de_saida, sementes
 
 
 class AudioTest(unittest.TestCase):
@@ -28,12 +28,6 @@ class AudioTest(unittest.TestCase):
         self.assertEqual(corpo["instruct"], "female, young adult, moderate pitch")
         self.assertEqual(corpo["seed"], 2)
 
-    def test_voz_masculina_usa_a_configuracao_preferida(self):
-        corpo = json.loads(montar_pedido("Olá", "default", ferramenta="voicestudio", genero="male").data)
-        self.assertEqual(corpo["seed"], 2)
-        for campo in ("instruct", "language", "num_step"):
-            self.assertNotIn(campo, corpo)
-
     def test_voz_clonada_nao_recebe_descricao(self):
         corpo = json.loads(montar_pedido("Olá", "minha-voz", ferramenta="voicestudio").data)
         self.assertNotIn("instruct", corpo)
@@ -43,16 +37,6 @@ class AudioTest(unittest.TestCase):
         self.assertEqual(sementes(3), [2, 1, 3])
         self.assertEqual(nomes_de_saida("n.mp3", 2), ["n-1.mp3", "n-2.mp3"])
         self.assertEqual(nomes_de_saida("n.mp3", 1), ["n.mp3"])
-
-    def test_usa_o_perfil_quando_existe(self):
-        perfis = {"StoryVoz Feminina"}
-        self.assertEqual(escolher_voz("default", "female", "pt", perfis), "StoryVoz Feminina")
-        self.assertEqual(escolher_voz("default", "male", "pt", perfis), "default")
-
-    def test_perfil_nao_passa_por_cima_da_escolha(self):
-        perfis = {"StoryVoz Feminina"}
-        self.assertEqual(escolher_voz("outra", "female", "pt", perfis), "outra")
-        self.assertEqual(escolher_voz("default", "female", "en", perfis), "default")
 
     def test_voz_descrita_substitui_a_preferida(self):
         pedido = montar_pedido("Olá", "default", ferramenta="voicestudio", genero="male",

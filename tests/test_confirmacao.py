@@ -19,7 +19,7 @@ class ConfirmacaoTest(unittest.TestCase):
                 capture_output=True, encoding="utf-8", cwd=pasta)
 
     def test_pergunta_aparece(self):
-        for script, extras in (("gerar_audio.py", ["--ferramenta", "voicestudio"]),
+        for script, extras in (("gerar_audio.py", ["--ferramenta", "voicestudio", "--descricao", "male"]),
                                ("narrar_conferido.py", []),
                                ("narrar_varios.py", ["--pasta", "saidas"]),
                                ("clonar_voz.py", ["--autorizado"])):
