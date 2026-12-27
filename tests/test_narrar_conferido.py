@@ -66,13 +66,13 @@ class NarrarTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as pasta:
             amostra = Path(pasta) / "voz.wav"
             amostra.write_bytes(b"RIFF-teste")
-            pedido = pedido_com_amostra("Olá", amostra, TEXTO_AMOSTRA["pt"], "pt", 1)
+            pedido = pedido_com_amostra("Olá", amostra, TEXTO_AMOSTRA["es"], "pt", 1)
         self.assertEqual(pedido.full_url, "http://127.0.0.1:3900/generate")
         self.assertIn(b"RIFF-teste", pedido.data)
-        self.assertIn(TEXTO_AMOSTRA["pt"].encode(), pedido.data)
+        self.assertIn(TEXTO_AMOSTRA["es"].encode(), pedido.data)
 
-    def test_ha_amostra_para_cada_idioma(self):
-        self.assertEqual(set(TEXTO_AMOSTRA), {"pt", "en", "es", "fr", "it"})
+    def test_ha_texto_de_amostra_nos_outros_idiomas(self):
+        self.assertEqual(set(TEXTO_AMOSTRA), {"en", "es", "fr", "it"})
 
     def test_apara_o_silencio(self):
         amostras = array.array("h", [0] * 100 + [9000] * 10 + [0] * 100)

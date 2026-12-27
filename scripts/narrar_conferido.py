@@ -28,13 +28,12 @@ import pronuncia
 import roteiro
 import voicestudio
 import volume
+import vozes_prontas
 
 
-# Texto curto que fixa o timbre quando não há perfil de voz. Em português é o
-# mesmo do teste de escuta, para sair a voz que foi aprovada nele.
+# As vozes da skill falam português. Nos outros idiomas, uma amostra gravada na
+# hora, com este texto, fixa o timbre e evita o sotaque.
 TEXTO_AMOSTRA = {
-    "pt": "Para preparar o roteiro, procure a melhor voz e grave o resultado. "
-          "Depois, indica de três a cinco vozes para você ouvir. Quer comparar?",
     "en": "To prepare your script, find the best voice and record the result. "
           "Then listen to a few options and choose your favorite. Ready to compare?",
     "es": "Para preparar el guion, busca la mejor voz y graba el resultado. "
@@ -207,10 +206,8 @@ def narrar_frases(frases, gravar_versao, avaliar_versao, minimo, maximo, ao_conc
 
 def adicionar_opcoes_de_gravacao(parser):
     parser.add_argument("--voz", default="default", help="perfil do Voice Studio")
-    parser.add_argument("--genero", choices=["female", "male"],
-                        help="narração padrão (female se não informar)")
-    parser.add_argument("--sem-perfil", action="store_true",
-                        help="ignora os perfis StoryVoz do Voice Studio")
+    parser.add_argument("--padrao", choices=vozes_prontas.carregar(),
+                        help=f"voz que vem com a skill ({vozes_prontas.PRIMEIRA} se não informar)")
     parser.add_argument("--amostra", metavar="AUDIO",
                         help="áudio de até 20 segundos com a voz a usar")
     parser.add_argument("--texto-amostra", metavar="ARQUIVO",
@@ -224,8 +221,8 @@ def adicionar_opcoes_de_gravacao(parser):
 def conferir_amostra(parser, args):
     if bool(args.amostra) != bool(args.texto_amostra):
         parser.error("use --amostra e --texto-amostra juntos")
-    if args.amostra and args.voz != "default":
-        parser.error("escolha entre --voz e --amostra")
+    if (args.voz != "default") + bool(args.amostra) + bool(args.padrao) > 1:
+        parser.error("escolha só uma voz: --padrao, --voz ou --amostra")
     if args.amostra and not Path(args.amostra).is_file():
         parser.error("não encontrei o áudio de --amostra")
 
@@ -252,8 +249,8 @@ def main():
     conferir_amostra(parser, args)
     if (args.refazer or args.escolher) and not args.aproveitar:
         parser.error("informe a narração anterior em --aproveitar")
-    if args.aproveitar and (args.voz != "default" or args.genero or args.idioma
-                            or args.amostra or args.sem_perfil):
+    if args.aproveitar and (args.voz != "default" or args.padrao or args.idioma
+                            or args.amostra):
         parser.error("--aproveitar já mantém a voz e o idioma da narração anterior")
     if not (args.so_conferir or args.escolher):
         voicestudio.exigir_confirmacao(args.confirmar)
@@ -265,7 +262,9 @@ def main():
         sys.exit(f"Não consegui ler {pronuncia.CAMINHO}: {erro}")
 
     if args.so_conferir or not args.aproveitar:
-        args.genero, args.idioma = args.genero or "female", args.idioma or "pt"
+        args.idioma = args.idioma or "pt"
+        padrao = args.padrao or vozes_prontas.PRIMEIRA
+        args.genero = vozes_prontas.carregar()[padrao]["genero"]
     if args.so_conferir:
         ouvir = carregar_ouvinte(args.modelo, args.baixar_modelo)
         _, problemas = conferir.avaliar(texto, ouvir(args.so_conferir, args.idioma),
@@ -310,15 +309,15 @@ def main():
         falado = roteiro.ler(args.texto_amostra)
         amostra = (Path(args.amostra), pronuncia.aplicar(falado, dicionario))
     voz = args.voz
-    if not (amostra or args.sem_perfil or args.aproveitar):
-        voz = gerar_audio.escolher_voz(voz, args.genero, args.idioma, gerar_audio.listar_perfis())
+    if voz == "default" and not amostra and args.idioma == "pt":
+        amostra = vozes_prontas.amostra(padrao)
 
     reprovadas, novas = [], None
     with tempfile.TemporaryDirectory() as temporaria:
         pasta = Path(temporaria)
         try:
             if voz == "default" and not amostra:
-                # A voz padrão muda de timbre a cada frase; a amostra a mantém igual.
+                # Sem uma amostra, a voz mudaria de timbre a cada frase.
                 amostra = (pasta / "amostra.wav", TEXTO_AMOSTRA[args.idioma])
                 amostra[0].write_bytes(gerar_audio.baixar(
                     pedido_wav(amostra[1], voz, args, gerar_audio.SEMENTE_PADRAO)))

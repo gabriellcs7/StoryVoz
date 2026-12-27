@@ -28,6 +28,11 @@ class ConfirmacaoTest(unittest.TestCase):
                 self.assertEqual(resultado.returncode, 1)
                 self.assertIn("Você quer mesmo usar o Voice Studio?", resultado.stderr)
 
+    def test_aceita_so_uma_voz(self):
+        resultado = self.rodar("narrar_conferido.py", "--confirmar", "--padrao", "masculina-1",
+                               "--voz", "Minha Voz")
+        self.assertIn("só uma voz", resultado.stderr)
+
     def test_amostra_precisa_do_texto(self):
         resultado = self.rodar("narrar_conferido.py", "--confirmar", "--amostra", "x.wav")
         self.assertIn("--texto-amostra juntos", resultado.stderr)

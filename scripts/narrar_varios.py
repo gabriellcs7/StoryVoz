@@ -40,11 +40,9 @@ def separar_parcial(saida):
 
 def opcoes_de_voz(args):
     opcoes = ["--voz", args.voz, "--tentativas", str(args.tentativas)]
-    for nome in ("genero", "idioma", "amostra", "texto_amostra"):
+    for nome in ("padrao", "idioma", "amostra", "texto_amostra"):
         if getattr(args, nome):
             opcoes += ["--" + nome.replace("_", "-"), getattr(args, nome)]
-    if args.sem_perfil:
-        opcoes.append("--sem-perfil")
     return opcoes
 
 

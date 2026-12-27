@@ -44,8 +44,8 @@ class NarrarVariosTest(unittest.TestCase):
         self.assertFalse((self.pasta / "x-frases").exists())
 
     def test_ao_continuar_nao_manda_a_voz_de_novo(self):
-        args = argparse.Namespace(voz="Minha Voz", tentativas=3, genero=None, idioma="en",
-                                  amostra=None, texto_amostra=None, sem_perfil=False, rapido=True)
+        args = argparse.Namespace(voz="Minha Voz", tentativas=3, padrao=None, idioma="en",
+                                  amostra=None, texto_amostra=None, rapido=True)
         comando = narrar_varios.montar_comando("r.txt", "r.mp3", args, None)
         self.assertEqual(comando[-6:], ["--voz", "Minha Voz", "--tentativas", "3", "--idioma", "en"])
         comando = narrar_varios.montar_comando("r.txt", "r.mp3", args, "r-parcial")
