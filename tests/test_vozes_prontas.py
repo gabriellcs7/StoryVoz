@@ -8,10 +8,11 @@ from vozes_prontas import PRIMEIRA, amostra, carregar
 
 
 class VozesProntasTest(unittest.TestCase):
-    def test_ha_voz_feminina_e_masculina(self):
+    def test_ha_duas_vozes_femininas_e_duas_masculinas(self):
         vozes = carregar()
         self.assertIn(PRIMEIRA, vozes)
-        self.assertEqual({v["genero"] for v in vozes.values()}, {"female", "male"})
+        self.assertEqual(sorted(v["genero"] for v in vozes.values()),
+                         ["female", "female", "male", "male"])
 
     def test_cada_voz_tem_audio_e_texto(self):
         for nome in carregar():

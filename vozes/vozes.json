@@ -1,12 +1,22 @@
 {
-  "feminina-1": {
+  "feminina-jovem": {
     "genero": "female",
-    "arquivo": "feminina-1.wav",
-    "texto": "Para preparar o roteiro, procure a melhor voz e grave o resultado. Depois, indica de três a cinco vozes para você ouvir. Quer comparar?"
+    "arquivo": "feminina-jovem.wav",
+    "texto": "Qual voz de I.A. eu uso no meu Reels? Se você já travou nessa escolha, conheça a Story Voz. Gostou? Então, comente: voz."
   },
-  "masculina-1": {
+  "feminina-aguda": {
+    "genero": "female",
+    "arquivo": "feminina-aguda.wav",
+    "texto": "Qual voz de I.A. eu uso no meu Reels? Se você já travou nessa escolha, conheça a Story Voz. Gostou? Então, comente: voz."
+  },
+  "masculina-jovem": {
     "genero": "male",
-    "arquivo": "masculina-1.wav",
-    "texto": "Para preparar o roteiro, procure a melhor voz e grave o resultado. Depois, indica de três a cinco vozes para você ouvir. Quer comparar?"
+    "arquivo": "masculina-jovem.wav",
+    "texto": "Qual voz de I.A. eu uso no meu Reels? Se você já travou nessa escolha, conheça a Story Voz. Gostou? Então, comente: voz."
+  },
+  "masculina-adulta": {
+    "genero": "male",
+    "arquivo": "masculina-adulta.wav",
+    "texto": "Qual voz de I.A. eu uso no meu Reels? Se você já travou nessa escolha, conheça a Story Voz. Gostou? Então, comente: voz."
   }
 }

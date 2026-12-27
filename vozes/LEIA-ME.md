@@ -1,11 +1,13 @@
 # Vozes que vêm com a skill
 
-Escolhidas de ouvido, entre várias versões, por soarem mais naturais em português.
+Quatro vozes em português, escolhidas de ouvido por quem criou a skill.
 
-| Voz | Ouvir |
-|---|---|
-| Feminina 1 | [feminina-1.wav](feminina-1.wav) |
-| Masculina 1 | [masculina-1.wav](masculina-1.wav) |
+| Voz | Combina com | Ouvir |
+|---|---|---|
+| Feminina jovem | Tom leve e próximo | [feminina-jovem.wav](feminina-jovem.wav) |
+| Feminina aguda | Tom mais vivo | [feminina-aguda.wav](feminina-aguda.wav) |
+| Masculina jovem | Conversa informal | [masculina-jovem.wav](masculina-jovem.wav) |
+| Masculina adulta | Tom mais sério, de explicação | [masculina-adulta.wav](masculina-adulta.wav) |
 
 São vozes criadas por IA, sem a gravação de nenhuma pessoa. Para falar o seu roteiro com uma delas, a skill usa o Voice Studio, que imita a amostra.
 

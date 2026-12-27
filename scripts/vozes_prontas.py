@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 PASTA = Path(__file__).resolve().parents[1] / "vozes"
-PRIMEIRA = "feminina-1"
+PRIMEIRA = "feminina-jovem"
 
 
 def carregar():
