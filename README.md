@@ -7,6 +7,7 @@ Skill para o Claude que cria a narração do seu vídeo (Reels, Shorts, TikTok, 
 ## O que ela faz
 
 - **Roteiro:** adapta o texto para a fala, sugere três ganchos e estima a duração.
+- **Vozes prontas:** já vem com uma voz feminina e uma masculina, [escolhidas de ouvido](vozes/LEIA-ME.md).
 - **Escolha da voz:** recomenda vozes da ElevenLabs e monta uma página para ouvir lado a lado.
 - **Narração conferida:** no Voice Studio, grava cada frase várias vezes, mede pronúncia, travamentos e ritmo, e fica com a melhor.
 - **Sua própria voz:** ensina a gravar e cria um perfil com ela, só com autorização de quem é dono da voz.
@@ -56,4 +57,4 @@ A skill não ouve o áudio como uma pessoa. A conferência encontra defeitos que
 
 ## Licença
 
-[MIT](LICENSE). Os modelos de voz e os serviços usados têm as próprias licenças.
+[MIT](LICENSE) para o código. As [vozes prontas](vozes/LEIA-ME.md) são só para uso não comercial, e os modelos de voz e os serviços usados têm as próprias licenças.
