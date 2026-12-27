@@ -6,6 +6,8 @@
 # Arquivos de audio gerados ou baixados
 *.mp3
 *.wav
+# As vozes que vem com a skill sao a excecao
+!vozes/*.wav
 
 # Sistema
 .DS_Store
