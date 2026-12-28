@@ -33,7 +33,7 @@ class VerificarTest(unittest.TestCase):
 
     def test_nunca_mostra_a_chave(self):
         with mock.patch.dict(os.environ, {"ELEVENLABS_API_KEY": "segredo-123"}):
-            pronto, detalhe = verificar.ver_chave()
+            pronto, detalhe = verificar.ver_chave("ELEVENLABS_API_KEY", "x")
         self.assertTrue(pronto)
         self.assertNotIn("segredo", detalhe)
 

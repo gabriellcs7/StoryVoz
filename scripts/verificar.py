@@ -5,6 +5,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import gemini
+import libra
 import transcritor
 import voicestudio
 
@@ -14,6 +16,7 @@ FFMPEG = {
 }.get(sys.platform, "sudo apt install ffmpeg")
 VERSOES = "https://github.com/debpalash/VoiceStudio/releases"
 CHAVES = "https://elevenlabs.io/app/developers/api-keys"
+CHAVES_GOOGLE = "https://aistudio.google.com/apikey"
 ESPACO_VOICE_STUDIO = 10    # GB
 FECHADO = "instalado, mas fechado. Abra o programa."
 
@@ -52,21 +55,34 @@ def ver_voice_studio():
     return False, aviso
 
 
-def ver_chave():
+def ver_libra():
+    if libra.faltando():
+        livre = shutil.disk_usage(Path.home()).free / 1e9
+        return False, (f"falta baixar 1,7 GB; o disco tem {livre:.0f} GB livres. Com o aval da "
+                       "pessoa, rode: python scripts/libra.py baixar")
+    return True, "baixada"
+
+
+def ver_chave(variavel, endereco):
     # Só diz se existe: a chave nunca é mostrada.
-    if os.environ.get("ELEVENLABS_API_KEY"):
+    if os.environ.get(variavel):
         return True, "chave configurada (a validade só aparece no uso)"
-    return False, (f"crie uma chave em {CHAVES} e guarde na variável de ambiente "
-                   "ELEVENLABS_API_KEY. Não cole a chave na conversa.")
+    return False, (f"crie uma chave em {endereco} e guarde na variável de ambiente "
+                   f"{variavel}. Não cole a chave na conversa.")
 
 
 ITENS = {
     "ffmpeg": ver_ffmpeg,
     "Transcritor (faster-whisper)": ver_transcritor,
+    "Vozes da Libra": ver_libra,
+    "Chave do Gemini": lambda: ver_chave(gemini.CHAVE, CHAVES_GOOGLE),
     "Voice Studio": ver_voice_studio,
-    "Chave da ElevenLabs": ver_chave,
+    "Chave da ElevenLabs": lambda: ver_chave("ELEVENLABS_API_KEY", CHAVES),
 }
 USOS = {
+    "libra": ("Narrar com as vozes da Libra",
+              ["ffmpeg", "Transcritor (faster-whisper)", "Vozes da Libra"]),
+    "gemini": ("Narrar com o Google Gemini", ["ffmpeg", "Chave do Gemini"]),
     "voicestudio": ("Narrar com a voz padrão ou a própria voz",
                     ["ffmpeg", "Transcritor (faster-whisper)", "Voice Studio"]),
     "elevenlabs": ("Narrar com a ElevenLabs", ["Chave da ElevenLabs"]),
