@@ -76,7 +76,7 @@ Toda vez que o Voice Studio for escolhido, antes de instalar, abrir, clonar ou g
 
 > Você quer mesmo usar o Voice Studio? Ele pode preencher um bom espaço no seu computador (de 5 a 10 GB) e demora um pouco para gerar as vozes.
 
-- **Sim:** siga para o passo 5 e use `--confirmar` nos comandos. Sem isso, os scripts param e mostram a pergunta.
+- **Sim:** siga para o passo 5 e use `--confirmar` nos comandos. Sem isso, os scripts param e mostram a pergunta. Se a pessoa quiser saber quanto demora: um vídeo de 20 segundos leva de 2 a 5 minutos com placa de vídeo, e bem mais sem ela.
 - **Não:** volte às outras opções do passo 3.
 
 Uma resposta vale para a narração em andamento, ou para a fila de roteiros: não repita a pergunta a cada nova versão do mesmo vídeo.
