@@ -20,3 +20,21 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests
+
+  # Deixa sempre a versão mais nova do pacote para navegador pronta para baixar.
+  pacote:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: testes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/empacotar.py storyvoz.zip
+      - run: |
+          gh release view navegador || gh release create navegador \
+            --title "StoryVoz para navegador" \
+            --notes "Versão leve para o ChatGPT, o Gemini e o Claude no navegador. Veja como instalar no arquivo INSTALAR.md."
+          gh release upload navegador storyvoz.zip --clobber
