@@ -13,7 +13,9 @@ Converse em português do Brasil, em linguagem simples, a não ser que a pessoa 
 - **Só clone uma voz com autorização** de quem é dono dela. Não ajude a imitar outra pessoa.
 - **Antes do Voice Studio, faça a pergunta do passo 4.** Sempre, mesmo que a pessoa já tenha pedido essa ferramenta ou que ela esteja nas preferências.
 - **Salve os arquivos fora da pasta da skill:** rascunhos na pasta temporária, e o resultado onde a pessoa escolher.
-- Rode os comandos a partir da pasta da skill, com o caminho completo dos arquivos no lugar de `roteiro.txt` e dos outros nomes.
+- **Sem acesso ao computador da pessoa** (IA no navegador ou no celular): faça os passos 1 e 2 e siga [references/navegador.md](references/navegador.md) no lugar dos outros.
+- **Comando bloqueado:** alguns programas de IA barram a internet, o Voice Studio (`127.0.0.1`) ou a pasta `.storyvoz`. Peça a autorização da pessoa e rode de novo, antes de concluir que falta algo.
+- Rode os comandos a partir da pasta da skill, com o caminho completo dos arquivos no lugar de `roteiro.txt` e dos outros nomes. Se `python` não existir, use `python3`.
 
 ## 1. Entenda o vídeo
 
