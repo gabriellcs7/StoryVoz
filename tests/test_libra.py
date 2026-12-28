@@ -27,6 +27,11 @@ class LibraTest(unittest.TestCase):
         generos = [voz["genero"] for voz in libra.carregar_vozes().values()]
         self.assertEqual((generos.count("male"), generos.count("female")), (4, 4))
 
+    def test_toda_voz_tem_amostras(self):
+        for nome in libra.carregar_vozes():
+            for idioma in ("pt", "en"):
+                self.assertTrue((libra.VOZES / f"{nome}-{idioma}.mp3").is_file())
+
     def test_continua_o_download_de_onde_parou(self):
         (self.pasta / "x.bin.parcial").write_bytes(b"abc")
         with mock.patch("libra.urllib.request.urlopen", return_value=Resposta(b"def", 206)) as abrir:
