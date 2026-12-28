@@ -14,6 +14,9 @@
 .DS_Store
 Thumbs.db
 
+# Pacote gerado pelo empacotar.py
+storyvoz.zip
+
 # Python
 __pycache__/
 
