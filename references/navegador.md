@@ -4,7 +4,7 @@ Aqui você não alcança o computador da pessoa, então **não consegue gravar a
 
 ## Roteiro
 
-Faça os passos 1 e 2 do `SKILL.md`, sem consultar preferências. Se puder rodar código, `estimar_duracao.py` e `gerar_legendas.py` funcionam sem internet. Se não puder, conte cerca de 5 sílabas por segundo no ritmo normal, mais as pausas, e avise que é uma conta aproximada.
+Faça os passos 1 e 2 do `SKILL.md`, sem consultar preferências. Se puder rodar código, `estimar_duracao.py` e `gerar_legendas.py` funcionam sem internet. Se não puder, divida o número de palavras por 2,5 (ritmo normal) para achar os segundos, e avise que é uma conta aproximada.
 
 ## Voz
 
