@@ -76,7 +76,9 @@ Toda vez que o Voice Studio for escolhido, antes de instalar, abrir, clonar ou g
 
 > Você quer mesmo usar o Voice Studio? Ele pode preencher um bom espaço no seu computador (de 5 a 10 GB) e demora um pouco para gerar as vozes.
 
-- **Sim:** siga para o passo 5 e use `--confirmar` nos comandos. Sem isso, os scripts param e mostram a pergunta. Se a pessoa quiser saber quanto demora: um vídeo de 20 segundos leva de 2 a 5 minutos com placa de vídeo, e bem mais sem ela.
+Antes de perguntar, você pode rodar `python scripts/verificar.py --para voicestudio`, que só consulta o computador. Se o programa já estiver instalado, faça a pergunta mesmo assim e avise que ele já está lá.
+
+- **Sim:** pergunte em qual pasta salvar a narração, se ainda não souber, siga para o passo 5 e use `--confirmar` nos comandos. Sem isso, os scripts param e mostram a pergunta. Se a pessoa quiser saber quanto demora: um vídeo de 20 segundos leva de 2 a 5 minutos com placa de vídeo, e bem mais sem ela.
 - **Não:** volte às outras opções do passo 3.
 
 Uma resposta vale para a narração em andamento, ou para a fila de roteiros: não repita a pergunta a cada nova versão do mesmo vídeo.
@@ -87,7 +89,7 @@ Primeiro veja se está tudo pronto no computador:
 
     python scripts/verificar.py --para voicestudio
 
-Se faltar algo, explique em linguagem simples o que é e como instalar, tudo de uma vez. Instale ou baixe por conta própria só se a pessoa pedir. Rode de novo até aparecer **PRONTO**.
+Se faltar algo, explique em linguagem simples o que é e como instalar, tudo de uma vez. Instale ou baixe por conta própria só se a pessoa pedir. Se aparecer **ABRIR**, peça para a pessoa abrir o Voice Studio e avisar quando ele carregar. Rode de novo até aparecer **PRONTO**.
 
 Leia [references/voicestudio.md](references/voicestudio.md): instalação, licença e solução de problemas. Use a voz escolhida no passo 3:
 
