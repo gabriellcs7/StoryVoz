@@ -1,11 +1,20 @@
 import base64
+import io
 import json
+import math
+import os
+import shutil
+import struct
 import sys
+import tempfile
 import unittest
+import wave
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import gemini
+import gerar_audio
 
 
 class GeminiTest(unittest.TestCase):
@@ -29,6 +38,32 @@ class GeminiTest(unittest.TestCase):
         self.assertEqual(gemini.extrair_audio(json.dumps(resposta)), b"RIFF")
         with self.assertRaisesRegex(ValueError, "sem áudio"):
             gemini.extrair_audio('{"steps": []}')
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "precisa do ffmpeg")
+    def test_gera_do_pedido_ao_mp3(self):
+        som = io.BytesIO()
+        with wave.open(som, "wb") as arquivo:
+            arquivo.setparams((1, 2, 24000, 0, "NONE", ""))
+            arquivo.writeframes(b"".join(struct.pack("<h", int(6000 * math.sin(n / 9)))
+                                         for n in range(48000)))
+        resposta = json.dumps({"steps": [{"content": [
+            {"type": "audio", "data": base64.b64encode(som.getvalue()).decode()}]}]})
+        with tempfile.TemporaryDirectory() as pasta:
+            roteiro, saida = Path(pasta, "r.txt"), Path(pasta, "n.mp3")
+            roteiro.write_text("Olá.", encoding="utf-8")
+            argumentos = ["x", str(roteiro), "--ferramenta", "gemini", "--voz", "Puck",
+                          "--saida", str(saida), "--sem-dicionario"]
+            with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "x"}), \
+                    mock.patch.object(sys, "stdout"), mock.patch.object(sys, "stderr"), \
+                    mock.patch("gerar_audio.baixar", return_value=resposta) as baixar:
+                with mock.patch.object(sys, "argv", argumentos):
+                    with self.assertRaisesRegex(SystemExit, "vai para o Google"):
+                        gerar_audio.main()
+                baixar.assert_not_called()
+                with mock.patch.object(sys, "argv", argumentos + ["--confirmar"]):
+                    gerar_audio.main()
+            self.assertGreater(saida.stat().st_size, 1000)
+            self.assertEqual(len(list(Path(pasta).iterdir())), 2)
 
     def test_explica_o_limite_gratuito(self):
         self.assertIn("lite", gemini.explicar_erro(429))
