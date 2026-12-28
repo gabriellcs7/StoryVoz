@@ -26,11 +26,12 @@ def abrir(narracao):
 class Guardadas:
     """Salva a cada frase pronta, para nada se perder se algo falhar no meio."""
 
-    def __init__(self, pasta, voz, genero, idioma, amostra=None, ritmo="normal"):
+    def __init__(self, pasta, voz, genero, idioma, amostra=None, ritmo="normal",
+                 motor="voicestudio"):
         self.pasta = Path(pasta)
         self.pasta.mkdir(parents=True)
-        self.dados = {"voz": voz, "genero": genero, "idioma": idioma, "ritmo": ritmo, "amostra": None,
-                      "texto_amostra": None, "completa": False, "frases": {}}
+        self.dados = {"motor": motor, "voz": voz, "genero": genero, "idioma": idioma, "ritmo": ritmo,
+                      "amostra": None, "texto_amostra": None, "completa": False, "frases": {}}
         if amostra:
             nome = f"amostra{Path(amostra[0]).suffix}"
             shutil.copyfile(amostra[0], self.pasta / nome)

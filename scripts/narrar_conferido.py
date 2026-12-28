@@ -1,4 +1,4 @@
-"""Narra frase por frase no Voice Studio e só entrega o que passou na conferência.
+"""Narra frase por frase, na Libra ou no Voice Studio, e só entrega o que passou na conferência.
 
 Cada frase é gravada várias vezes, transcrita e medida (pronúncia,
 travamentos, demora e atropelo). Fica a melhor versão de cada uma.
@@ -22,6 +22,7 @@ import conferir
 import estimar_duracao
 import frases_guardadas
 import gerar_audio
+import libra
 import pagina_versoes
 import pronuncia
 import roteiro
@@ -174,6 +175,8 @@ def adicionar_opcoes_de_gravacao(parser):
     parser.add_argument("--voz", default="default", help="perfil do Voice Studio")
     parser.add_argument("--padrao", choices=vozes_prontas.carregar(),
                         help=f"voz que vem com a skill ({vozes_prontas.PRIMEIRA} se não informar)")
+    parser.add_argument("--libra", choices=libra.carregar_vozes(), metavar="VOZ",
+                        help="voz da Libra, sem o Voice Studio: " + ", ".join(libra.carregar_vozes()))
     parser.add_argument("--amostra", metavar="AUDIO",
                         help="áudio de até 20 segundos com a voz a usar")
     parser.add_argument("--texto-amostra", metavar="ARQUIVO",
@@ -188,8 +191,8 @@ def adicionar_opcoes_de_gravacao(parser):
 def conferir_amostra(parser, args):
     if bool(args.amostra) != bool(args.texto_amostra):
         parser.error("use --amostra e --texto-amostra juntos")
-    if (args.voz != "default") + bool(args.amostra) + bool(args.padrao) > 1:
-        parser.error("escolha só uma voz: --padrao, --voz ou --amostra")
+    if (args.voz != "default") + bool(args.amostra) + bool(args.padrao) + bool(args.libra) > 1:
+        parser.error("escolha só uma voz: --libra, --padrao, --voz ou --amostra")
     if args.amostra and not Path(args.amostra).is_file():
         parser.error("não encontrei o áudio de --amostra")
 
@@ -216,10 +219,10 @@ def main():
     conferir_amostra(parser, args)
     if (args.refazer or args.escolher) and not args.aproveitar:
         parser.error("informe a narração anterior em --aproveitar")
-    if args.aproveitar and (args.voz != "default" or args.padrao or args.idioma
+    if args.aproveitar and (args.voz != "default" or args.padrao or args.libra or args.idioma
                             or args.amostra or args.ritmo):
         parser.error("--aproveitar já mantém a voz, o idioma e o ritmo da narração anterior")
-    if not (args.so_conferir or args.escolher):
+    if not (args.so_conferir or args.aproveitar or args.libra):
         voicestudio.exigir_confirmacao(args.confirmar)
 
     texto = roteiro.ler(args.arquivo)
@@ -231,7 +234,8 @@ def main():
     if args.so_conferir or not args.aproveitar:
         args.idioma, args.ritmo = args.idioma or "pt", args.ritmo or "normal"
         padrao = args.padrao or vozes_prontas.PRIMEIRA
-        args.genero = vozes_prontas.carregar()[padrao]["genero"]
+        vozes = libra.carregar_vozes() if args.libra else vozes_prontas.carregar()
+        args.genero = vozes[args.libra or padrao]["genero"]
     if args.so_conferir:
         ouvir = transcritor.carregar_ouvinte(args.modelo, args.baixar_modelo)
         _, problemas = conferir.avaliar(texto, ouvir(args.so_conferir, args.idioma),
@@ -249,6 +253,7 @@ def main():
     if any(not 1 <= numero <= len(itens) for numero in args.refazer):
         sys.exit(f"O roteiro tem {len(itens)} frases. Confira os números em --refazer.")
 
+    motor = "libra" if args.libra else "voicestudio"
     amostra, prontos, pendentes = None, [], [(item, 0) for item in itens]
     if args.aproveitar:
         try:
@@ -261,22 +266,27 @@ def main():
             sys.exit(f"Escolha inválida: {erro}.")
         prontos, pendentes = frases_guardadas.separar(itens, antiga["frases"], args.refazer)
         args.voz, args.genero, args.idioma = antiga["voz"], antiga["genero"], antiga["idioma"]
-        args.ritmo = antiga.get("ritmo", "normal")
+        args.ritmo, motor = antiga.get("ritmo", "normal"), antiga.get("motor", "voicestudio")
         if antiga["amostra"]:
             amostra = (pasta_antiga / antiga["amostra"], antiga["texto_amostra"])
         nada_novo = not (pendentes or args.escolher) and len(prontos) == len(antiga["frases"])
         if nada_novo and antiga.get("completa", True):
             sys.exit("Nada mudou no roteiro. Use --refazer para gravar uma frase de novo.")
     ouvir = None
-    if pendentes:    # trocar de versão não grava nada, então dispensa o Voice Studio
-        voicestudio.exigir_confirmacao(args.confirmar)
+    if pendentes:    # trocar de versão não grava nada, então dispensa os programas de voz
+        if motor == "voicestudio":
+            voicestudio.exigir_confirmacao(args.confirmar)
+        elif libra.faltando():
+            sys.exit(libra.FALTA)
         ouvir = transcritor.carregar_ouvinte(args.modelo, args.baixar_modelo)
+        if motor == "libra":
+            gravar_libra = libra.carregar_narrador()
     elif not shutil.which("ffmpeg"):
         sys.exit("Não encontrei o ffmpeg.")
     if args.amostra:
         falado = roteiro.ler(args.texto_amostra)
         amostra = (Path(args.amostra), pronuncia.aplicar(falado, dicionario))
-    voz = args.voz
+    voz = args.libra or args.voz
     if voz == "default" and not amostra and args.idioma == "pt":
         amostra = vozes_prontas.amostra(padrao)
 
@@ -290,7 +300,7 @@ def main():
                 amostra[0].write_bytes(gerar_audio.baixar(
                     pedido_wav(amostra[1], voz, args, gerar_audio.SEMENTE_PADRAO)))
             novas = frases_guardadas.Guardadas(pasta_frases, voz, args.genero, args.idioma,
-                                                amostra, args.ritmo)
+                                                amostra, args.ritmo, motor)
             for (numero, frase, falada), dados in prontos:
                 versoes = [(pasta_antiga / v["arquivo"], v["problemas"]) for v in dados["versoes"]]
                 novas.guardar(numero, frase, falada, versoes, dados["escolhida"], dados["semente"])
@@ -299,7 +309,10 @@ def main():
             def gravar_versao(pendente, vez):
                 (numero, _, falada), ultima = pendente
                 arquivo = pasta / f"{numero}-{ultima + vez}.wav"
-                gravar(arquivo, falada, args, voz, amostra, ultima + vez)
+                if motor == "libra":
+                    gravar_libra(arquivo, falada, voz, args.idioma, ultima + vez, args.ritmo)
+                else:
+                    gravar(arquivo, falada, args, voz, amostra, ultima + vez)
                 return arquivo
 
             def avaliar_versao(pendente, arquivo):
@@ -324,6 +337,8 @@ def main():
         except OSError as erro:
             if isinstance(erro, urllib.error.HTTPError):
                 aviso = f"O Voice Studio recusou o pedido (HTTP {erro.code}). Confira a voz escolhida."
+            elif motor == "libra":
+                aviso = f"A gravação parou: {erro}"
             else:
                 aviso = voicestudio.SEM_RESPOSTA
             if novas and novas.dados["frases"]:
