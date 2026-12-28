@@ -79,6 +79,12 @@ Uma resposta vale para a narração em andamento, ou para a fila de roteiros: n�
 
 ## 5. Narre no Voice Studio
 
+Primeiro veja se está tudo pronto no computador:
+
+    python scripts/verificar.py --para voicestudio
+
+Se faltar algo, explique em linguagem simples o que é e como instalar, tudo de uma vez. Instale ou baixe por conta própria só se a pessoa pedir. Rode de novo até aparecer **PRONTO**.
+
 Leia [references/voicestudio.md](references/voicestudio.md): instalação, licença e solução de problemas. Use a voz escolhida no passo 3:
 
 - **Voz padrão da skill:** `--padrao` com `feminina-jovem`, `feminina-aguda`, `masculina-jovem` ou `masculina-adulta`. Veja com que tom cada uma combina em [vozes/LEIA-ME.md](vozes/LEIA-ME.md).

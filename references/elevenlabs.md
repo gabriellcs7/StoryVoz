@@ -1,6 +1,6 @@
 # ElevenLabs
 
-Os scripts rodam a partir da pasta da skill. A chave vem da variável de ambiente `ELEVENLABS_API_KEY`: nunca peça que a pessoa a cole na conversa.
+Os scripts rodam a partir da pasta da skill. A chave vem da variável de ambiente `ELEVENLABS_API_KEY`: nunca peça que a pessoa a cole na conversa. Para saber se ela já está configurada, rode `python scripts/verificar.py --para elevenlabs`.
 
 ## Buscar vozes
 

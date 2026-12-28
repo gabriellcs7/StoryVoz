@@ -27,7 +27,7 @@ Funciona em português, inglês, espanhol, francês e italiano.
 
 Depois, em uma conversa nova, peça ao Claude: "me ajude a fazer a narração do meu Reels".
 
-Precisa de Python 3. Alguns recursos pedem mais:
+Precisa de Python 3.10 ou mais novo. Alguns recursos pedem mais. Para ver o que falta no seu computador, peça ao Claude ou rode `python scripts/verificar.py` na pasta da skill:
 
 | Para | Instale |
 |---|---|

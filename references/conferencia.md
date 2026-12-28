@@ -50,6 +50,8 @@ Refaça as legendas depois, porque os tempos mudam.
 
 ## Requisitos
 
+`python scripts/verificar.py --para voicestudio` mostra o que falta e como instalar.
+
 `ffmpeg` e `faster-whisper` (`pip install faster-whisper`). A primeira vez baixa um modelo de cerca de 500 MB: peça o aval da pessoa antes de usar `--baixar-modelo`.
 
 Para medir um áudio pronto, inclusive da ElevenLabs, sem gravar nada:
