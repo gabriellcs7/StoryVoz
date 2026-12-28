@@ -8,7 +8,7 @@ Guardam o que se repete de um vídeo para o outro, em `.storyvoz/preferencias.js
 
 `esquecer` sem nenhum campo apaga todas.
 
-Campos: `ferramenta`, `voz`, `idioma`, `plataforma`, `duracao`, `tom`, `ritmo`, `publico` e `comercial`. Em `voz`, use o nome da voz padrão (`feminina-jovem`), de um perfil do Voice Studio ou o ID da ElevenLabs.
+Campos: `ferramenta`, `voz`, `idioma`, `plataforma`, `duracao`, `tom`, `ritmo`, `publico` e `comercial`. Em `voz`, use o nome da voz padrão (`feminina-jovem`), da Libra (`omar`), do Gemini (`Puck`), de um perfil do Voice Studio ou o ID da ElevenLabs.
 
 ## Como usar
 

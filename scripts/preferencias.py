@@ -7,8 +7,8 @@ from pathlib import Path
 # Fica na pasta da pessoa, fora da skill e fora do repositório.
 CAMINHO = Path.home() / ".storyvoz" / "preferencias.json"
 CAMPOS = {
-    "ferramenta": "elevenlabs ou voicestudio",
-    "voz": "feminina-jovem, nome do perfil ou ID da voz",
+    "ferramenta": "libra, gemini, voicestudio ou elevenlabs",
+    "voz": "feminina-jovem, omar, Puck, nome do perfil ou ID da voz",
     "idioma": "pt, en, es, fr ou it",
     "plataforma": "por exemplo, Reels",
     "duracao": "em segundos",
@@ -18,7 +18,7 @@ CAMPOS = {
     "comercial": "sim ou não",
 }
 OPCOES = {
-    "ferramenta": ("elevenlabs", "voicestudio"),
+    "ferramenta": ("libra", "gemini", "voicestudio", "elevenlabs"),
     "idioma": ("pt", "en", "es", "fr", "it"),
     "ritmo": ("lento", "normal", "rapido"),
     "comercial": ("sim", "não"),
