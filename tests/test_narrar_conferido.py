@@ -6,7 +6,7 @@ import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from narrar_conferido import TEXTO_AMOSTRA, aparar, dividir_frases, juntar, narrar_frases, nivelar, pedido_com_amostra
+from narrar_conferido import TEXTO_AMOSTRA, aparar, calcular_velocidade, dividir_frases, juntar, narrar_frases, nivelar, pedido_com_amostra
 
 
 class NarrarTest(unittest.TestCase):
@@ -61,6 +61,12 @@ class NarrarTest(unittest.TestCase):
 
         with self.assertRaises(OSError):
             narrar_frases(["a"], falhar, None, 2, 4, None)
+
+    def test_ritmo_muda_a_velocidade(self):
+        self.assertEqual(calcular_velocidade("Oi.", "normal"), 1.0)
+        self.assertLess(calcular_velocidade("Oi.", "lento"), 0.9)
+        self.assertGreater(calcular_velocidade("Oi.", "rapido"), 1.1)
+        self.assertLess(calcular_velocidade("Oi?", "normal"), 1.0)
 
     def test_pedido_leva_a_amostra_da_voz(self):
         with tempfile.TemporaryDirectory() as pasta:

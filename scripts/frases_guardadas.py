@@ -26,10 +26,10 @@ def abrir(narracao):
 class Guardadas:
     """Salva a cada frase pronta, para nada se perder se algo falhar no meio."""
 
-    def __init__(self, pasta, voz, genero, idioma, amostra=None):
+    def __init__(self, pasta, voz, genero, idioma, amostra=None, ritmo="normal"):
         self.pasta = Path(pasta)
         self.pasta.mkdir(parents=True)
-        self.dados = {"voz": voz, "genero": genero, "idioma": idioma, "amostra": None,
+        self.dados = {"voz": voz, "genero": genero, "idioma": idioma, "ritmo": ritmo, "amostra": None,
                       "texto_amostra": None, "completa": False, "frases": {}}
         if amostra:
             nome = f"amostra{Path(amostra[0]).suffix}"

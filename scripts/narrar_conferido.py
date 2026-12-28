@@ -19,6 +19,7 @@ import wave
 from pathlib import Path
 
 import conferir
+import estimar_duracao
 import frases_guardadas
 import gerar_audio
 import pagina_versoes
@@ -116,8 +117,15 @@ def pedido_com_amostra(texto, amostra, texto_amostra, idioma, semente, velocidad
                                   method="POST")
 
 
+def calcular_velocidade(texto, ritmo):
+    velocidade = estimar_duracao.RITMOS[ritmo] / estimar_duracao.RITMOS["normal"]
+    if "?" in texto:    # perguntas tendem a sair atropeladas
+        velocidade *= 0.92
+    return round(velocidade, 2)
+
+
 def gravar(destino, texto, args, voz, amostra, semente):
-    velocidade = 0.92 if "?" in texto else 1.0    # perguntas tendem a sair atropeladas
+    velocidade = calcular_velocidade(texto, args.ritmo)
     if amostra:
         pedido = pedido_com_amostra(texto, *amostra, args.idioma, semente, velocidade)
     else:
@@ -171,6 +179,7 @@ def adicionar_opcoes_de_gravacao(parser):
     parser.add_argument("--texto-amostra", metavar="ARQUIVO",
                         help="texto falado em --amostra")
     parser.add_argument("--idioma", choices=["pt", "en", "es", "fr", "it"], help="pt se não informar")
+    parser.add_argument("--ritmo", choices=estimar_duracao.RITMOS, help="normal se não informar")
     parser.add_argument("--tentativas", type=int, choices=range(1, 7), default=3)
     parser.add_argument("--rapido", action="store_true",
                         help="fica com a primeira versão aprovada de cada frase (para rascunhos)")
@@ -208,8 +217,8 @@ def main():
     if (args.refazer or args.escolher) and not args.aproveitar:
         parser.error("informe a narração anterior em --aproveitar")
     if args.aproveitar and (args.voz != "default" or args.padrao or args.idioma
-                            or args.amostra):
-        parser.error("--aproveitar já mantém a voz e o idioma da narração anterior")
+                            or args.amostra or args.ritmo):
+        parser.error("--aproveitar já mantém a voz, o idioma e o ritmo da narração anterior")
     if not (args.so_conferir or args.escolher):
         voicestudio.exigir_confirmacao(args.confirmar)
 
@@ -220,7 +229,7 @@ def main():
         sys.exit(f"Não consegui ler {pronuncia.CAMINHO}: {erro}")
 
     if args.so_conferir or not args.aproveitar:
-        args.idioma = args.idioma or "pt"
+        args.idioma, args.ritmo = args.idioma or "pt", args.ritmo or "normal"
         padrao = args.padrao or vozes_prontas.PRIMEIRA
         args.genero = vozes_prontas.carregar()[padrao]["genero"]
     if args.so_conferir:
@@ -252,6 +261,7 @@ def main():
             sys.exit(f"Escolha inválida: {erro}.")
         prontos, pendentes = frases_guardadas.separar(itens, antiga["frases"], args.refazer)
         args.voz, args.genero, args.idioma = antiga["voz"], antiga["genero"], antiga["idioma"]
+        args.ritmo = antiga.get("ritmo", "normal")
         if antiga["amostra"]:
             amostra = (pasta_antiga / antiga["amostra"], antiga["texto_amostra"])
         nada_novo = not (pendentes or args.escolher) and len(prontos) == len(antiga["frases"])
@@ -279,7 +289,8 @@ def main():
                 amostra = (pasta / "amostra.wav", TEXTO_AMOSTRA[args.idioma])
                 amostra[0].write_bytes(gerar_audio.baixar(
                     pedido_wav(amostra[1], voz, args, gerar_audio.SEMENTE_PADRAO)))
-            novas = frases_guardadas.Guardadas(pasta_frases, voz, args.genero, args.idioma, amostra)
+            novas = frases_guardadas.Guardadas(pasta_frases, voz, args.genero, args.idioma,
+                                                amostra, args.ritmo)
             for (numero, frase, falada), dados in prontos:
                 versoes = [(pasta_antiga / v["arquivo"], v["problemas"]) for v in dados["versoes"]]
                 novas.guardar(numero, frase, falada, versoes, dados["escolhida"], dados["semente"])
