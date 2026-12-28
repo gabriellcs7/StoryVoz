@@ -8,8 +8,10 @@ Skill para o Claude que cria a narração do seu vídeo (Reels, Shorts, TikTok, 
 
 - **Roteiro:** adapta o texto para a fala, sugere três ganchos e estima a duração.
 - **Vozes prontas:** já vem com duas vozes femininas e duas masculinas, [escolhidas de ouvido](vozes/LEIA-ME.md).
+- **Vozes grátis para uso comercial:** oito vozes da [Libra](references/libra.md), em português e inglês, sem chave e sem limite por dia.
+- **Google Gemini:** vozes do Google pela internet, com uso gratuito limitado.
 - **Escolha da voz:** recomenda vozes da ElevenLabs e monta uma página para ouvir lado a lado.
-- **Narração conferida:** no Voice Studio, grava cada frase várias vezes, mede pronúncia, travamentos e ritmo, e fica com a melhor.
+- **Narração conferida:** com a Libra ou o Voice Studio, grava cada frase várias vezes, mede pronúncia, travamentos e ritmo, e fica com a melhor.
 - **Sua própria voz:** ensina a gravar e cria um perfil com ela, só com autorização de quem é dono da voz.
 - **Escolher de ouvido:** uma página mostra as versões de cada frase, para você ficar com a preferida.
 - **Refazer só uma frase:** troca o trecho que não ficou bom e mantém o resto.
@@ -33,17 +35,23 @@ Precisa de Python 3.10 ou mais novo. Alguns recursos pedem mais. Para ver o que 
 |---|---|
 | Legendas sincronizadas e narração em MP3 | [ffmpeg](https://ffmpeg.org/download.html) |
 | Narração conferida | ffmpeg, `pip install faster-whisper` e um modelo de cerca de 500 MB |
+| Vozes da Libra | ffmpeg, `faster-whisper` e o modelo de 1,7 GB, que a skill baixa com o seu aval |
+| Vozes do Gemini | ffmpeg e uma [chave do Google](https://aistudio.google.com/apikey) na variável de ambiente `GEMINI_API_KEY` |
 | Vozes da ElevenLabs | Uma [chave](https://elevenlabs.io/app/developers/api-keys) na variável de ambiente `ELEVENLABS_API_KEY` |
-| Vozes sem assinatura e clonagem | [Voice Studio](https://github.com/debpalash/VoiceStudio) |
+| Vozes padrão e clonagem | [Voice Studio](https://github.com/debpalash/VoiceStudio) |
 
-## ElevenLabs ou Voice Studio?
+## Qual voz escolher?
 
-| | ElevenLabs | Voice Studio |
-|---|---|---|
-| Custo | Plano pago para usar a biblioteca pela API | Sem assinatura |
-| Onde roda | Na internet | No seu computador |
-| Espaço | Nenhum | De 5 a 10 GB |
-| Uso comercial | Conforme o plano | Não, com o modelo padrão |
+| | Libra | Google Gemini | Voice Studio | ElevenLabs |
+|---|---|---|---|---|
+| Custo | Grátis | Grátis, com limite por dia | Grátis | Plano pago para usar a biblioteca pela API |
+| Chave | Não precisa | Precisa | Não precisa | Precisa |
+| Onde roda | No seu computador | Na internet | No seu computador | Na internet |
+| Espaço | 1,7 GB | Nenhum | De 5 a 10 GB | Nenhum |
+| Clonar a própria voz | Não | Não, por esta skill | Sim | Não, por esta skill |
+| Uso comercial | Sim, pela licença Apache 2.0 | Confira os [termos](https://ai.google.dev/gemini-api/terms) | Não, com o modelo padrão | Conforme o plano |
+
+No uso gratuito do Gemini, o Google usa os textos e os áudios para melhorar os produtos dele.
 
 Como o Voice Studio ocupa espaço e demora mais, a skill sempre pergunta antes de usá-lo.
 
@@ -57,4 +65,4 @@ A skill não ouve o áudio como uma pessoa. A conferência encontra defeitos que
 
 ## Licença
 
-[MIT](LICENSE) para o código. As [vozes prontas](vozes/LEIA-ME.md) são só para uso não comercial, e os modelos de voz e os serviços usados têm as próprias licenças.
+[MIT](LICENSE) para o código. As [quatro vozes prontas](vozes/LEIA-ME.md) são só para uso não comercial. A Libra tem licença Apache 2.0. Os modelos de voz e os serviços usados têm as próprias licenças.

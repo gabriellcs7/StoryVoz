@@ -1,5 +1,7 @@
 # Vozes que vêm com a skill
 
+Procurando as oito vozes gratuitas para uso comercial? Veja a [Libra](../references/libra.md).
+
 Quatro vozes em português, escolhidas de ouvido por quem criou a skill.
 
 | Voz | Combina com | Ouvir |
