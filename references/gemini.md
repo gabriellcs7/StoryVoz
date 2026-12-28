@@ -18,7 +18,7 @@ A própria pessoa cria a chave em [aistudio.google.com/apikey](https://aistudio.
 - **Windows:** no menu Iniciar, procure "Editar as variáveis de ambiente para sua conta", clique em Novo e preencha o nome `GEMINI_API_KEY` e a chave.
 - **Mac e Linux:** acrescente `export GEMINI_API_KEY="..."` ao arquivo `~/.zshrc` ou `~/.bashrc`.
 
-Depois, é preciso fechar e abrir o Claude. Confira com `python scripts/verificar.py --para gemini`. Se a conta tiver cobrança ativada, o uso pode ser pago: avise.
+Depois, é preciso fechar e abrir o programa de IA em uso. Confira com `python scripts/verificar.py --para gemini`. Se a conta tiver cobrança ativada, o uso pode ser pago: avise.
 
 ## Vozes
 

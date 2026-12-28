@@ -117,7 +117,7 @@ def montar_pagina(dados, narracao, audio):
 </head>
 <body data-narracao="{html.escape(narracao)}">
 <h1>Escolha as versões</h1>
-<p>Ouça e marque a que soa melhor em cada frase. Depois, copie o pedido e cole na conversa com o Claude.</p>
+<p>Ouça e marque a que soa melhor em cada frase. Depois, copie o pedido e cole na conversa com a IA.</p>
 {blocos}
 <footer><div>
 <textarea id="pedido" rows="2" readonly aria-label="Pedido para colar na conversa"></textarea>
