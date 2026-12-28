@@ -7,9 +7,7 @@ import argparse
 import array
 import collections
 import concurrent.futures
-import importlib.util
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -26,6 +24,7 @@ import gerar_audio
 import pagina_versoes
 import pronuncia
 import roteiro
+import transcritor
 import voicestudio
 import volume
 import vozes_prontas
@@ -97,47 +96,6 @@ def juntar(arquivos, destino, pausa=0.25):
     with wave.open(str(destino), "wb") as audio:
         audio.setparams((1, 2, taxa, 0, "NONE", ""))
         audio.writeframes(saida.tobytes())
-
-
-def carregar_ouvinte(modelo, baixar):
-    """Devolve uma função que transcreve um arquivo em (texto, início, fim, confiança)."""
-    if importlib.util.find_spec("faster_whisper") is None:
-        uv = shutil.which("uv")
-        if uv and not os.environ.get("STORYVOZ_UV"):
-            # O uv roda com o faster-whisper que já estiver guardado, sem baixar nada.
-            os.environ["STORYVOZ_UV"] = "1"
-            base = [uv, "run", "--no-project", "--offline", "--python", "3.12",
-                    "--with", "faster-whisper", "python"]
-            teste = subprocess.run(base + ["-c", "import faster_whisper"], capture_output=True)
-            if teste.returncode == 0:
-                sys.exit(subprocess.run(base + sys.argv).returncode)
-        sys.exit("Para conferir, instale o transcritor: pip install faster-whisper")
-
-    import numpy
-    from faster_whisper import WhisperModel
-
-    if not shutil.which("ffmpeg"):
-        sys.exit("A conferência precisa do ffmpeg.")
-
-    try:
-        whisper = WhisperModel(modelo, device="cpu", compute_type="int8",
-                               local_files_only=not baixar)
-    except Exception as erro:  # a biblioteca usa vários tipos de erro aqui
-        sys.exit(f"Não carreguei o modelo de transcrição ({erro}). "
-                 "Com o aval da pessoa, use --baixar-modelo (cerca de 500 MB).")
-
-    def ouvir(arquivo, idioma):
-        # O ffmpeg decodifica: algumas versões da biblioteca não abrem o arquivo.
-        bruto = subprocess.run(
-            ["ffmpeg", "-v", "error", "-i", str(arquivo), "-ac", "1", "-ar", "16000",
-             "-f", "f32le", "-"], capture_output=True, check=True).stdout
-        # Um pouco de silêncio nas pontas evita perder a primeira e a última palavra.
-        audio = numpy.pad(numpy.frombuffer(bruto, "float32"), (4800, 8000))
-        trechos, _ = whisper.transcribe(audio, language=idioma, word_timestamps=True,
-                                        condition_on_previous_text=False)
-        return [(p.word, p.start, p.end, p.probability) for t in trechos for p in t.words]
-
-    return ouvir
 
 
 def pedido_wav(texto, voz, args, semente, velocidade=1.0):
@@ -240,7 +198,7 @@ def main():
                         help="números das frases a gravar de novo, com --aproveitar")
     parser.add_argument("--escolher", nargs="+", default=[], metavar="N:V",
                         help="usa outra versão já gravada: 2:3 é a frase 2, versão 3")
-    parser.add_argument("--modelo", default="small", help="modelo do faster-whisper")
+    parser.add_argument("--modelo", default=transcritor.MODELO, help="modelo do faster-whisper")
     parser.add_argument("--baixar-modelo", action="store_true")
     parser.add_argument("--so-conferir", metavar="AUDIO",
                         help="só mede um áudio já pronto, sem gravar nada")
@@ -266,7 +224,7 @@ def main():
         padrao = args.padrao or vozes_prontas.PRIMEIRA
         args.genero = vozes_prontas.carregar()[padrao]["genero"]
     if args.so_conferir:
-        ouvir = carregar_ouvinte(args.modelo, args.baixar_modelo)
+        ouvir = transcritor.carregar_ouvinte(args.modelo, args.baixar_modelo)
         _, problemas = conferir.avaliar(texto, ouvir(args.so_conferir, args.idioma),
                                         pronuncia.aplicar(texto, dicionario), args.idioma)
         print("\n".join(problemas) or "Nenhum defeito encontrado.")
@@ -302,7 +260,7 @@ def main():
     ouvir = None
     if pendentes:    # trocar de versão não grava nada, então dispensa o Voice Studio
         voicestudio.exigir_confirmacao(args.confirmar)
-        ouvir = carregar_ouvinte(args.modelo, args.baixar_modelo)
+        ouvir = transcritor.carregar_ouvinte(args.modelo, args.baixar_modelo)
     elif not shutil.which("ffmpeg"):
         sys.exit("Não encontrei o ffmpeg.")
     if args.amostra:
