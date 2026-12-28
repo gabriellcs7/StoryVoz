@@ -1,4 +1,4 @@
-"""Narra vários roteiros seguidos no Voice Studio, um áudio conferido para cada."""
+"""Narra vários roteiros seguidos, na Libra ou no Voice Studio, um áudio conferido para cada."""
 import argparse
 import shutil
 import subprocess
@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 import frases_guardadas
+import libra
 import narrar_conferido
 import roteiro
 import voicestudio
@@ -40,15 +41,16 @@ def separar_parcial(saida):
 
 def opcoes_de_voz(args):
     opcoes = ["--voz", args.voz, "--tentativas", str(args.tentativas)]
-    for nome in ("padrao", "idioma", "ritmo", "amostra", "texto_amostra"):
+    for nome in ("padrao", "libra", "idioma", "ritmo", "amostra", "texto_amostra"):
         if getattr(args, nome):
             opcoes += ["--" + nome.replace("_", "-"), getattr(args, nome)]
     return opcoes
 
 
 def montar_comando(arquivo, saida, args, parcial):
-    comando = [sys.executable, narrar_conferido.__file__, str(arquivo), "--confirmar",
-               "--saida", str(saida)]
+    comando = [sys.executable, narrar_conferido.__file__, str(arquivo), "--saida", str(saida)]
+    if args.confirmar:
+        comando.append("--confirmar")
     if args.rapido:
         comando.append("--rapido")
     # Ao continuar, a voz vem das frases que já estavam prontas.
@@ -69,7 +71,10 @@ def main():
     voicestudio.adicionar_confirmacao(parser)
     args = parser.parse_args()
     narrar_conferido.conferir_amostra(parser, args)
-    voicestudio.exigir_confirmacao(args.confirmar)
+    if not args.libra:
+        voicestudio.exigir_confirmacao(args.confirmar)
+    elif libra.faltando():
+        sys.exit(libra.FALTA)
     try:
         roteiros = listar_roteiros(args.roteiros)
     except ValueError as erro:
@@ -87,7 +92,7 @@ def main():
             print("Já estava pronta.", flush=True)
             prontas.append(f"{saida.name}: já estava pronta")
             continue
-        if not voicestudio.esta_aberto():
+        if not args.libra and not voicestudio.esta_aberto():
             sys.exit(f"{voicestudio.SEM_RESPOSTA}\nO que ficou pronto está guardado: "
                      "rode o mesmo comando para continuar.")
         inicio = time.monotonic()
