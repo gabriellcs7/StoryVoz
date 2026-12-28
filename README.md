@@ -4,6 +4,10 @@
 
 Skill para ChatGPT (Codex), Claude, Gemini, Antigravity, Cursor, GitHub Copilot e outras IAs. Ela cria a narração do seu vídeo (Reels, Shorts, TikTok, YouTube) com voz de IA, do roteiro ao áudio com legendas.
 
+<div align="center">
+  <video src="https://github.com/user-attachments/assets/78809220-f7ec-4d74-bd6e-db629db8592e" width="70%" poster=""> </video>
+</div>
+
 ## O que ela faz
 
 - **Roteiro:** adapta o texto para a fala, sugere três ganchos e estima a duração.
