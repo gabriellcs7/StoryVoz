@@ -26,12 +26,12 @@ Pergunte de uma vez, e só o que ainda não souber:
 1. **Roteiro ou tema.**
 2. **Plataforma e duração:** Reels, Shorts, TikTok ou YouTube, e quantos segundos.
 3. **Público e tom:** por exemplo, animado, calmo, sério ou divertido.
-4. **Idioma e voz:** português, inglês, espanhol, francês ou italiano; feminina, masculina ou a própria.
-5. **Uso comercial:** o vídeo vende, divulga ou monetiza?
+4. **Idioma e voz:** português, inglês, espanhol, francês ou italiano; feminina, masculina ou a própria. De onde vem a voz fica para o passo 3.
+5. **Uso comercial:** o vídeo vende, divulga ou monetiza? Um perfil pessoal também pode ter publi, então pergunte.
 
 ## 2. Prepare o roteiro
 
-Ajuste o texto para a fala com [references/roteiro.md](references/roteiro.md) e escolha o ritmo e o tipo de voz com [references/plataformas.md](references/plataformas.md). Confira a duração:
+Ajuste o texto para a fala, ou escreva a partir do tema, com [references/roteiro.md](references/roteiro.md) e escolha o ritmo e o tipo de voz com [references/plataformas.md](references/plataformas.md). Confira a duração:
 
     python scripts/estimar_duracao.py roteiro.txt --ritmo normal --meta 30
 
@@ -39,20 +39,24 @@ Os ritmos são `lento`, `normal` e `rapido`. `--meta` é a duração desejada em
 
 Ofereça **três opções de gancho** para o começo, seguindo [references/ganchos.md](references/ganchos.md). Dispense se a pessoa disser que o texto está fechado.
 
-Peça a aprovação do texto antes de gerar qualquer áudio.
+Peça a aprovação do texto antes de gerar qualquer áudio. A escolha do gancho e a aprovação podem ir na mesma mensagem.
 
 ## 3. Pergunte qual voz usar
 
-Se a pessoa ainda não disse, ofereça as três opções e **espere a escolha**:
+Rode `python scripts/vozes_prontas.py`, que lista as vozes padrão, com o tom de cada uma e o arquivo de áudio. Ofereça as três opções e **espere a escolha**, a não ser que a pessoa já tenha dito qual delas quer:
 
 > Como você quer a voz da narração?
-> 1. **Voz padrão da skill:** duas femininas (jovem e aguda) e duas masculinas (jovem e adulta), já prontas. Você pode ouvir antes.
+> 1. **Voz padrão da skill:** duas femininas (jovem e aguda) e duas masculinas (jovem e adulta), já prontas.
 > 2. **Criar uma voz no Voice Studio:** a sua própria voz, ou uma que você descrever.
 > 3. **ElevenLabs:** vozes profissionais na internet, com assinatura paga.
+>
+> As opções 1 e 2 usam o Voice Studio, um programa gratuito que ocupa de 5 a 10 GB no computador.
+
+Junto com a pergunta, passe os áudios das vozes padrão, para a pessoa ouvir antes de decidir. Se ela já disse feminina ou masculina, mostre só essas e sugira a que combina com o tom do vídeo.
 
 | Escolha | Caminho |
 |---|---|
-| Voz padrão da skill | Mostre os áudios que `python scripts/vozes_prontas.py` lista, para a pessoa ouvir e escolher. Depois, passo 4 |
+| Voz padrão da skill | Passo 4 |
 | Criar no Voice Studio | Passo 4 |
 | ElevenLabs | [references/elevenlabs.md](references/elevenlabs.md) |
 
@@ -87,7 +91,7 @@ Se faltar algo, explique em linguagem simples o que é e como instalar, tudo de 
 
 Leia [references/voicestudio.md](references/voicestudio.md): instalação, licença e solução de problemas. Use a voz escolhida no passo 3:
 
-- **Voz padrão da skill:** `--padrao` com `feminina-jovem`, `feminina-aguda`, `masculina-jovem` ou `masculina-adulta`. Veja com que tom cada uma combina em [vozes/LEIA-ME.md](vozes/LEIA-ME.md).
+- **Voz padrão da skill:** `--padrao` com `feminina-jovem`, `feminina-aguda`, `masculina-jovem` ou `masculina-adulta`.
 - **Uma voz descrita pela pessoa:** siga [references/outras-vozes.md](references/outras-vozes.md).
 - **A própria voz:** siga [references/clonar-minha-voz.md](references/clonar-minha-voz.md).
 
@@ -95,7 +99,7 @@ Com o programa aberto, gere a narração já conferida:
 
     python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao feminina-jovem --saida narracao.mp3
 
-O script grava cada frase pelo menos 3 vezes, mede os defeitos e junta as melhores versões. Veja [references/conferencia.md](references/conferencia.md) para entender o resultado e o que instalar. Fora do português, informe `--idioma`.
+O script grava cada frase pelo menos 3 vezes, mede os defeitos e junta as melhores versões. Veja [references/conferencia.md](references/conferencia.md) para entender o resultado e o que instalar. Fora do português, informe `--idioma`. Se o ritmo não for o normal, informe `--ritmo`.
 
 **Mais de um roteiro:** siga [references/varios-roteiros.md](references/varios-roteiros.md), que narra todos em sequência.
 

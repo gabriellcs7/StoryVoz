@@ -1,21 +1,25 @@
 {
   "feminina-jovem": {
     "genero": "female",
+    "combina": "tom leve e próximo",
     "arquivo": "feminina-jovem.wav",
     "texto": "Qual voz de I.A. eu uso no meu Reels? Se você já travou nessa escolha, conheça a Story Voz. Gostou? Então, comente: voz."
   },
   "feminina-aguda": {
     "genero": "female",
+    "combina": "tom mais vivo",
     "arquivo": "feminina-aguda.wav",
     "texto": "Qual voz de I.A. eu uso no meu Reels? Se você já travou nessa escolha, conheça a Story Voz. Gostou? Então, comente: voz."
   },
   "masculina-jovem": {
     "genero": "male",
+    "combina": "conversa informal",
     "arquivo": "masculina-jovem.wav",
     "texto": "Qual voz de I.A. eu uso no meu Reels? Se você já travou nessa escolha, conheça a Story Voz. Gostou? Então, comente: voz."
   },
   "masculina-adulta": {
     "genero": "male",
+    "combina": "tom mais sério, de explicação",
     "arquivo": "masculina-adulta.wav",
     "texto": "Qual voz de I.A. eu uso no meu Reels? Se você já travou nessa escolha, conheça a Story Voz. Gostou? Então, comente: voz."
   }

@@ -20,7 +20,7 @@ def amostra(nome):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     for nome, voz in carregar().items():
-        print(f"{nome}: {PASTA / voz['arquivo']}")
+        print(f"{nome} ({voz['combina']}): {PASTA / voz['arquivo']}")
 
 
 if __name__ == "__main__":
