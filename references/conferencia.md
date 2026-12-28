@@ -1,8 +1,10 @@
-# Narração conferida (Voice Studio)
+# Narração conferida (Libra e Voice Studio)
 
-Use sempre que for entregar uma narração do Voice Studio. Com o programa aberto:
+Use sempre que for entregar uma narração da Libra ou do Voice Studio. Com o Voice Studio aberto:
 
     python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao feminina-jovem --saida narracao.mp3
+
+Com a Libra, troque `--confirmar --padrao feminina-jovem` por `--libra omar`. Nela, o `--confirmar` dos exemplos abaixo não é necessário.
 
 Troque `--padrao` por `--voz "Minha Voz"` para um perfil, ou por `--amostra` e `--texto-amostra` para uma voz escolhida em [outras-vozes.md](outras-vozes.md).
 
@@ -13,7 +15,7 @@ Troque `--padrao` por `--voz "Minha Voz"` para um perfil, ou por `--amostra` e `
 3. Transcreve cada gravação e procura pronúncia diferente, travamento, demora, fala arrastada ou atropelada e palavra pouco clara.
 4. Junta as melhores com a mesma pausa e o mesmo volume, perto de -14 LUFS, a referência usada pelas redes.
 
-Conte com cerca de meio minuto por frase com placa de vídeo, e bem mais sem ela. Avise a pessoa antes de começar.
+No Voice Studio, conte com cerca de meio minuto por frase com placa de vídeo, e bem mais sem ela. Avise a pessoa antes de começar.
 
 **Para rascunhos**, acrescente `--rapido`: fica com a primeira versão aprovada de cada frase e leva cerca da metade do tempo. Serve para testar ganchos e ritmo. Na versão final, grave sem ele, para escolher entre três.
 
@@ -37,7 +39,7 @@ Se a pessoa não gostar da frase 3:
 
 - Os números são os que o script mostra ao gravar. Dá para pedir vários: `--refazer 3 5`.
 - Se o texto ou a pronúncia de uma frase mudou, não precisa de `--refazer`: o script grava só o que está diferente.
-- A voz e o idioma continuam os mesmos.
+- A voz, o idioma e o ritmo continuam os mesmos.
 - Se o Voice Studio cair no meio, as frases prontas ficam guardadas: use a pasta em `--aproveitar` para continuar.
 
 Refaça as legendas depois, porque os tempos mudam.
@@ -50,10 +52,10 @@ Refaça as legendas depois, porque os tempos mudam.
 
 ## Requisitos
 
-`python scripts/verificar.py --para voicestudio` mostra o que falta e como instalar.
+`python scripts/verificar.py --para voicestudio` (ou `--para libra`) mostra o que falta e como instalar.
 
 `ffmpeg` e `faster-whisper` (`pip install faster-whisper`). A primeira vez baixa um modelo de cerca de 500 MB: peça o aval da pessoa antes de usar `--baixar-modelo`.
 
-Para medir um áudio pronto, inclusive da ElevenLabs, sem gravar nada:
+Para medir um áudio pronto, inclusive da ElevenLabs ou do Gemini, sem gravar nada:
 
     python scripts/narrar_conferido.py roteiro.txt --so-conferir narracao.mp3
