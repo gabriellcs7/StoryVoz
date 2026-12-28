@@ -8,7 +8,7 @@ from pathlib import Path
 # Fica na pasta da pessoa, fora da skill e fora do repositório.
 CAMINHO = Path.home() / ".storyvoz" / "pronuncia.json"
 # Em português, várias vozes da Libra dizem "skill" como "que eu"; assim, todas acertam.
-LIBRA = {"skill": "isquíl"}
+LIBRA = {"skill": "isquíl", "skills": "isquíls"}
 
 
 def carregar(caminho=CAMINHO):

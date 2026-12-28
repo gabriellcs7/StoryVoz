@@ -20,6 +20,7 @@ class PronunciaTest(unittest.TestCase):
 
     def test_corrige_skill_so_na_libra_em_portugues(self):
         self.assertEqual(aplicar("Conheça a Skill.", para_libra({}, "pt")), "Conheça a isquíl.")
+        self.assertEqual(aplicar("três skills", para_libra({}, "pt")), "três isquíls")
         self.assertEqual(para_libra({}, "en"), {})
         # O que a pessoa ensinou vale mais que a correção pronta.
         self.assertEqual(aplicar("skill", para_libra({"Skill": "squiu"}, "pt")), "squiu")
