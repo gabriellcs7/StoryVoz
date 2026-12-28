@@ -37,6 +37,11 @@ class ConferirTest(unittest.TestCase):
     def test_palavra_pouco_clara(self):
         self.assertIn("pouco clara", self.problemas(confianca=0.1))
 
+    def test_palavra_do_dicionario_entendida_nao_e_defeito(self):
+        ouvidas = [(p, i, c, 0.1 if "skill" in p else f) for p, i, c, f in ouvido("Conheça a skill.")]
+        self.assertIn("pouco clara", str(avaliar("Conheça a skill.", ouvidas)[1]))
+        self.assertEqual(avaliar("Conheça a skill.", ouvidas, "Conheça a isquíl.")[1], [])
+
     def test_silencio(self):
         self.assertEqual(avaliar(TEXTO, [])[0], -100.0)
 

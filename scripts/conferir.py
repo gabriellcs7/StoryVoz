@@ -108,7 +108,12 @@ def avaliar(texto, palavras, falado=None, idioma="pt"):
             problemas.append(f"fala atropelada ({ritmo:.1f} sílabas/s)")
             nota -= ritmo - RITMO_RAPIDO
 
-    fracas = [p[0].strip() for p in palavras if p[3] < CONFIANCA_MINIMA]
+    # Se uma palavra do dicionário foi ouvida com a escrita certa, a pronúncia funcionou:
+    # nomes e termos estrangeiros costumam ter confiança baixa mesmo assim.
+    entendidas = ({som(p, idioma) for p in texto.split()}
+                  - {som(p, idioma) for p in (falado or texto).split()})
+    fracas = [p[0].strip() for p in palavras
+              if p[3] < CONFIANCA_MINIMA and som(p[0], idioma) not in entendidas]
     if fracas:
         problemas.append("palavra pouco clara: " + ", ".join(fracas))
         nota -= 0.3 * len(fracas)
