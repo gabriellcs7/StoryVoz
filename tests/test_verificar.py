@@ -21,6 +21,16 @@ class VerificarTest(unittest.TestCase):
         self.assertIn("[ ] ffmpeg: instale com: x", linhas)
         self.assertTrue(verificar.montar_relatorio(["legendas"], {"ffmpeg": (True, "ok")})[1])
 
+    def test_programa_fechado_nao_aparece_como_falta(self):
+        resultados = {"ffmpeg": (True, "ok"), "Transcritor (faster-whisper)": (True, "ok"),
+                      "Voice Studio": (False, verificar.FECHADO)}
+        linhas, tudo = verificar.montar_relatorio(["voicestudio"], resultados)
+        self.assertFalse(tudo)
+        self.assertTrue(linhas[0].startswith("ABRIR"))
+        resultados["ffmpeg"] = (False, "instale")
+        self.assertTrue(verificar.montar_relatorio(["voicestudio"], resultados)[0][0]
+                        .startswith("FALTA"))
+
     def test_nunca_mostra_a_chave(self):
         with mock.patch.dict(os.environ, {"ELEVENLABS_API_KEY": "segredo-123"}):
             pronto, detalhe = verificar.ver_chave()

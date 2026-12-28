@@ -15,6 +15,7 @@ FFMPEG = {
 VERSOES = "https://github.com/debpalash/VoiceStudio/releases"
 CHAVES = "https://elevenlabs.io/app/developers/api-keys"
 ESPACO_VOICE_STUDIO = 10    # GB
+FECHADO = "instalado, mas fechado. Abra o programa."
 
 
 def pasta_do_voice_studio():
@@ -42,7 +43,7 @@ def ver_voice_studio():
     if voicestudio.esta_aberto():
         return True, "aberto"
     if pasta_do_voice_studio():
-        return False, "instalado, mas fechado. Abra o programa."
+        return False, FECHADO
     livre = shutil.disk_usage(Path.home()).free / 1e9
     aviso = f"não respondeu. Se já instalou, abra o programa. Se não, baixe em {VERSOES}\n"
     aviso += f"Ele pode ocupar de 5 a 10 GB; o disco tem {livre:.0f} GB livres."
@@ -80,7 +81,9 @@ def montar_relatorio(usos, resultados):
         titulo, itens = USOS[uso]
         faltam = [item for item in itens if not resultados[item][0]]
         tudo = tudo and not faltam
-        linhas.append(f"{'PRONTO' if not faltam else 'FALTA '}  {titulo}"
+        so_fechado = faltam and all(resultados[item][1] == FECHADO for item in faltam)
+        estado = "PRONTO" if not faltam else "ABRIR " if so_fechado else "FALTA "
+        linhas.append(f"{estado}  {titulo}"
                       + (f": {', '.join(faltam)}" if faltam else ""))
     linhas.append("")
     for item, (pronto, detalhe) in resultados.items():
