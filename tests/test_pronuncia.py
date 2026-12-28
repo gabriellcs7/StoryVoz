@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from pronuncia import aplicar, carregar, salvar
+from pronuncia import aplicar, carregar, salvar, para_libra
 
 
 class PronunciaTest(unittest.TestCase):
@@ -17,6 +17,12 @@ class PronunciaTest(unittest.TestCase):
 
     def test_nao_troca_o_que_ja_trocou(self):
         self.assertEqual(aplicar("a b", {"a": "b", "b": "c"}), "b c")
+
+    def test_corrige_skill_so_na_libra_em_portugues(self):
+        self.assertEqual(aplicar("Conheça a Skill.", para_libra({}, "pt")), "Conheça a isquíl.")
+        self.assertEqual(para_libra({}, "en"), {})
+        # O que a pessoa ensinou vale mais que a correção pronta.
+        self.assertEqual(aplicar("skill", para_libra({"Skill": "squiu"}, "pt")), "squiu")
 
     def test_salva_e_carrega(self):
         with tempfile.TemporaryDirectory() as pasta:

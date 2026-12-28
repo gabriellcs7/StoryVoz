@@ -7,6 +7,8 @@ from pathlib import Path
 
 # Fica na pasta da pessoa, fora da skill e fora do repositório.
 CAMINHO = Path.home() / ".storyvoz" / "pronuncia.json"
+# Em português, várias vozes da Libra dizem "skill" como "que eu"; assim, todas acertam.
+LIBRA = {"skill": "isquíl"}
 
 
 def carregar(caminho=CAMINHO):
@@ -18,6 +20,14 @@ def carregar(caminho=CAMINHO):
     if not isinstance(dados, dict):
         raise ValueError("o dicionário deve ser um objeto JSON")
     return dados
+
+
+def para_libra(dicionario, idioma):
+    """Soma as correções da Libra; o que a pessoa ensinou vale mais."""
+    if idioma != "pt":
+        return dicionario
+    ensinadas = {escrita.lower() for escrita in dicionario}
+    return {**{e: fala for e, fala in LIBRA.items() if e not in ensinadas}, **dicionario}
 
 
 def salvar(dicionario, caminho=CAMINHO):

@@ -248,25 +248,28 @@ def main():
     for caminho in (saida, pasta_frases):
         if caminho.exists():
             sys.exit(f"{caminho} já existe. Escolha outro nome em --saida.")
-    itens = [(numero, frase, pronuncia.aplicar(frase, dicionario))
-             for numero, frase in enumerate(dividir_frases(texto), 1)]
-    if any(not 1 <= numero <= len(itens) for numero in args.refazer):
-        sys.exit(f"O roteiro tem {len(itens)} frases. Confira os números em --refazer.")
-
     motor = "libra" if args.libra else "voicestudio"
-    amostra, prontos, pendentes = None, [], [(item, 0) for item in itens]
     if args.aproveitar:
         try:
             pasta_antiga, antiga = frases_guardadas.abrir(args.aproveitar)
         except (OSError, ValueError):
             sys.exit("Não encontrei as frases guardadas dessa narração.")
+        args.voz, args.genero, args.idioma = antiga["voz"], antiga["genero"], antiga["idioma"]
+        args.ritmo, motor = antiga.get("ritmo", "normal"), antiga.get("motor", "voicestudio")
+    if motor == "libra":
+        dicionario = pronuncia.para_libra(dicionario, args.idioma)
+    itens = [(numero, frase, pronuncia.aplicar(frase, dicionario))
+             for numero, frase in enumerate(dividir_frases(texto), 1)]
+    if any(not 1 <= numero <= len(itens) for numero in args.refazer):
+        sys.exit(f"O roteiro tem {len(itens)} frases. Confira os números em --refazer.")
+
+    amostra, prontos, pendentes = None, [], [(item, 0) for item in itens]
+    if args.aproveitar:
         try:
             frases_guardadas.escolher(antiga["frases"], args.escolher)
         except ValueError as erro:
             sys.exit(f"Escolha inválida: {erro}.")
         prontos, pendentes = frases_guardadas.separar(itens, antiga["frases"], args.refazer)
-        args.voz, args.genero, args.idioma = antiga["voz"], antiga["genero"], antiga["idioma"]
-        args.ritmo, motor = antiga.get("ritmo", "normal"), antiga.get("motor", "voicestudio")
         if antiga["amostra"]:
             amostra = (pasta_antiga / antiga["amostra"], antiga["texto_amostra"])
         nada_novo = not (pendentes or args.escolher) and len(prontos) == len(antiga["frases"])
