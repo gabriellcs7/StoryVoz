@@ -2,7 +2,7 @@
 
 [![Testes](https://github.com/gabriellcs7/StoryVoz/actions/workflows/testes.yml/badge.svg)](https://github.com/gabriellcs7/StoryVoz/actions/workflows/testes.yml)
 
-Skill para o Claude que cria a narração do seu vídeo (Reels, Shorts, TikTok, YouTube) com voz de IA, do roteiro ao áudio com legendas.
+Skill para ChatGPT (Codex), Claude, Gemini, Antigravity, Cursor, GitHub Copilot e outras IAs. Ela cria a narração do seu vídeo (Reels, Shorts, TikTok, YouTube) com voz de IA, do roteiro ao áudio com legendas.
 
 ## O que ela faz
 
@@ -25,11 +25,19 @@ Funciona em português, inglês, espanhol, francês e italiano.
 
 ## Instalar
 
-    git clone https://github.com/gabriellcs7/StoryVoz.git ~/.claude/skills/storyvoz
+Escolha onde você usa a IA:
 
-Depois, em uma conversa nova, peça ao Claude: "me ajude a fazer a narração do meu Reels".
+| Onde | Como |
+|---|---|
+| Codex, Antigravity, Gemini CLI, Cursor, GitHub Copilot, Windsurf ou OpenCode | `git clone https://github.com/gabriellcs7/StoryVoz.git "$HOME/.agents/skills/storyvoz"` |
+| Claude Code | `git clone https://github.com/gabriellcs7/StoryVoz.git "$HOME/.claude/skills/storyvoz"` |
+| ChatGPT, Gemini ou Claude no navegador | Envie o [storyvoz.zip](https://github.com/gabriellcs7/StoryVoz/releases/download/navegador/storyvoz.zip) na área de skills. Essa versão prepara o roteiro e as legendas, mas **não grava a narração** |
 
-Precisa de Python 3.10 ou mais novo. Alguns recursos pedem mais. Para ver o que falta no seu computador, peça ao Claude ou rode `python scripts/verificar.py` na pasta da skill:
+O [passo a passo](INSTALAR.md) mostra cada caso, como atualizar e quais planos aceitam skills.
+
+Depois, em uma conversa nova, peça: "me ajude a fazer a narração do meu Reels".
+
+Precisa de Python 3.10 ou mais novo. Alguns recursos pedem mais. Para ver o que falta no seu computador, peça à IA ou rode `python scripts/verificar.py` na pasta da skill:
 
 | Para | Instale |
 |---|---|
