@@ -1,6 +1,6 @@
 ---
 name: storyvoz
-description: Cria a narração de um vídeo com voz de IA, do roteiro ao áudio pronto. Ajusta o roteiro, ajuda a escolher a voz (ElevenLabs ou Voice Studio), clona a própria voz da pessoa, confere a narração e faz as legendas. Use quando a pessoa pedir voz, narrador, narração, legenda da narração ou clonagem da própria voz para Reels, Shorts, TikTok, YouTube ou outro vídeo.
+description: Cria a narração de um vídeo com voz de IA, do roteiro ao áudio pronto. Ajusta o roteiro, ajuda a escolher a voz (Libra, Google Gemini, Voice Studio ou ElevenLabs), clona a própria voz da pessoa, confere a narração e faz as legendas. Use quando a pessoa pedir voz, narrador, narração, legenda da narração ou clonagem da própria voz para Reels, Shorts, TikTok, YouTube ou outro vídeo.
 ---
 
 # StoryVoz
@@ -43,30 +43,33 @@ Peça a aprovação do texto antes de gerar qualquer áudio. A escolha do gancho
 
 ## 3. Pergunte qual voz usar
 
-Rode `python scripts/vozes_prontas.py`, que lista as vozes padrão, com o tom de cada uma e o arquivo de áudio. Ofereça as três opções e **espere a escolha**, a não ser que a pessoa já tenha dito qual delas quer:
+Rode `python scripts/vozes_prontas.py` e `python scripts/libra.py`, que listam as vozes, com o tom de cada uma e o arquivo de áudio. Ofereça as opções e **espere a escolha**, a não ser que a pessoa já tenha dito qual delas quer:
 
 > Como você quer a voz da narração?
-> 1. **Voz padrão da skill:** duas femininas (jovem e aguda) e duas masculinas (jovem e adulta), já prontas.
-> 2. **Criar uma voz no Voice Studio:** a sua própria voz, ou uma que você descrever.
-> 3. **ElevenLabs:** vozes profissionais na internet, com assinatura paga.
->
-> As opções 1 e 2 usam o Voice Studio, um programa gratuito que ocupa de 5 a 10 GB no computador.
+> 1. **Voz padrão da skill:** duas femininas e duas masculinas. Usa o Voice Studio, um programa gratuito que ocupa de 5 a 10 GB. Só para vídeos não comerciais.
+> 2. **Libra:** quatro vozes femininas e quatro masculinas, grátis e sem limite, no seu computador. Ocupa 1,7 GB e serve para vídeos comerciais.
+> 3. **Google Gemini:** vozes do Google pela internet, grátis com limite por dia. Precisa de uma chave, e o Google usa os textos para melhorar os produtos dele.
+> 4. **Criar uma voz no Voice Studio:** a sua própria voz, ou uma que você descrever. Só para vídeos não comerciais.
+> 5. **ElevenLabs:** vozes profissionais na internet, com assinatura paga.
 
-Junto com a pergunta, passe os áudios das vozes padrão, para a pessoa ouvir antes de decidir. Se ela já disse feminina ou masculina, mostre só essas e sugira a que combina com o tom do vídeo.
+Junto com a pergunta, passe os áudios das vozes padrão e da Libra, para a pessoa ouvir antes de decidir. Se ela já disse feminina ou masculina, mostre só essas e sugira a que combina com o tom do vídeo.
 
 | Escolha | Caminho |
 |---|---|
 | Voz padrão da skill | Passo 4 |
+| Libra | [references/libra.md](references/libra.md), depois passo 6 |
+| Google Gemini | [references/gemini.md](references/gemini.md), depois passo 6 |
 | Criar no Voice Studio | Passo 4 |
-| ElevenLabs | [references/elevenlabs.md](references/elevenlabs.md) |
+| ElevenLabs | [references/elevenlabs.md](references/elevenlabs.md), depois passo 6 |
 
-As opções 1 e 2 dependem do Voice Studio: a voz padrão já vem pronta, mas é ele que a faz falar o roteiro. Diga isso à pessoa. **Só servem para uso não comercial**, por causa da licença do modelo.
+As opções 1 e 4 dependem do Voice Studio: a voz padrão já vem pronta, mas é ele que a faz falar o roteiro.
 
-**Se o vídeo for comercial**, indique a ElevenLabs. Sem assinatura, ofereça:
+**Se o vídeo for comercial**, não use as opções 1 e 4, por causa da licença do modelo. Ofereça só:
 
-1. Assinar um plano pago da ElevenLabs, depois de conferir os termos.
-2. Usar no Voice Studio um modelo que permita uso comercial, com a licença conferida pela própria pessoa. As vozes padrão não entram aqui.
-3. Gravar a narração com a própria voz, sem IA.
+1. **Libra**, a opção gratuita com licença que permite uso comercial.
+2. **Google Gemini**, explicando o que os termos dizem, como em [references/gemini.md](references/gemini.md).
+3. **ElevenLabs**, em um plano pago que inclua uso comercial.
+4. Gravar a narração com a própria voz, sem IA.
 
 Entregue o roteiro ajustado em qualquer caso.
 
@@ -108,7 +111,7 @@ O script grava cada frase pelo menos 3 vezes, mede os defeitos e junta as melhor
 ## 6. Entregue
 
 - Mostre o arquivo, diga quais frases ficaram marcadas como **CONFERIR** e peça para a pessoa ouvir.
-- **Escolher de ouvido:** ofereça a página `escolher.html`, que fica na pasta `narracao-frases`. A pessoa ouve as versões de cada frase e troca a que quiser, sem gravar de novo.
+- **Escolher de ouvido** (Libra e Voice Studio): ofereça a página `escolher.html`, que fica na pasta `narracao-frases`. A pessoa ouve as versões de cada frase e troca a que quiser, sem gravar de novo.
 - **Nenhuma versão ficou boa:** refaça só essa frase, com `--aproveitar` e `--refazer`, como em [references/conferencia.md](references/conferencia.md).
 - **Palavra falada errado:** ensine a pronúncia com [references/pronuncia.md](references/pronuncia.md) e use `--aproveitar`: só as frases com essa palavra são gravadas de novo.
 - **Legendas**, se a pessoa quiser, feitas a partir do áudio final:
