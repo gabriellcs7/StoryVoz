@@ -1,0 +1,42 @@
+import os
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import verificar
+
+
+class VerificarTest(unittest.TestCase):
+    def test_todo_uso_tem_itens_conhecidos(self):
+        for _, itens in verificar.USOS.values():
+            self.assertLessEqual(set(itens), set(verificar.ITENS))
+
+    def test_relatorio_diz_o_que_falta(self):
+        linhas, tudo = verificar.montar_relatorio(
+            ["legendas"], {"ffmpeg": (False, "instale com: x")})
+        self.assertFalse(tudo)
+        self.assertIn("FALTA   Legendas sincronizadas com o áudio: ffmpeg", linhas)
+        self.assertIn("[ ] ffmpeg: instale com: x", linhas)
+        self.assertTrue(verificar.montar_relatorio(["legendas"], {"ffmpeg": (True, "ok")})[1])
+
+    def test_nunca_mostra_a_chave(self):
+        with mock.patch.dict(os.environ, {"ELEVENLABS_API_KEY": "segredo-123"}):
+            pronto, detalhe = verificar.ver_chave()
+        self.assertTrue(pronto)
+        self.assertNotIn("segredo", detalhe)
+
+    def test_diferencia_fechado_de_nao_instalado(self):
+        with mock.patch("verificar.voicestudio.esta_aberto", return_value=False):
+            with mock.patch("verificar.pasta_do_voice_studio", return_value=Path(".")):
+                self.assertIn("fechado", verificar.ver_voice_studio()[1])
+            with mock.patch("verificar.pasta_do_voice_studio", return_value=None), \
+                    mock.patch("verificar.shutil.disk_usage", return_value=mock.Mock(free=3e9)):
+                aviso = verificar.ver_voice_studio()[1]
+        self.assertIn("5 a 10 GB", aviso)
+        self.assertIn("libere espaço", aviso)
+
+
+if __name__ == "__main__":
+    unittest.main()
