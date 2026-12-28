@@ -77,6 +77,8 @@ def main():
     parser.add_argument("--quantidade", type=int, default=20, help="máximo 100")
     parser.add_argument("--saida", help="salva o resultado em um arquivo JSON")
     args = parser.parse_args()
+    if not 1 <= args.quantidade <= 100:
+        parser.error("--quantidade deve estar entre 1 e 100")
 
     chave = os.environ.get("ELEVENLABS_API_KEY")
     if not chave:

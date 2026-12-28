@@ -1,8 +1,10 @@
+import subprocess
 import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "buscar_vozes.py"
+sys.path.insert(0, str(SCRIPT.parent))
 from buscar_vozes import escolher_amostra, montar_url, resumir
 
 
@@ -57,6 +59,16 @@ class BuscarTest(unittest.TestCase):
         self.assertEqual(escolher_amostra(voz, "es"), ("mexico", "es"))
         self.assertEqual(escolher_amostra(voz, "es", "es-MX"), ("mexico", "es-MX"))
         self.assertEqual(escolher_amostra(voz, "it"), ("principal", "principal"))
+
+    def test_quantidade_fora_do_limite(self):
+        for valor in ("0", "101"):
+            with self.subTest(quantidade=valor):
+                resultado = subprocess.run(
+                    [sys.executable, str(SCRIPT), "--quantidade", valor],
+                    capture_output=True, text=True, encoding="utf-8",
+                )
+                self.assertEqual(resultado.returncode, 2)
+                self.assertIn("entre 1 e 100", resultado.stderr)
 
 
 if __name__ == "__main__":
