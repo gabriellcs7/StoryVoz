@@ -1,30 +1,30 @@
-# Chaves de API nunca vao para o repositorio
+# API keys never go into the repository
 .env
 .env.*
 !.env.example
 
-# Arquivos de audio gerados ou baixados
+# Generated or downloaded audio files
 *.mp3
 *.wav
-# As vozes que vem com a skill sao a excecao
+# Except for the voices that come with the skill
 !voices/*.wav
 !voices/libra/*.mp3
 
-# Sistema
+# System
 .DS_Store
 Thumbs.db
 
-# Pacote gerado pelo build_package.py
+# Package made by build_package.py
 storyvoz.zip
 
 # Python
 __pycache__/
 
-# Gravacoes de voz
+# Voice recordings
 *.m4a
 *.flac
 *.ogg
 
-# Material pessoal: videos, narracoes e roteiros
+# Personal material: videos, narrations and scripts
 reels/
 *.mp4
