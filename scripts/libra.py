@@ -15,7 +15,7 @@ import wave
 from pathlib import Path
 
 import estimar_duracao
-from lingua import tr
+from lingua import atual, tr
 
 VOZES = Path(__file__).resolve().parents[1] / "vozes" / "libra"
 # Fica na pasta da pessoa, fora da skill e fora do repositório.
@@ -125,7 +125,7 @@ def main():
         return
     for nome, voz in carregar_vozes().items():
         genero = tr("feminina") if voz["genero"] == "female" else tr("masculina")
-        print(f"{nome} ({genero}, {tr(voz['combina'])}): {VOZES / f'{nome}-pt.mp3'}")
+        print(f"{nome} ({genero}, {tr(voz['combina'])}): {VOZES / f'{nome}-{atual()}.mp3'}")
     print(FALTA if faltando() else tr("Prontas para usar neste computador."))
 
 
