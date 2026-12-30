@@ -25,6 +25,16 @@ def load(path=PATH):
     return data
 
 
+def for_language(dictionary, language):
+    """What applies to a language: the words taught for all of them and the ones only for it."""
+    common = {written: spoken for written, spoken in dictionary.items() if isinstance(spoken, str)}
+    specific = dictionary.get(language)
+    if not isinstance(specific, dict):
+        return common
+    taught = {written.lower() for written in specific}
+    return {**{w: s for w, s in common.items() if w.lower() not in taught}, **specific}
+
+
 def for_libra(dictionary, language):
     """Adds the Libra corrections; what the person taught takes priority."""
     if language != "pt":
@@ -61,26 +71,38 @@ def main():
     add_action.add_argument("spoken")
     remove_action = actions.add_parser("remove")
     remove_action.add_argument("written")
+    for action in (add_action, remove_action):
+        action.add_argument("--language", choices=["pt", "en", "es", "fr", "it"],
+                            help="only for narrations in this language (default: all)")
     actions.add_parser("list")
     args = parser.parse_args()
 
     dictionary = load()
     if args.action == "list":
         for written, spoken in dictionary.items():
-            print(f"{written} -> {spoken}")
+            if isinstance(spoken, dict):
+                for word, sound in spoken.items():
+                    print(f"{word} -> {sound} (only in {written})")
+            else:
+                print(f"{written} -> {spoken}")
         if not dictionary:
             print("The dictionary is empty.")
         return
     written = args.written.strip()
     if not written:
         sys.exit("Give the word.")
-    previous = [e for e in dictionary if e.lower() == written.lower()]
-    for e in previous:
-        del dictionary[e]
+    words = dictionary.setdefault(args.language, {}) if args.language else dictionary
+    previous = [w for w, spoken in words.items()
+                if w.lower() == written.lower() and isinstance(spoken, str)]
+    for word in previous:
+        del words[word]
     if args.action == "add":
-        dictionary[written] = args.spoken
+        words[written] = args.spoken
     elif not previous:
-        sys.exit(f'"{written}" is not in the dictionary.')
+        where = f' for "{args.language}"' if args.language else ""
+        sys.exit(f'"{written}" is not in the dictionary{where}.')
+    if args.language and not words:
+        del dictionary[args.language]
     save(dictionary)
     print("Dictionary updated.")
 

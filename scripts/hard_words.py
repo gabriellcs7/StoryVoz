@@ -79,7 +79,7 @@ def main():
 
     text = script.read(args.file)
     try:
-        dictionary = pronunciation.load()
+        dictionary = pronunciation.for_language(pronunciation.load(), args.language)
     except (OSError, ValueError) as error:
         sys.exit(f"Could not read {pronunciation.PATH}: {error}")
     words = find(text, args.language, dictionary)

@@ -115,7 +115,8 @@ def main():
     text = script.read(args.file)
     if not args.no_dictionary:
         try:
-            text = pronunciation.apply(text, pronunciation.load())
+            text = pronunciation.apply(
+                text, pronunciation.for_language(pronunciation.load(), args.language))
         except (OSError, ValueError) as error:
             sys.exit(f"Could not read {pronunciation.PATH}: {error}")
     outputs = output_names(args.output, args.variations)

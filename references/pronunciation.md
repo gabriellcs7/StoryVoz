@@ -15,6 +15,7 @@ For each word, use the spelling a reader of the narration's language would prono
 ## The dictionary
 
     python scripts/pronunciation.py add "Nguyen" "Win"
+    python scripts/pronunciation.py add "easter egg" "íster ég" --language pt
     python scripts/pronunciation.py list
     python scripts/pronunciation.py remove "Nguyen"
 
@@ -22,4 +23,5 @@ For each word, use the spelling a reader of the narration's language would prono
 - With Libra, in Portuguese, "skill" is already corrected. If the person teaches another form, theirs is used.
 - The script and the captions keep the correct spelling.
 - After teaching a word, generate the audio again, ask the person to listen and adjust if needed.
-- The dictionary is in `.storyvoz/pronunciation.json`, in the person's folder, and applies to all their videos, in any language. If the same word appears in narrations in different languages, check it in each one.
+- The dictionary is in `.storyvoz/pronunciation.json`, in the person's folder, and applies to all their videos.
+- With `--language`, the word applies only to narrations in that language. Use it for every spelling that imitates another language: "íster ég" helps a Portuguese voice and spoils an English one.

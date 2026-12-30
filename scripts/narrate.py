@@ -242,6 +242,7 @@ def main():
         voices = libra.load_voices() if args.libra else bundled_voices.load()
         args.gender = voices[args.libra or default_voice]["gender"]
     if args.check_only:
+        dictionary = pronunciation.for_language(dictionary, args.language)
         listen = transcriber.load_listener(args.model, args.download_model)
         hard = [word for word, _ in hard_words.find(text, args.language, dictionary)]
         _, problems = check.evaluate(text, listen(args.check_only, args.language),
@@ -263,6 +264,7 @@ def main():
         args.voice, args.gender = previous["voice"], previous["gender"]
         args.language = previous["language"]
         args.pace, engine = previous.get("pace", "normal"), previous.get("engine", "voicestudio")
+    dictionary = pronunciation.for_language(dictionary, args.language)
     if engine == "libra":
         dictionary = pronunciation.for_libra(dictionary, args.language)
     items = [(number, phrase, pronunciation.apply(phrase, dictionary))
