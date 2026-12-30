@@ -14,7 +14,7 @@ SCRIPTS = ("conferir.py", "en.json", "estimar_duracao.py", "gerar_legendas.py", 
 
 def conteudo():
     """Caminho dentro do pacote -> arquivo de origem."""
-    arquivos = [RAIZ / "SKILL.md", *sorted((RAIZ / "references").glob("*.md")),
+    arquivos = [RAIZ / "SKILL.md", *sorted((RAIZ / "references").rglob("*.md")),
                 *(RAIZ / "scripts" / nome for nome in SCRIPTS)]
     itens = {arquivo.relative_to(RAIZ).as_posix(): arquivo for arquivo in arquivos}
     itens["LICENSE.txt"] = RAIZ / "LICENSE"    # sem extensão, pode ser recusado
