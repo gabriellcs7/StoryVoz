@@ -1,24 +1,24 @@
 # Preferences
 
-They keep what repeats from one video to the next, in `.storyvoz/preferencias.json`, in the person's folder on their computer. Nothing goes to the internet.
+They keep what repeats from one video to the next, in `.storyvoz/preferences.json`, in the person's folder on their computer. Nothing goes to the internet.
 
-    python scripts/preferences.py mostrar
-    python scripts/preferences.py guardar voz=nina tom=cheerful plataforma=Reels duracao=30
-    python scripts/preferences.py esquecer tom
+    python scripts/preferences.py show
+    python scripts/preferences.py save voice=nina tone=cheerful platform=Reels duration=30
+    python scripts/preferences.py forget tone
 
-`mostrar` shows them, `guardar` saves and `esquecer` deletes. `esquecer` without any field deletes everything.
+`show` lists them, `save` stores them and `forget` deletes them. `forget` without any field deletes everything.
 
-| Field | Meaning | Accepts |
-|---|---|---|
-| `ferramenta` | tool | `libra`, `gemini`, `voicestudio`, `elevenlabs` |
-| `voz` | voice | a default voice (`young-female`), Libra (`omar`), Gemini (`Puck`), a Voice Studio profile or an ElevenLabs ID |
-| `idioma` | language | `pt`, `en`, `es`, `fr`, `it` |
-| `plataforma` | platform | free text |
-| `duracao` | duration | seconds |
-| `tom` | tone | free text |
-| `ritmo` | pace | `lento`, `normal`, `rapido` |
-| `publico` | audience | free text |
-| `comercial` | commercial use | `sim` (yes), `nao` (no) |
+| Field | Accepts |
+|---|---|
+| `tool` | `libra`, `gemini`, `voicestudio`, `elevenlabs` |
+| `voice` | a default voice (`young-female`), Libra (`omar`), Gemini (`Puck`), a Voice Studio profile or an ElevenLabs ID |
+| `language` | `pt`, `en`, `es`, `fr`, `it` |
+| `platform` | free text |
+| `duration` | seconds |
+| `tone` | free text |
+| `pace` | `slow`, `normal`, `fast` |
+| `audience` | free text |
+| `commercial` | `yes`, `no` |
 
 ## How to use them
 

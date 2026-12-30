@@ -17,13 +17,13 @@ All eight speak Portuguese, English, Spanish, French and Italian. The Portuguese
 
 If Libra is missing, ask for approval first: the download is 1.7 GB, only once.
 
-    python scripts/libra.py baixar
+    python scripts/libra.py download
 
 If the internet drops, run it again: it continues where it stopped. Everything stays in `.storyvoz/libra`, in the person's folder. To uninstall, just delete that folder.
 
 ## Narrate
 
-    python scripts/narrate.py roteiro.txt --libra omar --language en --output narracao.mp3
+    python scripts/narrate.py script.txt --libra omar --language en --output narration.mp3
 
 Don't use `--confirm`, which is only for Voice Studio. The check, the page to choose versions and redoing a single phrase work as in [checked-narration.md](checked-narration.md).
 

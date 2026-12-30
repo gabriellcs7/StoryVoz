@@ -2,7 +2,7 @@
 
 Use it whenever you deliver a narration made with Libra or Voice Studio. With Voice Studio open:
 
-    python scripts/narrate.py roteiro.txt --confirm --preset young-female --language en --output narracao.mp3
+    python scripts/narrate.py script.txt --confirm --preset young-female --language en --output narration.mp3
 
 With Libra, replace `--confirm --preset young-female` with `--libra omar`. It doesn't need the `--confirm` in the examples below.
 
@@ -21,11 +21,11 @@ In Voice Studio, expect about half a minute per phrase with a graphics card, and
 
 ## Choosing by ear
 
-The script's score measures defects, but only the person knows which version sounds best. Next to `narracao.mp3` there is a `narracao-frases` folder, with all the recorded versions and the `escolher.html` page. Open it or show it to the person. There they can listen to the versions of each phrase, select their favorites and copy a request such as "use version 3 for phrase 2".
+The script's score measures defects, but only the person knows which version sounds best. Next to `narration.mp3` there is a `narration-phrases` folder, with all the recorded versions and the `choose.html` page. Open it or show it to the person. There they can listen to the versions of each phrase, select their favorites and copy a request such as "use version 3 for phrase 2".
 
 With the choice:
 
-    python scripts/narrate.py roteiro.txt --reuse narracao.mp3 --choose 2:3 5:1 --output narracao-2.mp3
+    python scripts/narrate.py script.txt --reuse narration.mp3 --choose 2:3 5:1 --output narration-2.mp3
 
 Swapping versions takes seconds: it records nothing and doesn't use Voice Studio. If the person also asks to redo a phrase, add `--redo` and `--confirm` to the same command.
 
@@ -35,7 +35,7 @@ Don't delete the folder: it is what makes it possible to change one part without
 
 If the person doesn't like phrase 3:
 
-    python scripts/narrate.py roteiro.txt --confirm --reuse narracao.mp3 --redo 3 --output narracao-2.mp3
+    python scripts/narrate.py script.txt --confirm --reuse narration.mp3 --redo 3 --output narration-2.mp3
 
 - The numbers are the ones the script shows while recording. You can give several: `--redo 3 5`.
 - If the text or pronunciation of a phrase changed, `--redo` isn't needed: the script records only what is different.
@@ -59,4 +59,4 @@ Make the captions again afterwards, because the times change.
 
 To measure finished audio, including from ElevenLabs or Gemini, without recording anything:
 
-    python scripts/narrate.py roteiro.txt --language en --check-only narracao.mp3
+    python scripts/narrate.py script.txt --language en --check-only narration.mp3

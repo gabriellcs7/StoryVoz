@@ -6,7 +6,7 @@ Use it when the person sends a video without narration. Each line goes in at the
 
 Find out the duration and look at one frame per second:
 
-    ffmpeg -i video.mp4 -vf "fps=1,scale=216:-1,tile=8x4" quadros%d.png
+    ffmpeg -i video.mp4 -vf "fps=1,scale=216:-1,tile=8x4" frames%d.png
 
 Write down the second at which each scene starts. If you can't see images, ask the person for these times. Also ask whether someone already speaks in the video: two voices at once don't work.
 
@@ -20,7 +20,7 @@ One line per scene, with the time in brackets. It can have tenths, and everythin
 
 Start each line a little after the scene appears, and use what is already written on the screen. See whether it fits:
 
-    python scripts/estimate_duration.py roteiro.txt
+    python scripts/estimate_duration.py script.txt
 
 Shorten the lines marked **TOO LONG**. The last one isn't measured, because it depends on the length of the video: check it yourself. Then ask for approval of the text.
 
@@ -28,13 +28,13 @@ Shorten the lines marked **TOO LONG**. The last one isn't measured, because it d
 
 Choose the voice as in step 3 of [SKILL.md](../SKILL.md). It works with Libra and Voice Studio, which record one line at a time:
 
-    python scripts/narrate.py roteiro.txt --libra nina --language en --output narracao.mp3
+    python scripts/narrate.py script.txt --libra nina --language en --output narration.mp3
 
-`narracao.mp3` is only for listening: the times are applied in the next step. Gemini and ElevenLabs record the whole text at once, so they can't be used here. With them, deliver the audio for the person to place in their editor.
+`narration.mp3` is only for listening: the times are applied in the next step. Gemini and ElevenLabs record the whole text at once, so they can't be used here. With them, deliver the audio for the person to place in their editor.
 
 ## 4. Put it on the video
 
-    python scripts/place_on_video.py video.mp4 roteiro.txt narracao.mp3 --output video-narrado.mp4 --captions legendas.srt
+    python scripts/place_on_video.py video.mp4 script.txt narration.mp3 --output narrated-video.mp4 --captions captions.srt
 
 - The original is not changed. Its sound gets lower during the lines; to remove it, use `--mute-original`.
 - **If a line doesn't fit,** the video is not created, and the script says which one and by how much. Sometimes another recorded version fits, and it points out which.

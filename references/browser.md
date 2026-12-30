@@ -21,6 +21,6 @@ Deliver the narration text in a separate block, ready to copy, with only what sh
 
 Once the audio is ready, ask how many seconds it has:
 
-    python scripts/generate_captions.py roteiro.txt --duration 30 --output legendas.srt
+    python scripts/generate_captions.py script.txt --duration 30 --output captions.srt
 
 The times are approximate: ask the person to check them in the video editor.

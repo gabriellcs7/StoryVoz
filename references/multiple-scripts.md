@@ -12,7 +12,7 @@ For when the person wants to narrate a series of videos with the same voice.
 
 ## Narrate
 
-    python scripts/narrate_batch.py scripts-folder --folder narracoes --confirm --preset young-female --language en
+    python scripts/narrate_batch.py scripts-folder --folder narrations --confirm --preset young-female --language en
 
 With Libra, replace `--confirm --preset young-female` with `--libra omar`. Gemini can't be used in the queue, because of the daily limit.
 
@@ -25,4 +25,4 @@ It accepts the same voice options as `narrate.py`: `--libra`, `--preset`, `--voi
 
 ## Deliver
 
-Show the list in the summary and point out the narrations with phrases to **CHECK**. Each one has its own page to choose versions, in the `name-frases` folder.
+Show the list in the summary and point out the narrations with phrases to **CHECK**. Each one has its own page to choose versions, in the `name-phrases` folder.

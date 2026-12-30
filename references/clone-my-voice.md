@@ -28,7 +28,7 @@ Only use `--authorized` after the person confirms. If they said a different text
 
 ## 3. Generate with the cloned voice
 
-    python scripts/narrate.py roteiro.txt --confirm --voice "My Voice" --language en --output narracao.mp3
+    python scripts/narrate.py script.txt --confirm --voice "My Voice" --language en --output narration.mp3
 
 Ask the person to listen. If it doesn't sound like them, record again in a quieter place and create another profile.
 

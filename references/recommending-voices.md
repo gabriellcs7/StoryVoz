@@ -2,7 +2,7 @@
 
 Suggest 3 to 5 voices, from best to worst. For each one:
 
-- **Name** and **sample** (`preview_url`). Look at `origem_amostra` (where the sample comes from): if it is only the language (such as `en` or `es`), warn that the accent may not be the desired one; if it is `principal`, warn that the sample may be in another language
+- **Name** and **sample** (`preview_url`). Look at `sample_source` (where the sample comes from): if it is only the language (such as `en` or `es`), warn that the accent may not be the desired one; if it is `main`, warn that the sample may be in another language
 - **Why it fits** this video
 - **Cost:** if `rate` is greater than 1, the voice uses more credits
 - **Free plan:** report what `free_users_allowed` says

@@ -14,7 +14,7 @@ The commands in this example were really run, on a 10-second test video. The num
 
 **Check that it fits,** before asking for approval:
 
-    python scripts/estimate_duration.py roteiro.txt
+    python scripts/estimate_duration.py script.txt
 
     1. speech takes about 1.5s, 2.7s available
     2. speech takes about 2.3s, 4.0s available
@@ -24,7 +24,7 @@ Once recorded, the lines took 1.6, 2.2 and 1.6 seconds. The estimate can be a li
 
 **Record:**
 
-    python scripts/narrate.py roteiro.txt --libra nina --language en --output narracao.mp3
+    python scripts/narrate.py script.txt --libra nina --language en --output narration.mp3
 
     ok       1. Something smells like cake!
     ok       2. Fresh carrot cake, every afternoon.
@@ -32,7 +32,7 @@ Once recorded, the lines took 1.6, 2.2 and 1.6 seconds. The estimate can be a li
 
 **Put it on the video:**
 
-    python scripts/place_on_video.py video.mp4 roteiro.txt narracao.mp3 --output video-narrado.mp4 --captions legendas.srt
+    python scripts/place_on_video.py video.mp4 script.txt narration.mp3 --output narrated-video.mp4 --captions captions.srt
 
 The new video kept the same 10 seconds and the same picture.
 

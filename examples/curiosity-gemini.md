@@ -23,10 +23,10 @@ It shows the expected path. It was not recorded, because Gemini needs each perso
 
 **Record,** after a yes:
 
-    python scripts/generate_audio.py roteiro.txt --tool gemini --voice Puck --style "curious and upbeat" --confirm --output narracao.mp3
+    python scripts/generate_audio.py script.txt --tool gemini --voice Puck --style "curious and upbeat" --confirm --output narration.mp3
 
 **Check the audio,** without using another recording:
 
-    python scripts/narrate.py roteiro.txt --language en --check-only narracao.mp3
+    python scripts/narrate.py script.txt --language en --check-only narration.mp3
 
 **Deliver:** show the audio, mention any defects found, and ask the person to listen. Each new recording uses the daily limit: ask before redoing it.

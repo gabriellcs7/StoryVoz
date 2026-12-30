@@ -14,15 +14,15 @@ Ask how the person imagines the voice and turn it into these terms, separated by
 
 ## 2. Generate short options
 
-Save two or three sentences from the script in `amostra.txt`, 5 to 15 seconds of speech:
+Save two or three sentences from the script in `sample.txt`, 5 to 15 seconds of speech:
 
-    python scripts/generate_audio.py amostra.txt --tool voicestudio --confirm --language en --description "male, middle-aged, low pitch" --variations 3 --output opcao.mp3
+    python scripts/generate_audio.py sample.txt --tool voicestudio --confirm --language en --description "male, middle-aged, low pitch" --variations 3 --output option.mp3
 
-Ask the person to listen to `opcao-1`, `opcao-2` and `opcao-3`. If they don't like any, change the description or add `--seed 10`.
+Ask the person to listen to `option-1`, `option-2` and `option-3`. If they don't like any, change the description or add `--seed 10`.
 
 ## 3. Narrate with the chosen one
 
-    python scripts/narrate.py roteiro.txt --confirm --language en --sample opcao-2.mp3 --sample-text amostra.txt --output narracao.mp3
+    python scripts/narrate.py script.txt --confirm --language en --sample option-2.mp3 --sample-text sample.txt --output narration.mp3
 
 The whole narration imitates the chosen option. Keep both sample files: they can be used for the next videos.
 

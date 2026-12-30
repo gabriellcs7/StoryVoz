@@ -33,7 +33,7 @@ They all speak several languages, and Gemini recognizes the language of the text
 
 ## Narrate
 
-    python scripts/generate_audio.py roteiro.txt --tool gemini --voice Puck --output narracao.mp3
+    python scripts/generate_audio.py script.txt --tool gemini --voice Puck --output narration.mp3
 
 Without `--confirm`, the script only shows the warning. Add it after the person agrees.
 
@@ -43,6 +43,6 @@ Without `--confirm`, the script only shows the warning. Add it after the person 
 
 Measure the result, without spending anything else:
 
-    python scripts/narrate.py roteiro.txt --language en --check-only narracao.mp3
+    python scripts/narrate.py script.txt --language en --check-only narration.mp3
 
 If something comes out wrong, adjust the text or the [pronunciation](pronunciation.md) and ask before using another recording.
