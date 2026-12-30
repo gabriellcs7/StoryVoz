@@ -22,8 +22,8 @@ Supported narration languages: **Portuguese**, **English**, **Spanish**, **Frenc
 ## What It Does
 
 - **Script adaptation & hooks:** Rewrites text for natural speech, suggests three opening hooks, and estimates spoken duration against your target length (`lento`, `normal`, or `rapido` pacing).
-- **Bundled sample voices:** Ships with 4 Portuguese reference voices (2 female, 2 male) [picked by ear](vozes/LEIA-ME.md) for non-commercial use through Voice Studio.
-- **Commercial-safe local voices (Libra):** Includes 8 voices (4 female, 4 male) from [Libra-TTS](references/libra.md) that run locally with no API key, no daily cap, and an Apache 2.0 license. Samples in Portuguese and English are included in [`vozes/libra/`](vozes/libra).
+- **Bundled sample voices:** Ships with 4 Portuguese reference voices (2 female, 2 male) [picked by ear](voices/README.md) for non-commercial use through Voice Studio.
+- **Commercial-safe local voices (Libra):** Includes 8 voices (4 female, 4 male) from [Libra-TTS](references/libra.md) that run locally with no API key, no daily cap, and an Apache 2.0 license. Samples in Portuguese and English are included in [`voices/libra/`](voices/libra).
 - **Google Gemini voices:** Supports cloud TTS via Google's Gemini API, with a limited free tier and tone/pacing instructions.
 - **ElevenLabs voice discovery:** Searches ElevenLabs voices by language, accent, and gender, and generates a side-by-side HTML comparison page (`vozes.html`) to listen before spending credits.
 - **Quality-checked narration:** With Libra or Voice Studio, generates multiple takes per sentence (3 by default, up to 6 if none pass), transcribes them with `faster-whisper`, checks for pronunciation mismatches, mid-sentence stutters, long pauses, unclear words, questions that sound like statements, and pacing issues, then stitches the best takes together.
@@ -50,7 +50,7 @@ When triggered (for example: *"help me make a voiceover for my Reel"*), the assi
 5. **Generate & verify** — Runs `verificar.py` to confirm prerequisites, then generates multi-take narration with Libra or Voice Studio (or single-take narration with Gemini/ElevenLabs).
 6. **Deliver & refine** — Reports any sentences flagged `CHECK` (`CONFERIR`), points you to `escolher.html` to audition takes, handles targeted retakes or pronunciation fixes, creates `.srt` subtitles if requested, and offers to save preferences.
 
-See the worked examples (in Portuguese): a [café Reel script](exemplos/reels-cafeteria.md), a [finished video narrated with Libra](exemplos/video-cafeteria-libra.md), a [Short with Google Gemini](exemplos/curiosidade-gemini.md), and [your own voice](exemplos/voz-propria.md).
+See the worked examples: a [café Reel script](examples/cafe-reel.md), a [finished video narrated with Libra](examples/cafe-video-libra.md), a [Short with Google Gemini](examples/curiosity-gemini.md), and [your own voice](examples/own-voice.md).
 
 ---
 
@@ -74,7 +74,7 @@ See the worked examples (in Portuguese): a [café Reel script](exemplos/reels-ca
 <details>
 <summary><strong>Libra (8 local voices, commercial-safe, Apache 2.0)</strong></summary>
 
-All 8 voices speak Portuguese, English, Spanish, French, and Italian. Preview clips in Portuguese and English are in [`vozes/libra/`](vozes/libra).
+All 8 voices speak Portuguese, English, Spanish, French, and Italian. Preview clips in Portuguese and English are in [`voices/libra/`](voices/libra).
 
 | Male | Profile | Female | Profile |
 |---|---|---|---|
@@ -102,14 +102,14 @@ All voices are multilingual and auto-detect the script language. See the [offici
 <details>
 <summary><strong>Bundled StoryVoz Samples (4 Portuguese voices, non-commercial, via Voice Studio)</strong></summary>
 
-Generated with OmniVoice (`CC-BY-NC`) — no real person's recording was used. Full details in [`vozes/LEIA-ME.md`](vozes/LEIA-ME.md).
+Generated with OmniVoice (`CC-BY-NC`) — no real person's recording was used. Full details in [`voices/README.md`](voices/README.md).
 
 | Voice ID | Best for | Sample |
 |---|---|---|
-| `feminina-jovem` | Light, approachable tone | [feminina-jovem.wav](vozes/feminina-jovem.wav) |
-| `feminina-aguda` | Bright, energetic tone | [feminina-aguda.wav](vozes/feminina-aguda.wav) |
-| `masculina-jovem` | Casual, conversational | [masculina-jovem.wav](vozes/masculina-jovem.wav) |
-| `masculina-adulta` | Serious, explanatory tone | [masculina-adulta.wav](vozes/masculina-adulta.wav) |
+| `young-female` | Light, approachable tone | [young-female.wav](voices/young-female.wav) |
+| `bright-female` | Bright, energetic tone | [bright-female.wav](voices/bright-female.wav) |
+| `young-male` | Casual, conversational | [young-male.wav](voices/young-male.wav) |
+| `adult-male` | Serious, explanatory tone | [adult-male.wav](voices/adult-male.wav) |
 </details>
 
 ---
@@ -204,7 +204,7 @@ python scripts/libra.py baixar
 python scripts/narrar_conferido.py script.txt --libra omar --idioma en --saida narration.mp3
 
 # Narrate and verify with Voice Studio (--confirmar required after user consent)
-python scripts/narrar_conferido.py script.txt --confirmar --padrao feminina-jovem --idioma en --saida narration.mp3
+python scripts/narrar_conferido.py script.txt --confirmar --padrao young-female --idioma en --saida narration.mp3
 
 # Swap specific sentence takes after listening to narration-frases/escolher.html
 python scripts/narrar_conferido.py script.txt --aproveitar narration.mp3 --escolher 2:3 5:1 --saida narration-2.mp3
@@ -260,11 +260,11 @@ python scripts/preferencias.py esquecer tom
 StoryVoz/
 ├── .github/workflows/
 │   └── testes.yml              # CI matrix (Ubuntu & Windows, Python 3.10 & 3.x) + browser zip release
-├── exemplos/
-│   ├── curiosidade-gemini.md   # Worked example: Short narrated with Google Gemini
-│   ├── reels-cafeteria.md      # Worked example: commercial coffee shop Reel
-│   ├── video-cafeteria-libra.md # Worked example: finished video narrated with Libra
-│   └── voz-propria.md          # Worked example: cloning your own voice
+├── examples/
+│   ├── curiosity-gemini.md     # Worked example: Short narrated with Google Gemini
+│   ├── cafe-reel.md            # Worked example: commercial coffee shop Reel
+│   ├── cafe-video-libra.md     # Worked example: finished video narrated with Libra
+│   └── own-voice.md            # Worked example: cloning your own voice
 ├── references/                 # 17 focused guides read on demand by the AI assistant
 │   ├── voice-cloning.md             # Voice cloning consent policy
 │   ├── clone-my-voice.md     # Recording & cloning workflow
@@ -311,9 +311,9 @@ StoryVoz/
 │   ├── volume.py               # ffmpeg -14 LUFS loudness normalization
 │   └── vozes_prontas.py        # List bundled reference voices
 ├── tests/                      # unittest modules
-├── vozes/
-│   ├── LEIA-ME.md              # Guide & licensing note for bundled voices
-│   ├── vozes.json              # Metadata for the 4 bundled voices
+├── voices/
+│   ├── README.md               # Guide & licensing note for bundled voices
+│   ├── voices.json             # Metadata for the 4 bundled voices
 │   ├── *.wav                   # 4 Portuguese reference voice samples
 │   └── libra/                  # Metadata & PT/EN preview clips for 8 Libra voices
 ├── INSTALL.md                  # Step-by-step installation guide (English)
@@ -355,7 +355,7 @@ GitHub Actions ([`.github/workflows/testes.yml`](.github/workflows/testes.yml)) 
 ## License
 
 - **Source code:** [MIT License](LICENSE).
-- **4 bundled reference voices (`vozes/*.wav`):** Generated with OmniVoice (**CC-BY-NC**, non-commercial use only). They are not covered by the MIT license.
+- **4 bundled reference voices (`voices/*.wav`):** Generated with OmniVoice (**CC-BY-NC**, non-commercial use only). They are not covered by the MIT license.
 - **Libra-TTS voices & model:** [Apache 2.0](https://huggingface.co/Ekam/Libra-TTS) (allows commercial use).
 - **Third-party services & models:** Voice Studio (`AGPL-3.0` app; individual models carry separate licenses), Google Gemini, and ElevenLabs are each governed by their own terms and licenses.
 
