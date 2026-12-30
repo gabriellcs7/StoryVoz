@@ -2,14 +2,12 @@
 import re
 import subprocess
 
-from lingua import tr
-
 
 def ler_pausas(saida):
     """Lê a saída do filtro silencedetect do ffmpeg: duração e silêncios."""
     achado = re.search(r"Duration: (\d+):(\d+):([\d.]+)", saida)
     if not achado:
-        raise ValueError(tr("não consegui ler a duração do áudio"))
+        raise ValueError("could not read the audio duration")
     horas, minutos, segundos = achado.groups()
     duracao = int(horas) * 3600 + int(minutos) * 60 + float(segundos)
     inicios = [max(0.0, float(x)) for x in re.findall(r"silence_start: (-?[\d.]+)", saida)]

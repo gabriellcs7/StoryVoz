@@ -1,4 +1,4 @@
-"""Busca vozes na biblioteca da ElevenLabs (GET /v1/shared-voices)."""
+"""Searches for voices in the ElevenLabs library (GET /v1/shared-voices)."""
 import argparse
 import json
 import os
@@ -6,8 +6,6 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-
-from lingua import tr
 
 URL = "https://api.elevenlabs.io/v1/shared-voices"
 IDIOMAS = {
@@ -55,14 +53,14 @@ def escolher_amostra(voz, idioma="pt", local=None):
             return item["preview_url"], local
     if amostras:
         return amostras[0]["preview_url"], idioma
-    return voz.get("preview_url"), "principal"
+    return voz.get("preview_url"), "main"
 
 
 def resumir(resposta, idioma="pt", local=None):
     resumo = []
     for voz in resposta["voices"]:
         item = {campo: voz.get(campo) for campo in CAMPOS}
-        item["preview_url"], item["origem_amostra"] = escolher_amostra(voz, idioma, local)
+        item["preview_url"], item["sample_source"] = escolher_amostra(voz, idioma, local)
         resumo.append(item)
     return resumo
 
@@ -70,21 +68,21 @@ def resumir(resposta, idioma="pt", local=None):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=tr(__doc__))
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--language", choices=IDIOMAS, default="pt")
-    parser.add_argument("--locale", help=tr('por exemplo: en-US; use "" para não filtrar'))
+    parser.add_argument("--locale", help='for example: en-US; use "" for no filter')
     parser.add_argument("--gender", choices=["male", "female"])
-    parser.add_argument("--age", help=tr("por exemplo: young"))
-    parser.add_argument("--search", help=tr("termo livre"))
-    parser.add_argument("--limit", type=int, default=20, help=tr("máximo 100"))
-    parser.add_argument("--output", help=tr("salva o resultado em um arquivo JSON"))
+    parser.add_argument("--age", help="for example: young")
+    parser.add_argument("--search", help="free text")
+    parser.add_argument("--limit", type=int, default=20, help="maximum 100")
+    parser.add_argument("--output", help="saves the result to a JSON file")
     args = parser.parse_args()
     if not 1 <= args.limit <= 100:
-        parser.error(tr("--limit deve estar entre 1 e 100"))
+        parser.error("--limit must be between 1 and 100")
 
     chave = os.environ.get("ELEVENLABS_API_KEY")
     if not chave:
-        sys.exit(tr("Defina a variável de ambiente ELEVENLABS_API_KEY."))
+        sys.exit("Set the ELEVENLABS_API_KEY environment variable.")
 
     url = montar_url(args.language, args.locale, args.gender, args.age,
                      args.search, args.limit)
@@ -93,15 +91,15 @@ def main():
         with urllib.request.urlopen(pedido, timeout=30) as resposta:
             dados = json.load(resposta)
     except urllib.error.HTTPError as erro:
-        sys.exit(tr("A ElevenLabs recusou a busca (HTTP {code}).", code=erro.code))
+        sys.exit(f"ElevenLabs refused the search (HTTP {erro.code}).")
     except OSError as erro:    # sem conexão, conexão caída ou demora demais
-        sys.exit(tr("Não foi possível conectar: {erro}", erro=erro))
+        sys.exit(f"Could not connect: {erro}")
 
     resultado = json.dumps(resumir(dados, args.language, args.locale), ensure_ascii=False, indent=2)
     if args.output:
         with open(args.output, "w", encoding="utf-8") as arquivo:
             arquivo.write(resultado)
-        print(tr("Resultado salvo em {saida}", saida=args.output))
+        print(f"Result saved to {args.output}")
     else:
         print(resultado)
 

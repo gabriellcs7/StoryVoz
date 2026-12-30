@@ -47,7 +47,7 @@ class LibraTest(unittest.TestCase):
 
     def test_descarta_arquivo_diferente(self):
         with mock.patch("libra.urllib.request.urlopen", return_value=Resposta(b"trocar", 200)):
-            with self.assertRaisesRegex(ValueError, "diferente"):
+            with self.assertRaisesRegex(ValueError, "different"):
                 libra.baixar_arquivo("x.bin", self.dados, self.pasta)
         self.assertEqual(list(self.pasta.iterdir()), [])
 

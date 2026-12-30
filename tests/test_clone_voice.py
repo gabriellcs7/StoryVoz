@@ -28,8 +28,8 @@ class ClonarTest(unittest.TestCase):
         self.assertIsNone(problema_na_gravacao(self.gravacao(15)))
 
     def test_recusa_curta_longa_e_inexistente(self):
-        self.assertIn("10 a 20", problema_na_gravacao(self.gravacao(2)))
-        self.assertIn("10 a 20", problema_na_gravacao(self.gravacao(30)))
+        self.assertIn("10 to 20", problema_na_gravacao(self.gravacao(2)))
+        self.assertIn("10 to 20", problema_na_gravacao(self.gravacao(30)))
         self.assertIsNotNone(problema_na_gravacao(self.pasta / "nada.wav"))
 
     def test_mede_m4a_com_o_ffprobe(self):
@@ -42,8 +42,8 @@ class ClonarTest(unittest.TestCase):
             self.assertIsNone(problema_na_gravacao(caminho))
 
     def test_formulario_leva_campos_e_audio(self):
-        corpo, cabecalhos = montar_formulario({"name": "Minha Voz"}, self.gravacao(10))
-        self.assertIn(b"Minha Voz", corpo)
+        corpo, cabecalhos = montar_formulario({"name": "My Voice"}, self.gravacao(10))
+        self.assertIn(b"My Voice", corpo)
         self.assertIn(b'name="ref_audio"', corpo)
         self.assertIn("boundary=", cabecalhos["Content-Type"])
 

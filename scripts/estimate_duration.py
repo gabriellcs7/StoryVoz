@@ -1,14 +1,13 @@
-"""Estima a duração da narração de um roteiro."""
+"""Estimates how long the narration of a script will take."""
 import argparse
 import re
 import sys
 
 import check
 import script
-from lingua import tr
 
 # Palavras por minuto: valores aproximados, variam conforme a voz.
-RITMOS = {"lento": 130, "normal": 150, "rapido": 170}
+RITMOS = {"slow": 130, "normal": 150, "fast": 170}
 
 
 def estimar(texto, ritmo="normal"):
@@ -29,45 +28,41 @@ def estimar_fala(frase, ritmo="normal", idioma="pt"):
     return segundos * RITMOS["normal"] / RITMOS[ritmo]
 
 
-def contar(quantidade, nome="palavra"):
-    return f"{quantidade} {tr(nome)}" + ("" if quantidade == 1 else "s")
+def contar(quantidade, nome="word"):
+    return f"{quantidade} {nome}" + ("" if quantidade == 1 else "s")
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=tr(__doc__))
-    parser.add_argument("file", help=tr("arquivo de texto com o roteiro (UTF-8)"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("file", help="text file with the script (UTF-8)")
     parser.add_argument("--pace", choices=RITMOS, default="normal")
-    parser.add_argument("--target", type=int, help=tr("duração desejada em segundos"))
+    parser.add_argument("--target", type=int, help="desired duration in seconds")
     args = parser.parse_args()
     if args.target is not None and args.target <= 0:
-        parser.error(tr("--target deve ser maior que zero"))
+        parser.error("--target must be greater than zero")
 
     texto, tempos = script.ler_com_tempos(args.file)
     if tempos:
         for numero, (frase, inicio, fim) in enumerate(
                 zip(texto.splitlines(), tempos, tempos[1:] + [None]), 1):
             fala = estimar_fala(frase, args.pace)
-            cabe = (tr("até o fim do vídeo") if fim is None
-                    else tr("cabem {cena:.1f}s", cena=fim - inicio))
-            aviso = tr("  PASSA") if fim is not None and fala > fim - inicio else ""
-            print(tr("{numero}. fala cerca de {fala:.1f}s, {cabe}", numero=numero, fala=fala,
-                     cabe=cabe) + aviso)
+            cabe = ("until the end of the video" if fim is None
+                    else f"{fim - inicio:.1f}s available")
+            aviso = "  TOO LONG" if fim is not None and fala > fim - inicio else ""
+            print(f"{numero}. speech takes about {fala:.1f}s, {cabe}" + aviso)
         return
     palavras, segundos = estimar(texto, args.pace)
-    print(tr("{v1}, cerca de {v2} ({ritmo})", v1=contar(palavras), v2=contar(segundos, 'segundo'),
-             ritmo=args.pace))
+    print(f"{contar(palavras)}, about {contar(segundos, 'second')} ({args.pace})")
     if args.target is not None:
         ajuste = ajuste_para_meta(palavras, args.target, args.pace)
         if ajuste > 0:
-            print(tr("Para {v1}, acrescente cerca de {v2}.", v1=contar(args.target, 'segundo'),
-                     v2=contar(ajuste)))
+            print(f"For {contar(args.target, 'second')}, add about {contar(ajuste)}.")
         elif ajuste < 0:
-            print(tr("Para {v1}, corte cerca de {v2}.", v1=contar(args.target, 'segundo'),
-                     v2=contar(-ajuste)))
+            print(f"For {contar(args.target, 'second')}, cut about {contar(-ajuste)}.")
         else:
-            print(tr("O roteiro já está na meta de {v1}.", v1=contar(args.target, 'segundo')))
+            print(f"The script already meets the target of {contar(args.target, 'second')}.")
 
 
 if __name__ == "__main__":

@@ -36,7 +36,7 @@ class GeminiTest(unittest.TestCase):
         resposta = {"steps": [{"type": "user_input"}, {"type": "model_output", "content": [
             {"type": "audio", "data": base64.b64encode(b"RIFF").decode()}]}]}
         self.assertEqual(gemini.extrair_audio(json.dumps(resposta)), b"RIFF")
-        with self.assertRaisesRegex(ValueError, "sem áudio"):
+        with self.assertRaisesRegex(ValueError, "without audio"):
             gemini.extrair_audio('{"steps": []}')
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "precisa do ffmpeg")
@@ -57,7 +57,7 @@ class GeminiTest(unittest.TestCase):
                     mock.patch.object(sys, "stdout"), mock.patch.object(sys, "stderr"), \
                     mock.patch("generate_audio.baixar", return_value=resposta) as baixar:
                 with mock.patch.object(sys, "argv", argumentos):
-                    with self.assertRaisesRegex(SystemExit, "vai para o Google"):
+                    with self.assertRaisesRegex(SystemExit, "goes to Google"):
                         generate_audio.main()
                 baixar.assert_not_called()
                 with mock.patch.object(sys, "argv", argumentos + ["--confirm"]):
@@ -67,7 +67,7 @@ class GeminiTest(unittest.TestCase):
 
     def test_explica_o_limite_gratuito(self):
         self.assertIn("lite", gemini.explicar_erro(429))
-        self.assertIn("chave", gemini.explicar_erro(403))
+        self.assertIn("key", gemini.explicar_erro(403))
 
 
 if __name__ == "__main__":

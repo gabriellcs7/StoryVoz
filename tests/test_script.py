@@ -28,9 +28,9 @@ class RoteiroTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as pasta:
             vazio = Path(pasta) / "vazio.txt"
             vazio.write_text(" \n")
-            with self.assertRaisesRegex(SystemExit, "vazio"):
+            with self.assertRaisesRegex(SystemExit, "empty"):
                 ler(vazio)
-            with self.assertRaisesRegex(SystemExit, "abrir"):
+            with self.assertRaisesRegex(SystemExit, "open"):
                 ler(Path(pasta) / "nada.txt")
 
 

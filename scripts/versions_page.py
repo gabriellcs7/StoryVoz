@@ -1,4 +1,4 @@
-"""Página para ouvir as versões de cada frase e escolher as preferidas."""
+"""Page to listen to the versions of each phrase and choose your favorites."""
 import argparse
 import base64
 import html
@@ -7,9 +7,8 @@ import subprocess
 import sys
 
 import saved_phrases
-from lingua import tr
 
-NOME = "escolher.html"
+NOME = "choose.html"
 
 ESTILO = """
 :root { color-scheme: light dark; --linha: #8886; --destaque: #0b6bcb; }
@@ -28,9 +27,9 @@ button { font: inherit; padding: .5rem 1rem; }
 """
 
 # As falas da página, que o navegador monta conforme as escolhas.
-FALAS = ("a versão {v} na frase {n}", "use ", "refaça as frases ", "refaça a frase ", ". Depois, ",
-         "Na narração {nome}: {pedido}.", "Nenhuma mudança: a narração fica como está.",
-         "Copiado", "Copiar pedido")
+FALAS = ("version {v} for phrase {n}", "use ", "redo phrases ", "redo phrase ", ". Then, ",
+         "In the narration {nome}: {pedido}.", "No changes: the narration stays as it is.",
+         "Copied", "Copy request")
 SCRIPT = """
 const frases = [...document.querySelectorAll('fieldset')];
 const pedido = document.getElementById('pedido');
@@ -98,11 +97,11 @@ def opcoes(numero, frase, audio):
         avisos = "; ".join(versao["problemas"])
         linhas.append(
             f'<label><input type="radio" name="f{numero}" value="{vez}"{" checked" if atual else ""}>'
-            f'<span>{tr("Versão")} {vez}{tr(" (em uso)") if atual else ""}</span>'
+            f'<span>Version {vez}{" (in use)" if atual else ""}</span>'
             f'<audio controls preload="none" src="{html.escape(audio(versao["arquivo"]))}"></audio>'
-            + (f"<small>{tr('Atenção: ')}{html.escape(avisos)}</small>" if avisos else "") + "</label>")
+            + (f"<small>Warning: {html.escape(avisos)}</small>" if avisos else "") + "</label>")
     linhas.append(f'<label><input type="radio" name="f{numero}" value="refazer">'
-                  f"<span>{tr('Nenhuma: gravar de novo')}</span></label>")
+                  f"<span>None: record again</span></label>")
     return "\n".join(linhas)
 
 
@@ -114,23 +113,23 @@ def montar_pagina(dados, narracao, audio):
         f"{opcoes(numero, frase, audio)}\n</fieldset>"
         for numero, frase in sorted(dados["frases"].items(), key=lambda par: int(par[0])))
     return f"""<!DOCTYPE html>
-<html lang="{tr('pt-BR')}">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StoryVoz: {tr('Escolha as versões')}</title>
+<title>StoryVoz: Choose the versions</title>
 <style>{ESTILO}</style>
 </head>
 <body data-narracao="{html.escape(narracao)}">
-<h1>{tr('Escolha as versões')}</h1>
-<p>{tr('Ouça e marque a que soa melhor em cada frase. Depois, copie o pedido e cole na conversa com a IA.')}</p>
+<h1>Choose the versions</h1>
+<p>Listen and select the one that sounds best for each phrase. Then copy the request and paste it into the chat with the AI.</p>
 {blocos}
 <footer><div>
-<textarea id="pedido" rows="2" readonly aria-label="{tr('Pedido para colar na conversa')}"></textarea>
-<button id="tocar" type="button">{tr('Ouvir tudo com as escolhas')}</button>
-<button id="copiar" type="button">{tr('Copiar pedido')}</button>
+<textarea id="pedido" rows="2" readonly aria-label="Request to paste into the chat"></textarea>
+<button id="tocar" type="button">Play everything with these choices</button>
+<button id="copiar" type="button">Copy request</button>
 </div></footer>
-<script>const FALAS = {json.dumps([tr(f) for f in FALAS], ensure_ascii=False)};{SCRIPT}</script>
+<script>const FALAS = {json.dumps(FALAS)};{SCRIPT}</script>
 </body>
 </html>
 """
@@ -146,19 +145,19 @@ def salvar(pasta, dados, narracao):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=tr(__doc__))
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("narration",
-                        help=tr("áudio feito por narrate.py, ou a pasta de frases"))
+                        help="audio made by narrate.py, or the folder of phrases")
     args = parser.parse_args()
     try:
         pasta, dados = saved_phrases.abrir(args.narration)
     except (OSError, ValueError):
-        sys.exit(tr("Não encontrei as frases guardadas dessa narração."))
-    nome = pasta.name.removesuffix("-frases")
+        sys.exit("The saved phrases for this narration were not found.")
+    nome = pasta.name.removesuffix("-phrases").removesuffix("-frases")
     try:
-        print(tr("Página salva em {pagina}", pagina=salvar(pasta, dados, nome)))
+        print(f"Page saved to {salvar(pasta, dados, nome)}")
     except (OSError, subprocess.CalledProcessError):
-        sys.exit(tr("Não consegui montar a página. Confira se o ffmpeg está instalado."))
+        sys.exit("Could not build the page. Check that ffmpeg is installed.")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Narra vários roteiros seguidos, na Libra ou no Voice Studio, um áudio conferido para cada."""
+"""Narrates several scripts in a row, with Libra or Voice Studio, one checked audio file for each."""
 import argparse
 import shutil
 import subprocess
@@ -11,7 +11,6 @@ import libra
 import narrate
 import script
 import voicestudio
-from lingua import tr
 
 
 def listar_roteiros(caminhos):
@@ -22,16 +21,16 @@ def listar_roteiros(caminhos):
     nomes = [r.stem.lower() for r in roteiros]
     repetidos = {nome for nome in nomes if nomes.count(nome) > 1}
     if repetidos:
-        raise ValueError(tr("há roteiros com o mesmo nome: {v1}", v1=', '.join(sorted(repetidos))))
+        raise ValueError(f"there are scripts with the same name: {', '.join(sorted(repetidos))}")
     if not roteiros:
-        raise ValueError(tr("não encontrei nenhum roteiro .txt"))
+        raise ValueError("no .txt scripts were found")
     return roteiros
 
 
 def separar_parcial(saida):
     """Se a narração parou no meio, devolve a pasta com as frases que já ficaram prontas."""
     frases = saved_phrases.pasta_de(saida)
-    parcial = saida.with_name(f"{saida.stem}-parcial")
+    parcial = saida.with_name(f"{saida.stem}-partial")
     if (frases / saved_phrases.INDICE).is_file():
         # A pasta nova já traz tudo o que havia na parcial anterior.
         if (parcial / saved_phrases.INDICE).is_file():
@@ -65,9 +64,9 @@ def em_minutos(segundos):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=tr(__doc__))
-    parser.add_argument("scripts", nargs="+", help=tr("arquivos .txt, ou uma pasta com eles"))
-    parser.add_argument("--folder", required=True, help=tr("onde salvar as narrações"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("scripts", nargs="+", help=".txt files, or a folder with them")
+    parser.add_argument("--folder", required=True, help="where to save the narrations")
     narrate.adicionar_opcoes_de_gravacao(parser)
     voicestudio.adicionar_confirmacao(parser)
     args = parser.parse_args()
@@ -79,7 +78,7 @@ def main():
     try:
         roteiros = listar_roteiros(args.scripts)
     except ValueError as erro:
-        sys.exit(tr("Não dá para começar: {erro}.", erro=erro))
+        sys.exit(f"Cannot start: {erro}.")
     # Lê todos antes, para um arquivo com problema não aparecer só no fim da fila.
     tamanhos = {arquivo: len(script.ler(arquivo)) for arquivo in roteiros}
     pasta = Path(args.folder)
@@ -88,15 +87,15 @@ def main():
     prontas, falhas, gasto, lidos = [], [], 0, 0
     for vez, arquivo in enumerate(roteiros, 1):
         saida = pasta / f"{arquivo.stem}.mp3"
-        print(tr("\n[{vez} de {total}] {nome}", vez=vez, total=len(roteiros), nome=arquivo.name),
+        print(f"\n[{vez} of {len(roteiros)}] {arquivo.name}",
               flush=True)
         if saida.exists():
-            print(tr("Já estava pronta."), flush=True)
-            prontas.append(tr("{name}: já estava pronta", name=saida.name))
+            print("It was already done.", flush=True)
+            prontas.append(f"{saida.name}: was already done")
             continue
         if not args.libra and not voicestudio.esta_aberto():
-            sys.exit(tr("{sem_resposta}\nO que ficou pronto está guardado: rode o mesmo comando "
-                        "para continuar.", sem_resposta=voicestudio.SEM_RESPOSTA))
+            sys.exit(f"{voicestudio.SEM_RESPOSTA}\nWhat is done has been saved: run the same "
+                     "command to continue.")
         inicio = time.monotonic()
         parcial = separar_parcial(saida)
         codigo = subprocess.run(montar_comando(arquivo, saida, args, parcial)).returncode
@@ -105,18 +104,18 @@ def main():
             continue
         if parcial:
             shutil.rmtree(parcial)
-        prontas.append(saida.name + (tr(": tem frases para CONFERIR") if codigo else ": ok"))
+        prontas.append(saida.name + (": has phrases to CHECK" if codigo else ": ok"))
         gasto += time.monotonic() - inicio
         lidos += tamanhos[arquivo]
         faltam = sum(tamanhos[r] for r in roteiros[vez:] if not (pasta / f"{r.stem}.mp3").exists())
         if faltam:
-            print(tr("Faltam cerca de {v1}.", v1=em_minutos(gasto / lidos * faltam)), flush=True)
+            print(f"About {em_minutos(gasto / lidos * faltam)} left.", flush=True)
 
-    print(tr("\nResumo"))
-    for linha in prontas + [nome + tr(": falhou") for nome in falhas]:
+    print("\nSummary")
+    for linha in prontas + [nome + ": failed" for nome in falhas]:
         print(f"- {linha}")
     if falhas:
-        sys.exit(tr("Rode o mesmo comando para tentar de novo só o que falta."))
+        sys.exit("Run the same command to retry only what is missing.")
 
 
 if __name__ == "__main__":

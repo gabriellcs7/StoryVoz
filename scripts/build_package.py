@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-SCRIPTS = ("check.py", "en.json", "estimate_duration.py", "generate_captions.py", "lingua.py",
+SCRIPTS = ("check.py", "estimate_duration.py", "generate_captions.py", 
            "script.py", "sync.py")
 
 

@@ -12,7 +12,7 @@ class EstimarTest(unittest.TestCase):
 
     def test_ritmo_rapido_dura_menos(self):
         texto = "oi " * 100
-        self.assertLess(estimar(texto, "rapido")[1], estimar(texto, "lento")[1])
+        self.assertLess(estimar(texto, "fast")[1], estimar(texto, "slow")[1])
 
     def test_roteiro_vazio(self):
         self.assertEqual(estimar(""), (0, 0))
@@ -24,12 +24,12 @@ class EstimarTest(unittest.TestCase):
 
     def test_fala_curta_conta_silabas_e_pausas(self):
         self.assertAlmostEqual(estimar_fala("Oi, tudo bem?"), 4 / 5.2 + 0.15)
-        self.assertLess(estimar_fala("Tudo bem?", "rapido"), estimar_fala("Tudo bem?"))
+        self.assertLess(estimar_fala("Tudo bem?", "fast"), estimar_fala("Tudo bem?"))
 
     def test_singular_e_plural(self):
-        self.assertEqual(contar(1), "1 palavra")
-        self.assertEqual(contar(2), "2 palavras")
-        self.assertEqual(contar(1, "segundo"), "1 segundo")
+        self.assertEqual(contar(1), "1 word")
+        self.assertEqual(contar(2), "2 words")
+        self.assertEqual(contar(1, "second"), "1 second")
 
 
 if __name__ == "__main__":

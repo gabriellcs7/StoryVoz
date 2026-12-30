@@ -3,8 +3,6 @@ import base64
 import json
 import urllib.request
 
-from lingua import tr
-
 URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 CHAVE = "GEMINI_API_KEY"
 # O "lite" tem uma cota própria: serve quando a do primeiro acaba.
@@ -19,9 +17,8 @@ VOZES = {
     "Leda": ("feminina", "jovem"),
     "Laomedeia": ("feminina", "animada"),
 }
-AVISO = (tr("O texto vai para o Google e gasta uma das gravações do dia. No uso "
-            "gratuito, o Google usa os textos e os áudios para melhorar os produtos "
-            "dele."))
+AVISO = ("The text goes to Google and uses one of the day's recordings. In the free tier, Google "
+         "uses the texts and audio to improve its products.")
 
 
 def montar_pedido(texto, voz, chave, modelo="flash", estilo=None):
@@ -43,16 +40,15 @@ def extrair_audio(resposta):
               for bloco in etapa.get("content") or []
               if bloco.get("type") == "audio" and bloco.get("data")]
     if not blocos:
-        raise ValueError(tr("o Gemini respondeu sem áudio"))
+        raise ValueError("Gemini answered without audio")
     return base64.b64decode(blocos[-1]["data"])
 
 
 def explicar_erro(codigo):
     if codigo == 429:
-        return (tr("O limite gratuito do Gemini acabou por agora. Tente o outro modelo com "
-                   "--gemini-model lite, ou espere até amanhã."))
+        return ("The free Gemini limit has run out for now. Try the other model with "
+                "--gemini-model lite, or wait until tomorrow.")
     if codigo in (400, 401, 403):
-        return (tr("O Gemini recusou o pedido (HTTP {codigo}). Confira a chave em {CHAVE} e o "
-                   "nome da voz.", codigo=codigo, CHAVE=CHAVE))
-    return tr("O Gemini não conseguiu gerar o áudio (HTTP {codigo}). Tente de novo daqui "
-              "a pouco.", codigo=codigo)
+        return (f"Gemini refused the request (HTTP {codigo}). Check the key in {CHAVE} and the "
+                "voice name.")
+    return f"Gemini could not generate the audio (HTTP {codigo}). Try again in a little while."

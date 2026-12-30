@@ -1,26 +1,27 @@
-"""Dicionário de pronúncia: como falar nomes, siglas e palavras difíceis."""
+"""Pronunciation dictionary: how to say names, acronyms and difficult words."""
 import argparse
 import json
 import re
 import sys
 from pathlib import Path
 
-from lingua import tr
-
 # Fica na pasta da pessoa, fora da skill e fora do repositório.
-CAMINHO = Path.home() / ".storyvoz" / "pronuncia.json"
+CAMINHO = Path.home() / ".storyvoz" / "pronunciation.json"
 # Em português, várias vozes da Libra dizem "skill" como "que eu"; assim, todas acertam.
 LIBRA = {"skill": "isquíl", "skills": "isquíls"}
 
 
 def carregar(caminho=CAMINHO):
+    antigo = Path(caminho).with_name("pronuncia.json")    # nome usado até dezembro de 2026
+    if antigo.exists() and not Path(caminho).exists():
+        caminho = antigo
     try:
         with open(caminho, encoding="utf-8-sig") as arquivo:
             dados = json.load(arquivo)
     except FileNotFoundError:
         return {}
     if not isinstance(dados, dict):
-        raise ValueError(tr("o dicionário deve ser um objeto JSON"))
+        raise ValueError("the dictionary must be a JSON object")
     return dados
 
 
@@ -53,35 +54,35 @@ def aplicar(texto, dicionario):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=tr(__doc__))
+    parser = argparse.ArgumentParser(description=__doc__)
     acoes = parser.add_subparsers(dest="action", required=True)
-    adicionar = acoes.add_parser("adicionar", help=tr("ensina uma pronúncia"))
+    adicionar = acoes.add_parser("add", help="teaches a pronunciation")
     adicionar.add_argument("written")
     adicionar.add_argument("spoken")
-    remover = acoes.add_parser("remover")
+    remover = acoes.add_parser("remove")
     remover.add_argument("written")
-    acoes.add_parser("listar")
+    acoes.add_parser("list")
     args = parser.parse_args()
 
     dicionario = carregar()
-    if args.action == "listar":
+    if args.action == "list":
         for escrita, fala in dicionario.items():
             print(f"{escrita} -> {fala}")
         if not dicionario:
-            print(tr("O dicionário está vazio."))
+            print("The dictionary is empty.")
         return
     escrita = args.written.strip()
     if not escrita:
-        sys.exit(tr("Informe a palavra."))
+        sys.exit("Give the word.")
     anterior = [e for e in dicionario if e.lower() == escrita.lower()]
     for e in anterior:
         del dicionario[e]
-    if args.action == "adicionar":
+    if args.action == "add":
         dicionario[escrita] = args.spoken
     elif not anterior:
-        sys.exit(tr('"{escrita}" não está no dicionário.', escrita=escrita))
+        sys.exit(f'"{escrita}" is not in the dictionary.')
     salvar(dicionario)
-    print(tr("Dicionário atualizado."))
+    print("Dictionary updated.")
 
 
 if __name__ == "__main__":

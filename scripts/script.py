@@ -2,8 +2,6 @@
 import re
 import sys
 
-from lingua import tr
-
 MARCA = re.compile(r"\[(?:(\d+):)?(\d+):(\d{2}(?:[.,]\d+)?)\]\s*")
 
 
@@ -30,12 +28,11 @@ def separar_tempos(texto):
     for numero, (linha, marca) in enumerate(zip(linhas, marcas), 1):
         fala = linha[marca.end():] if marca else ""
         if not fala:
-            raise ValueError(tr("a linha {numero} precisa de um tempo e uma fala, como: [0:03] Olá.", numero=numero))
+            raise ValueError(f"line {numero} needs a time and some speech, like: [0:03] Hello.")
         horas, minutos, segundos = marca.groups()
         tempo = int(horas or 0) * 3600 + int(minutos) * 60 + float(segundos.replace(",", "."))
         if tempos and tempo <= tempos[-1]:
-            raise ValueError(tr("o tempo da linha {numero} deve vir depois do anterior",
-                                numero=numero))
+            raise ValueError(f"the time of line {numero} must come after the previous one")
         tempos.append(tempo)
         falas.append(fala)
     return "\n".join(falas), tempos
@@ -46,13 +43,13 @@ def ler_com_tempos(caminho):
         with open(caminho, "rb") as arquivo:
             texto = decodificar(arquivo.read()).strip()
     except OSError:
-        sys.exit(tr("Não consegui abrir o arquivo {caminho}.", caminho=caminho))
+        sys.exit(f"Could not open the file {caminho}.")
     if not texto:
-        sys.exit(tr("O roteiro está vazio."))
+        sys.exit("The script is empty.")
     try:
         return separar_tempos(texto)
     except ValueError as erro:
-        sys.exit(tr("No roteiro, {erro}.", erro=erro))
+        sys.exit(f"In the script, {erro}.")
 
 
 def ler(caminho):

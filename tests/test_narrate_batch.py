@@ -29,28 +29,28 @@ class NarrarVariosTest(unittest.TestCase):
         self.assertEqual(nomes, ["1-inicio.txt", "2-fim.txt"])
 
     def test_recusa_nomes_repetidos_e_pasta_vazia(self):
-        with self.assertRaisesRegex(ValueError, "nenhum"):
+        with self.assertRaisesRegex(ValueError, "no .txt scripts"):
             narrate_batch.listar_roteiros([self.pasta])
-        with self.assertRaisesRegex(ValueError, "mesmo nome"):
+        with self.assertRaisesRegex(ValueError, "same name"):
             narrate_batch.listar_roteiros([self.criar("a/x.txt"), self.criar("b/x.txt")])
 
     def test_guarda_o_que_ficou_pela_metade(self):
         saida = self.pasta / "x.mp3"
         self.assertIsNone(narrate_batch.separar_parcial(saida))
-        self.criar(f"x-parcial/{INDICE}", "velha")
-        self.criar(f"x-frases/{INDICE}", "nova")
+        self.criar(f"x-partial/{INDICE}", "velha")
+        self.criar(f"x-phrases/{INDICE}", "nova")
         parcial = narrate_batch.separar_parcial(saida)
         self.assertEqual((parcial / INDICE).read_text(), "nova")
-        self.assertFalse((self.pasta / "x-frases").exists())
+        self.assertFalse((self.pasta / "x-phrases").exists())
 
     def test_ao_continuar_nao_manda_a_voz_de_novo(self):
-        args = argparse.Namespace(voice="Minha Voz", takes=3, preset=None, libra=None, confirm=True, language="en", pace=None,
+        args = argparse.Namespace(voice="My Voice", takes=3, preset=None, libra=None, confirm=True, language="en", pace=None,
                                   sample=None, sample_text=None, quick=True)
         comando = narrate_batch.montar_comando("r.txt", "r.mp3", args, None)
-        self.assertEqual(comando[-6:], ["--voice", "Minha Voz", "--takes", "3", "--language", "en"])
-        comando = narrate_batch.montar_comando("r.txt", "r.mp3", args, "r-parcial")
+        self.assertEqual(comando[-6:], ["--voice", "My Voice", "--takes", "3", "--language", "en"])
+        comando = narrate_batch.montar_comando("r.txt", "r.mp3", args, "r-partial")
         self.assertNotIn("--voice", comando)
-        self.assertEqual(comando[-3:], ["--quick", "--reuse", "r-parcial"])
+        self.assertEqual(comando[-3:], ["--quick", "--reuse", "r-partial"])
 
     def test_libra_dispensa_a_confirmacao(self):
         args = argparse.Namespace(voice="default", takes=3, preset=None, libra="omar",
@@ -86,7 +86,7 @@ class NarrarVariosTest(unittest.TestCase):
 
         chamadas, fim = self.rodar(gravar)
         self.assertEqual(chamadas, 3)
-        self.assertIn("só o que falta", fim)
+        self.assertIn("only what is missing", fim)
         self.assertEqual(self.rodar(lambda comando: gravar(comando, None)), (1, None))
 
 

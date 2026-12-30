@@ -1,12 +1,10 @@
-"""Deixa uma narração no volume usado como referência nas redes (-14 LUFS)."""
+"""Sets a narration to the volume used as a reference on social media (-14 LUFS)."""
 import argparse
 import json
 import os
 import re
 import subprocess
 import sys
-
-from lingua import tr
 
 ALVO = -14.0
 REFORCO_MAXIMO = 3.0    # dB além do ganho simples; mais que isso achata a voz
@@ -16,10 +14,10 @@ def ler_medidas(saida):
     """Lê o bloco JSON que o filtro loudnorm do ffmpeg escreve no fim."""
     blocos = re.findall(r"\{[^{}]*\}", saida)
     if not blocos:
-        raise ValueError(tr("o ffmpeg não devolveu as medidas de volume"))
+        raise ValueError("ffmpeg did not return the volume measurements")
     volume = float(json.loads(blocos[-1])["input_i"])
     if volume == float("-inf"):
-        raise ValueError(tr("o áudio está mudo"))
+        raise ValueError("the audio is silent")
     return volume
 
 
@@ -57,22 +55,21 @@ def ajustar(entrada, saida):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=tr(__doc__))
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audio")
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
     if not os.path.isfile(args.audio):
-        sys.exit(tr("Não encontrei o áudio."))
+        sys.exit("Audio not found.")
     if os.path.exists(args.output):
-        sys.exit(tr("{saida} já existe. Escolha outro nome em --output.", saida=args.output))
+        sys.exit(f"{args.output} already exists. Choose another name in --output.")
     try:
         antes, depois = ajustar(args.audio, args.output)
     except FileNotFoundError:
-        sys.exit(tr("Não encontrei o ffmpeg."))
+        sys.exit("ffmpeg not found.")
     except (subprocess.CalledProcessError, ValueError) as erro:
-        sys.exit(tr("Não consegui ajustar o volume: {erro}", erro=erro))
-    print(tr("Volume ajustado de {antes:.1f} para {depois:.1f} LUFS em {saida}", antes=antes,
-             depois=depois, saida=args.output))
+        sys.exit(f"Could not adjust the volume: {erro}")
+    print(f"Volume adjusted from {antes:.1f} to {depois:.1f} LUFS in {args.output}")
 
 
 if __name__ == "__main__":

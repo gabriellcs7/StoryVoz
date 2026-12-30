@@ -52,7 +52,7 @@ class ColocarTest(unittest.TestCase):
                         *entrada, "-pix_fmt", "yuv420p", str(video)], check=True)
         texto.write_text(tempos, encoding="utf-8")
         tom(self.pasta / "fala.wav", 0.8)
-        guardadas = saved_phrases.Guardadas(self.pasta / "n-frases", "x", "male", "pt")
+        guardadas = saved_phrases.Guardadas(self.pasta / "n-phrases", "x", "male", "pt")
         for numero, frase in enumerate(("Oi.", "Tchau."), 1):
             guardadas.guardar(numero, frase, frase, [(self.pasta / "fala.wav", [])], 1, 1)
         return subprocess.run(
@@ -77,7 +77,7 @@ class ColocarTest(unittest.TestCase):
     def test_nao_cria_o_video_se_a_fala_nao_cabe(self):
         resultado = self.montar(False, "[0:00.5] Oi.\n[0:01] Tchau.\n")
         self.assertEqual(resultado.returncode, 1)
-        self.assertIn("1. passa 0.3s: Oi.", resultado.stdout)
+        self.assertIn("1. 0.3s too long: Oi.", resultado.stdout)
         self.assertFalse((self.pasta / "novo.mp4").exists())
 
 

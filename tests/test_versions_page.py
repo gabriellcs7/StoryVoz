@@ -26,7 +26,7 @@ class PaginaVersoesTest(unittest.TestCase):
         self.assertLess(self.pagina.index("som/02-1.wav"), self.pagina.index("10-1.wav"))
 
     def test_mostra_avisos_e_escapa_o_texto(self):
-        self.assertIn("Atenção: fala arrastada", self.pagina)
+        self.assertIn("Warning: fala arrastada", self.pagina)
         self.assertIn("&lt;b&gt;Oi", self.pagina)
         self.assertIn("meu &quot;vídeo&quot;", self.pagina)
 

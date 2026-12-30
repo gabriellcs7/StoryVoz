@@ -1,14 +1,12 @@
-"""Gera uma página HTML para ouvir e comparar as vozes."""
+"""Creates an HTML page to listen to the voices and compare them."""
 import argparse
 import html
 import json
 import sys
 
-from lingua import tr
-
 
 def cartao(voz):
-    nome = html.escape(str(voz.get("name") or tr("Sem nome")))
+    nome = html.escape(str(voz.get("name") or "No name"))
     detalhes = ", ".join(
         html.escape(str(voz[campo]))
         for campo in ("gender", "age", "accent", "descriptive") if voz.get(campo)
@@ -17,19 +15,19 @@ def cartao(voz):
     if link.startswith("https://"):
         audio = f'<audio controls preload="none" src="{html.escape(link)}"></audio>'
     else:
-        audio = f"<p>{tr('Sem amostra.')}</p>"
-    origem = tr("Amostra: ") + html.escape(str(voz.get("origem_amostra") or tr("desconhecida")))
+        audio = f"<p>No sample.</p>"
+    origem = "Sample: " + html.escape(str(voz.get("sample_source") or "unknown"))
     return f"<section><h2>{nome}</h2><p>{detalhes}</p>{audio}<p>{origem}</p></section>"
 
 
 def montar_pagina(vozes):
     cartoes = "\n".join(cartao(voz) for voz in vozes)
     return f"""<!DOCTYPE html>
-<html lang="{tr('pt-BR')}">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StoryVoz: {tr('Comparar vozes')}</title>
+<title>StoryVoz: Compare voices</title>
 <style>
 body {{ font-family: sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }}
 section {{ border: 1px solid #ccc; border-radius: 8px; padding: 0 1rem; margin-bottom: 1rem; }}
@@ -37,7 +35,7 @@ audio {{ width: 100%; }}
 </style>
 </head>
 <body>
-<h1>{tr('Comparar vozes')}</h1>
+<h1>Compare voices</h1>
 {cartoes}
 </body>
 </html>
@@ -47,18 +45,18 @@ audio {{ width: 100%; }}
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=tr(__doc__))
-    parser.add_argument("file", help=tr("JSON salvo por search_voices.py --output"))
-    parser.add_argument("--output", default="vozes.html")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("file", help="JSON saved by search_voices.py --output")
+    parser.add_argument("--output", default="voices.html")
     args = parser.parse_args()
 
     with open(args.file, encoding="utf-8-sig") as arquivo:
         vozes = json.load(arquivo)
     if not vozes:
-        sys.exit(tr("Nenhuma voz no arquivo."))
+        sys.exit("No voices in the file.")
     with open(args.output, "w", encoding="utf-8") as arquivo:
         arquivo.write(montar_pagina(vozes))
-    print(tr("Página salva em {pagina}", pagina=args.output))
+    print(f"Page saved to {args.output}")
 
 
 if __name__ == "__main__":

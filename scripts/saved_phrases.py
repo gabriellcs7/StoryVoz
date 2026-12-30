@@ -3,21 +3,28 @@ import json
 import shutil
 from pathlib import Path
 
-from lingua import tr
-
-INDICE = "narracao.json"
+INDICE = "narration.json"
+# Nomes usados até dezembro de 2026: as narrações antigas continuam abrindo.
+INDICE_ANTIGO = "narracao.json"
+RITMOS_ANTIGOS = {"lento": "slow", "rapido": "fast"}
 
 
 def pasta_de(narracao):
     """A pasta de frases que acompanha uma narração (ou a própria pasta)."""
     narracao = Path(narracao)
-    return narracao if narracao.is_dir() else narracao.with_name(f"{narracao.stem}-frases")
+    return narracao if narracao.is_dir() else narracao.with_name(f"{narracao.stem}-phrases")
 
 
 def abrir(narracao):
     """Devolve a pasta e os dados guardados."""
     pasta = pasta_de(narracao)
-    dados = json.loads((pasta / INDICE).read_text(encoding="utf-8"))
+    if not pasta.is_dir():
+        pasta = pasta.with_name(f"{Path(narracao).stem}-frases")
+    indice = pasta / INDICE
+    if not indice.is_file():
+        indice = pasta / INDICE_ANTIGO
+    dados = json.loads(indice.read_text(encoding="utf-8"))
+    dados["ritmo"] = RITMOS_ANTIGOS.get(dados.get("ritmo"), dados.get("ritmo", "normal"))
     for frase in dados["frases"].values():
         if "versoes" not in frase:    # narrações antigas guardavam só a escolhida
             frase["versoes"] = [{"arquivo": frase["arquivo"], "problemas": frase["problemas"]}]
@@ -35,7 +42,7 @@ class Guardadas:
         self.dados = {"motor": motor, "voz": voz, "genero": genero, "idioma": idioma, "ritmo": ritmo,
                       "amostra": None, "texto_amostra": None, "completa": False, "frases": {}}
         if amostra:
-            nome = f"amostra{Path(amostra[0]).suffix}"
+            nome = f"sample{Path(amostra[0]).suffix}"
             shutil.copyfile(amostra[0], self.pasta / nome)
             self.dados.update(amostra=nome, texto_amostra=amostra[1])
         self.salvar()
@@ -73,10 +80,10 @@ def escolher(frases, escolhas):
     for escolha in escolhas:
         numero, _, versao = escolha.partition(":")
         if numero not in frases:
-            raise ValueError(tr("não há frase {v1} nessa narração", v1=numero or '?'))
+            raise ValueError(f"there is no phrase {numero or '?'} in this narration")
         total = len(frases[numero]["versoes"])
         if not (versao.isdecimal() and 1 <= int(versao) <= total):
-            raise ValueError(tr("a frase {numero} tem {total} versões; use, por exemplo, {numero}:1", numero=numero, total=total))
+            raise ValueError(f"phrase {numero} has {total} versions; use, for example, {numero}:1")
         frases[numero]["escolhida"] = int(versao)
 
 

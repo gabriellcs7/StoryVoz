@@ -42,7 +42,7 @@ class BuscarTest(unittest.TestCase):
             {"language": "en", "preview_url": "ingles"},
             {"language": "pt", "preview_url": None},
         ]}
-        self.assertEqual(escolher_amostra(voz), ("principal", "principal"))
+        self.assertEqual(escolher_amostra(voz), ("principal", "main"))
 
     def test_url_so_assume_brasil_para_portugues(self):
         self.assertIn("locale=pt-BR", montar_url())
@@ -58,7 +58,7 @@ class BuscarTest(unittest.TestCase):
         ]}
         self.assertEqual(escolher_amostra(voz, "es"), ("mexico", "es"))
         self.assertEqual(escolher_amostra(voz, "es", "es-MX"), ("mexico", "es-MX"))
-        self.assertEqual(escolher_amostra(voz, "it"), ("principal", "principal"))
+        self.assertEqual(escolher_amostra(voz, "it"), ("principal", "main"))
 
     def test_quantidade_fora_do_limite(self):
         for valor in ("0", "101"):
@@ -68,7 +68,7 @@ class BuscarTest(unittest.TestCase):
                     capture_output=True, text=True, encoding="utf-8",
                 )
                 self.assertEqual(resultado.returncode, 2)
-                self.assertIn("entre 1 e 100", resultado.stderr)
+                self.assertIn("between 1 and 100", resultado.stderr)
 
 
 if __name__ == "__main__":

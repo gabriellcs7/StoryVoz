@@ -6,8 +6,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-from lingua import tr
-
 MODELO = "small"
 INSTALAR = "pip install faster-whisper"
 
@@ -41,20 +39,20 @@ def carregar_ouvinte(modelo, baixar):
         if base:
             os.environ["STORYVOZ_UV"] = "1"
             sys.exit(subprocess.run(base + sys.argv).returncode)
-        sys.exit(tr("Para conferir, instale o transcritor: {INSTALAR}", INSTALAR=INSTALAR))
+        sys.exit(f"To check the narration, install the transcriber: {INSTALAR}")
 
     import numpy
     from faster_whisper import WhisperModel
 
     if not shutil.which("ffmpeg"):
-        sys.exit(tr("A conferência precisa do ffmpeg."))
+        sys.exit("The check needs ffmpeg.")
 
     try:
         whisper = WhisperModel(modelo, device="cpu", compute_type="int8",
                                local_files_only=not baixar)
     except Exception as erro:  # a biblioteca usa vários tipos de erro aqui
-        sys.exit(tr("Não carreguei o modelo de transcrição ({erro}). Com o aval da pessoa, use "
-                    "--download-model (cerca de 500 MB).", erro=erro))
+        sys.exit(f"The transcription model did not load ({erro}). With the person's approval, use "
+                 "--download-model (about 500 MB).")
 
     def ouvir(arquivo, idioma):
         # O ffmpeg decodifica: algumas versões da biblioteca não abrem o arquivo.

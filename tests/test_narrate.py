@@ -64,8 +64,8 @@ class NarrarTest(unittest.TestCase):
 
     def test_ritmo_muda_a_velocidade(self):
         self.assertEqual(calcular_velocidade("Oi.", "normal"), 1.0)
-        self.assertLess(calcular_velocidade("Oi.", "lento"), 0.9)
-        self.assertGreater(calcular_velocidade("Oi.", "rapido"), 1.1)
+        self.assertLess(calcular_velocidade("Oi.", "slow"), 0.9)
+        self.assertGreater(calcular_velocidade("Oi.", "fast"), 1.1)
         self.assertLess(calcular_velocidade("Oi?", "normal"), 1.0)
 
     def test_pedido_leva_a_amostra_da_voz(self):

@@ -22,16 +22,20 @@ class FrasesGuardadasTest(unittest.TestCase):
         for numero in (10, 2):
             novas.guardar(numero, "Oi", f"fala {numero}", [(trecho, []), (trecho, ["x"])], 2, 3)
         pasta, dados = abrir(narracao)
-        self.assertEqual(pasta.name, "video-frases")
+        self.assertEqual(pasta.name, "video-phrases")
         self.assertEqual(dados["texto_amostra"], "Oi.")
         self.assertEqual((pasta / dados["amostra"]).read_bytes(), b"som")
         self.assertEqual([a.name for a in novas.arquivos()], ["02-2.wav", "10-2.wav"])
 
     def test_abre_narracoes_do_formato_antigo(self):
-        antiga = {"frases": {"1": {"falada": "a", "arquivo": "01.wav", "semente": 6,
+        antiga = {"ritmo": "rapido", "frases": {"1": {"falada": "a", "arquivo": "01.wav", "semente": 6,
                                    "problemas": ["x"]}}}
-        (self.pasta / "narracao.json").write_text(json.dumps(antiga), encoding="utf-8")
-        frase = abrir(self.pasta)[1]["frases"]["1"]
+        pasta = self.pasta / "video-frases"
+        pasta.mkdir()
+        (pasta / "narracao.json").write_text(json.dumps(antiga), encoding="utf-8")
+        encontrada, dados = abrir(self.pasta / "video.mp3")
+        self.assertEqual((encontrada, dados["ritmo"]), (pasta, "fast"))
+        frase = dados["frases"]["1"]
         self.assertEqual(frase["versoes"], [{"arquivo": "01.wav", "problemas": ["x"]}])
         self.assertEqual(frase["escolhida"], 1)
 

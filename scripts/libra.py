@@ -1,6 +1,6 @@
-"""Vozes da Libra: gratuitas, sem chave e sem limite, no próprio computador.
+"""Libra voices: free, no key and no limit, on your own computer.
 
-Sem nenhuma opção, lista as vozes. `baixar` traz o modelo (1,7 GB), uma vez só.
+Without options, it lists the voices. `baixar` downloads the model (1.7 GB), only once.
 """
 import argparse
 import hashlib
@@ -15,7 +15,6 @@ import wave
 from pathlib import Path
 
 import estimate_duration
-from lingua import atual, tr
 
 VOZES = Path(__file__).resolve().parents[1] / "voices" / "libra"
 # Fica na pasta da pessoa, fora da skill e fora do repositório.
@@ -26,8 +25,8 @@ MODELO = ("https://huggingface.co/Ekam/Libra-TTS/resolve/"
 PROGRAMA = ("https://raw.githubusercontent.com/ekambrar100/Libra-TTS/"
             "b5db690a9158d5e83e5f61b359682842f382c0d5/")
 ARQUIVOS = json.loads((VOZES / "files.json").read_text(encoding="utf-8"))
-FALTA = (tr("As vozes da Libra ainda não estão neste computador. Elas ocupam 1,7 GB. "
-            "Se a pessoa concordar, rode: python scripts/libra.py baixar"))
+FALTA = ("The Libra voices are not on this computer yet. They take up 1.7 GB. If the person "
+         "agrees, run: python scripts/libra.py download")
 
 
 def carregar_vozes():
@@ -60,29 +59,27 @@ def baixar_arquivo(nome, dados, pasta):
             resumo.update(bloco)
     if resumo.hexdigest() != dados["sha256"]:
         parcial.unlink()
-        raise ValueError(tr("{nome} chegou diferente do esperado e foi descartado", nome=nome))
+        raise ValueError(f"{nome} arrived different from what was expected and was discarded")
     parcial.replace(destino)
 
 
 def baixar():
     pendentes = faltando()
     if not pendentes:
-        print(tr("As vozes da Libra já estão neste computador."))
+        print("The Libra voices are already on this computer.")
         return
     PASTA.mkdir(parents=True, exist_ok=True)
     total = sum(ARQUIVOS[nome]["size"] for nome in pendentes)
     if shutil.disk_usage(PASTA).free < total + 1e9:
-        sys.exit(tr("Falta espaço no disco: são {v1:.1f} GB, mais uma folga de 1 GB.",
-                    v1=total / 1e9))
+        sys.exit(f"Not enough disk space: it needs {total / 1e9:.1f} GB, plus 1 GB to spare.")
     for vez, nome in enumerate(pendentes, 1):
-        print(tr("[{vez} de {total}] {nome}", vez=vez, total=len(pendentes), nome=nome),
+        print(f"[{vez} of {len(pendentes)}] {nome}",
               f"({ARQUIVOS[nome]['tamanho'] / 1e6:.0f} MB)", flush=True)
         try:
             baixar_arquivo(nome, ARQUIVOS[nome], PASTA)
         except (OSError, ValueError) as erro:
-            sys.exit(tr("O download parou: {erro}. Rode o mesmo comando para continuar.",
-                        erro=erro))
-    print(tr("Pronto. As vozes estão em {PASTA}", PASTA=PASTA))
+            sys.exit(f"The download stopped: {erro}. Run the same command to continue.")
+    print(f"Done. The voices are in {PASTA}")
 
 
 def velocidade(ritmo):
@@ -118,15 +115,15 @@ def carregar_narrador():
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=tr(__doc__))
-    parser.add_argument("action", nargs="?", choices=["listar", "baixar"], default="listar")
-    if parser.parse_args().action == "baixar":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", nargs="?", choices=["list", "download"], default="list")
+    if parser.parse_args().action == "download":
         baixar()
         return
     for nome, voz in carregar_vozes().items():
-        genero = tr("feminina") if voz["gender"] == "female" else tr("masculina")
-        print(f"{nome} ({genero}, {tr(voz['tone'])}): {VOZES / f'{nome}-{atual()}.mp3'}")
-    print(FALTA if faltando() else tr("Prontas para usar neste computador."))
+        genero = "female" if voz["gender"] == "female" else "male"
+        print(f"{nome} ({genero}, {voz['tone']}): {VOZES / nome}-en.mp3 (Portuguese: {nome}-pt.mp3)")
+    print(FALTA if faltando() else "Ready to use on this computer.")
 
 
 if __name__ == "__main__":

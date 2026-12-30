@@ -22,7 +22,7 @@ class VolumeTest(unittest.TestCase):
         self.assertEqual(ler_medidas(SAIDA), -23.1)
 
     def test_audio_mudo_ou_saida_estranha(self):
-        with self.assertRaisesRegex(ValueError, "mudo"):
+        with self.assertRaisesRegex(ValueError, "silent"):
             ler_medidas(SAIDA.replace("-23.10", "-inf"))
         with self.assertRaises(ValueError):
             ler_medidas("nada")

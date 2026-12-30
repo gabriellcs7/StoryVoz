@@ -25,25 +25,25 @@ class ConferirTest(unittest.TestCase):
         self.assertEqual(avaliar(TEXTO, ouvido(TEXTO))[1], [])
 
     def test_pronuncia_errada(self):
-        self.assertIn("pronúncia", self.problemas(texto="O gato comeu a sopa."))
+        self.assertIn("pronunciation", self.problemas(texto="O gato comeu a sopa."))
 
     def test_travamento(self):
-        self.assertIn("travamento", self.problemas(pausa_apos=1, pausa=0.8))
+        self.assertIn("stutter", self.problemas(pausa_apos=1, pausa=0.8))
 
     def test_arrastada_e_atropelada(self):
-        self.assertIn("arrastada", self.problemas(passo=0.8))
-        self.assertIn("atropelada", self.problemas(passo=0.08))
+        self.assertIn("dragging", self.problemas(passo=0.8))
+        self.assertIn("rushed", self.problemas(passo=0.08))
 
     def test_palavra_pouco_clara(self):
-        self.assertIn("pouco clara", self.problemas(confianca=0.1))
+        self.assertIn("unclear", self.problemas(confianca=0.1))
 
     def test_palavra_do_dicionario_entendida_nao_e_defeito(self):
         ouvidas = [(p, i, c, 0.1 if "skill" in p else f) for p, i, c, f in ouvido("Conheça a skill.")]
-        self.assertIn("pouco clara", str(avaliar("Conheça a skill.", ouvidas)[1]))
+        self.assertIn("unclear", str(avaliar("Conheça a skill.", ouvidas)[1]))
         self.assertEqual(avaliar("Conheça a skill.", ouvidas, "Conheça a isquíl.")[1], [])
 
     def test_pergunta_que_soa_como_afirmacao(self):
-        self.assertIn("pergunta", str(avaliar("Quer mais?", ouvido("Quer mais."))[1]))
+        self.assertIn("question", str(avaliar("Quer mais?", ouvido("Quer mais."))[1]))
         self.assertEqual(avaliar("Quer mais?", ouvido("Quer mais?"))[1], [])
         self.assertEqual(avaliar("Quer mais.", ouvido("Quer mais?"))[1], [])
 

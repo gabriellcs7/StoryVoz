@@ -1,4 +1,4 @@
-"""Cria no Voice Studio um perfil com a voz de uma gravação."""
+"""Creates a Voice Studio profile from a voice recording."""
 import argparse
 import json
 import subprocess
@@ -9,7 +9,6 @@ import wave
 from pathlib import Path
 
 import voicestudio
-from lingua import tr
 
 PERFIS_URL = f"{voicestudio.BASE}/profiles"
 IDIOMAS = {"pt": "Portuguese", "en": "English", "es": "Spanish",
@@ -52,32 +51,32 @@ def problema_na_gravacao(caminho):
     """Devolve o que impede o uso da gravação, ou None."""
     caminho = Path(caminho)
     if not caminho.is_file():
-        return tr("Não encontrei a gravação.")
+        return "Recording not found."
     if caminho.suffix.lower() not in EXTENSOES:
-        return tr("Use um arquivo wav, mp3, m4a, flac ou ogg.")
+        return "Use a wav, mp3, m4a, flac or ogg file."
     segundos = duracao(caminho)
     if segundos is not None and not 5 <= segundos <= 20:
-        return tr("A gravação tem {segundos:.0f}s; grave de 10 a 20 segundos.", segundos=segundos)
+        return f"The recording is {segundos:.0f}s long; record 10 to 20 seconds."
     return None
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=tr(__doc__))
-    parser.add_argument("recording", help=tr("áudio de 10 a 20 segundos, só com a voz"))
-    parser.add_argument("--name", default="Minha Voz")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("recording", help="10 to 20 seconds of audio with only the voice")
+    parser.add_argument("--name", default="My Voice")
     parser.add_argument("--text", default=None,
-                        help=tr("o que foi falado na gravação (padrão: o texto do guia)"))
+                        help="what is said in the recording (default: the text in the guide)")
     parser.add_argument("--language", choices=IDIOMAS, default="pt")
     parser.add_argument("--authorized", action="store_true",
-                        help=tr("confirma que a voz é sua ou que o dono autorizou"))
+                        help="confirms that the voice is yours or that its owner authorized it")
     voicestudio.adicionar_confirmacao(parser)
     args = parser.parse_args()
     voicestudio.exigir_confirmacao(args.confirm)
 
     if not args.authorized:
-        sys.exit(tr("Só clono com autorização. Confirme de quem é a voz e use --authorized."))
+        sys.exit("Cloning requires authorization. Confirm whose voice it is and use --authorized.")
     problema = problema_na_gravacao(args.recording)
     if problema:
         sys.exit(problema)
@@ -86,7 +85,8 @@ def main():
         with urllib.request.urlopen(PERFIS_URL, timeout=30) as resposta:
             nomes = {perfil["name"].lower() for perfil in json.load(resposta)}
         if args.name.lower() in nomes:
-            sys.exit(tr('Já existe um perfil "{nome}". Escolha outro com --name.', nome=args.name))
+            sys.exit(f'A profile named "{args.name}" already exists. Choose another name with '
+                     '--name.')
         corpo, cabecalhos = voicestudio.montar_formulario(
             {"name": args.name, "ref_text": args.text or TEXTOS.get(args.language, TEXTO_LEITURA),
              "language": IDIOMAS[args.language]},
@@ -96,11 +96,11 @@ def main():
         with urllib.request.urlopen(pedido, timeout=300) as resposta:
             resposta.read()
     except urllib.error.HTTPError as erro:
-        sys.exit(tr("O Voice Studio recusou a gravação (HTTP {code}).", code=erro.code))
+        sys.exit(f"Voice Studio refused the recording (HTTP {erro.code}).")
     except OSError:
         sys.exit(voicestudio.SEM_RESPOSTA)
 
-    print(tr('Perfil "{nome}" criado. Use --voice "{nome}" em narrate.py.', nome=args.name))
+    print(f'Profile "{args.name}" created. Use --voice "{args.name}" in narrate.py.')
 
 
 if __name__ == "__main__":

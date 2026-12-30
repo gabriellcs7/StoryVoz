@@ -15,7 +15,7 @@ class PaginaTest(unittest.TestCase):
         pagina = montar_pagina([{"name": "<script>", "preview_url": "javascript:alert(1)"}])
         self.assertNotIn("<script>", pagina)
         self.assertNotIn("javascript:", pagina)
-        self.assertIn("Sem amostra.", pagina)
+        self.assertIn("No sample.", pagina)
 
 
 if __name__ == "__main__":
