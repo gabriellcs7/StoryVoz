@@ -68,11 +68,12 @@ def error_rate(expected, heard, language="pt"):
     return 1 - difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 
-def evaluate(text, words, spoken=None, language="pt"):
+def evaluate(text, words, spoken=None, language="pt", hard=()):
     """Returns (score, problems). A score of 0 is the best possible.
 
     `spoken` is the text with the pronunciation dictionary applied. Between it and the
-    original, the one closest to what was heard counts.
+    original, the one closest to what was heard counts. `hard` has the words that the
+    voice may mispronounce: each one must be recognized.
     """
     if not words:
         return -100.0, ["no speech was heard"]
@@ -83,6 +84,11 @@ def evaluate(text, words, spoken=None, language="pt"):
     if error > TOLERATED_ERROR:
         problems.append(f'pronunciation: heard "{heard}"')
     score -= 14 * error
+
+    for word in hard:
+        if sound(word, language) not in sound(heard, language):
+            problems.append(f'hard word: "{word}" was not recognized')
+            score -= 0.5
 
     # The transcription adds "?" based on intonation and words: it is a hint, not a certainty.
     questions, heard_questions = (len(re.findall(r"\?+", t)) for t in (text, heard))

@@ -22,6 +22,7 @@ import check
 import estimate_duration
 import saved_phrases
 import generate_audio
+import hard_words
 import libra
 import versions_page
 import pronunciation
@@ -242,8 +243,9 @@ def main():
         args.gender = voices[args.libra or default_voice]["gender"]
     if args.check_only:
         listen = transcriber.load_listener(args.model, args.download_model)
+        hard = [word for word, _ in hard_words.find(text, args.language, dictionary)]
         _, problems = check.evaluate(text, listen(args.check_only, args.language),
-                                        pronunciation.apply(text, dictionary), args.language)
+                                     pronunciation.apply(text, dictionary), args.language, hard)
         print("\n".join(problems) or "No defects found.")
         sys.exit(2 if problems else 0)
 
@@ -290,6 +292,12 @@ def main():
         listen = transcriber.load_listener(args.model, args.download_model)
         if engine == "libra":
             record_libra = libra.load_narrator()
+        hard = {item[0]: [word for word, _ in hard_words.find(item[1], args.language, dictionary)]
+                for item, _ in pending}
+        if any(hard.values()):
+            print("Words the voice may get wrong: " + "; ".join(
+                f"{', '.join(words)} (phrase {number})" for number, words in hard.items() if words)
+                + ". To teach them, use pronunciation.py.", flush=True)
     elif not shutil.which("ffmpeg"):
         sys.exit("ffmpeg not found.")
     if args.sample:
@@ -326,8 +334,9 @@ def main():
                 return file
 
             def evaluate_version(pending_item, file):
-                _, phrase, spoken = pending_item[0]
-                return check.evaluate(phrase, listen(file, args.language), spoken, args.language)
+                number, phrase, spoken = pending_item[0]
+                return check.evaluate(phrase, listen(file, args.language), spoken, args.language,
+                                      hard[number])
 
             def on_finish(pending_item, versions, chosen):
                 number, phrase, spoken = pending_item[0]

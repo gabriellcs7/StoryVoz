@@ -42,6 +42,13 @@ class CheckTest(unittest.TestCase):
         self.assertIn("unclear", str(evaluate("Conheça a skill.", heard_words)[1]))
         self.assertEqual(evaluate("Conheça a skill.", heard_words, "Conheça a isquíl.")[1], [])
 
+    def test_hard_word_must_be_recognized(self):
+        phrase = "O filme tem um easter egg escondido no final da história."
+        wrong = heard(phrase.replace("easter", "yester"))
+        self.assertEqual(evaluate(phrase, wrong)[1], [])
+        self.assertIn("easter egg", str(evaluate(phrase, wrong, hard=["easter egg"])[1]))
+        self.assertEqual(evaluate(phrase, heard(phrase), hard=["easter egg"])[1], [])
+
     def test_question_that_sounds_like_a_statement(self):
         self.assertIn("question", str(evaluate("Quer mais?", heard("Quer mais."))[1]))
         self.assertEqual(evaluate("Quer mais?", heard("Quer mais?"))[1], [])
