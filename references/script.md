@@ -4,7 +4,7 @@
 - Use short sentences, with one idea each.
 - Mark pauses with periods and commas.
 - Write numbers out in words and avoid abbreviations.
-- Keep names and acronyms spelled correctly, because of the captions. If the voice gets one wrong, use the [pronunciation dictionary](pronunciation.md).
+- Keep names and acronyms spelled correctly, because of the captions. Before recording, look for the ones the voice may get wrong, with [pronunciation.md](pronunciation.md).
 - Read the estimated duration and cut whatever goes past the length of the video.
 
 Show the adapted text next to the original, and don't make up information.

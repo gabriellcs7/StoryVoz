@@ -44,6 +44,10 @@ Adapt the text for speech, or write it from the topic, with [references/script.m
 
 The paces are `slow`, `normal` and `fast`. `--target` is the desired duration in seconds: adjust and run it again until it fits. It is an estimate, less accurate outside Portuguese.
 
+Look for words the voice may mispronounce, and suggest how to solve each one with [references/pronunciation.md](references/pronunciation.md):
+
+    python scripts/hard_words.py script.txt --language en
+
 Offer **three hook options** for the opening, following [references/hooks.md](references/hooks.md). Skip this if the person says the text is final.
 
 Ask for approval of the text before generating any audio. The hook choice and the approval can go in the same message.

@@ -34,6 +34,7 @@ Supported narration languages: **Portuguese**, **English**, **Spanish**, **Frenc
 - **Batch series narration:** Processes a folder of `.txt` scripts sequentially (`narrate_batch.py`), estimates remaining time, skips failures without stopping the queue, and resumes from where it left off if interrupted.
 - **Loudness normalization:** Levels final audio near **-14 LUFS** (the common social media target) using `ffmpeg` with peak limiting.
 - **Pronunciation dictionary:** Stores custom spoken forms for names, acronyms, and loanwords in `~/.storyvoz/pronunciation.json` while keeping the script and subtitles spelled correctly.
+- **Hard-word warnings:** Lists foreign words, acronyms, links, and tags the voice may mispronounce before anything is recorded (`hard_words.py`), and the verifier flags any of them it can't recognize in the recording.
 - **Local preferences:** Optionally remembers your preferred voice, tone, platform, duration, language, and commercial flag in `~/.storyvoz/preferences.json` — strictly on your computer.
 - **Subtitles:** Generates `.srt` caption files synced to the final audio via `ffmpeg` (or estimated from a target duration when no audio file is available).
 
@@ -238,6 +239,9 @@ python scripts/clone_voice.py "recording.wav" --name "My Voice" --language en --
 # Narrate a batch folder of .txt scripts sequentially (Libra or Voice Studio)
 python scripts/narrate_batch.py scripts_folder --folder narrations --libra omar --language en
 
+# Find words the voice may mispronounce, before recording
+python scripts/hard_words.py script.txt --language en
+
 # Manage pronunciation dictionary (~/.storyvoz/pronunciation.json)
 python scripts/pronunciation.py add "Story Voz" "Stóri Vóz"
 python scripts/pronunciation.py list
@@ -280,7 +284,7 @@ StoryVoz/
 │   ├── script.md              # Writing & adapting scripts for speech
 │   ├── voice-cloning.md       # Voice cloning consent policy
 │   └── voicestudio.md         # Voice Studio install, licensing & troubleshooting
-├── scripts/                    # 24 Python scripts (mostly stdlib; audio tools use ffmpeg/faster-whisper)
+├── scripts/                    # 25 Python scripts (mostly stdlib; audio tools use ffmpeg/faster-whisper)
 │   ├── build_package.py       # Build lightweight browser-safe storyvoz.zip
 │   ├── bundled_voices.py      # List bundled reference voices
 │   ├── check.py               # Detect pronunciation, stutter, pause & pacing defects
@@ -291,6 +295,7 @@ StoryVoz/
 │   ├── gemini.py              # Google Gemini TTS request builder & client
 │   ├── generate_audio.py      # Single-pass audio generator (Gemini, ElevenLabs, Voice Studio)
 │   ├── generate_captions.py   # .srt subtitle generator
+│   ├── hard_words.py          # Find words the voice may mispronounce
 │   ├── libra.py               # Libra-TTS downloader & local runner
 │   ├── narrate.py             # Multi-take generation + verification orchestrator
 │   ├── narrate_batch.py       # Resumable batch narration queue

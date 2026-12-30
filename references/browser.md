@@ -4,7 +4,7 @@ Here you can't reach the person's computer, so you **can't record the narration*
 
 ## Script
 
-Do steps 1 and 2 of [SKILL.md](../SKILL.md), without looking up preferences. If you can run code, `estimate_duration.py` and `generate_captions.py` work without internet. If you can't, divide the number of words by 2.5 (normal pace) to get the seconds, and say that it is an approximation.
+Do steps 1 and 2 of [SKILL.md](../SKILL.md), without looking up preferences. If you can run code, `estimate_duration.py`, `hard_words.py` and `generate_captions.py` work without internet. If you can't, divide the number of words by 2.5 (normal pace) to get the seconds, and say that it is an approximation.
 
 ## Voice
 

@@ -12,7 +12,7 @@ Replace `--preset` with `--voice "My Voice"` for a profile, or with `--sample` a
 
 1. Splits the script into phrases; a question goes together with its answer.
 2. Records each phrase 3 times (`--takes`), or up to twice that if none passes. While it records one, it already checks the previous one.
-3. Transcribes each recording and looks for different pronunciation, stutters, long pauses, dragging or rushed speech, unclear words and questions that sound like statements.
+3. Transcribes each recording and looks for different pronunciation, stutters, long pauses, dragging or rushed speech, unclear words, questions that sound like statements and [hard words](pronunciation.md) that weren't recognized.
 4. Joins the best ones with the same pause and the same volume, close to -14 LUFS, the reference used on social media.
 
 In Voice Studio, expect about half a minute per phrase with a graphics card, and much longer without one. Tell the person before starting.
