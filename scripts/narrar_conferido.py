@@ -225,7 +225,7 @@ def main():
     if not (args.so_conferir or args.aproveitar or args.libra):
         voicestudio.exigir_confirmacao(args.confirmar)
 
-    texto = roteiro.ler(args.arquivo)
+    texto, tempos = roteiro.ler_com_tempos(args.arquivo)
     try:
         dicionario = pronuncia.carregar()
     except (OSError, ValueError) as erro:
@@ -259,7 +259,7 @@ def main():
     if motor == "libra":
         dicionario = pronuncia.para_libra(dicionario, args.idioma)
     itens = [(numero, frase, pronuncia.aplicar(frase, dicionario))
-             for numero, frase in enumerate(dividir_frases(texto), 1)]
+             for numero, frase in enumerate(texto.splitlines() if tempos else dividir_frases(texto), 1)]
     if any(not 1 <= numero <= len(itens) for numero in args.refazer):
         sys.exit(f"O roteiro tem {len(itens)} frases. Confira os números em --refazer.")
 
@@ -355,6 +355,8 @@ def main():
         novas.concluir()
     pagina = pagina_versoes.salvar(pasta_frases, novas.dados, saida.name)
     print(f"Para ouvir e escolher as versões, abra {pagina}")
+    if tempos:
+        print("Para pôr cada fala na cena dela, use colocar_no_video.py.")
     print(f"Narração salva em {saida}. Frases para conferir de ouvido: {len(reprovadas)}.")
     sys.exit(2 if reprovadas else 0)
 
