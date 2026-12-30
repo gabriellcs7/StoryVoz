@@ -28,5 +28,3 @@ __pycache__/
 # Personal material: videos, narrations and scripts
 reels/
 *.mp4
-# Except for the demo in the README
-!examples/demo/*.mp4
