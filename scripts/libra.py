@@ -88,7 +88,7 @@ def speed(pace):
 
 def simultaneous():
     """How many recordings to make at once: a single one leaves most of the processor idle."""
-    return max(1, min(3, (os.cpu_count() or 1) // 4))
+    return max(1, min(2, (os.cpu_count() or 1) // 4))
 
 
 def load_narrator():
@@ -98,7 +98,8 @@ def load_narrator():
     sys.path.insert(0, str(FOLDER))
     from libra_tts import LibraTTS
 
-    # Few cores for each recording: in the test, three at once took 40% of the time of one by one.
+    # Few cores for each recording: two at once took about 20% less time than one with four cores,
+    # and a third one made no difference.
     threads = 2 if simultaneous() > 1 else min(4, os.cpu_count() or 4)
     model = LibraTTS(str(FOLDER), backend="onnx", threads=threads)
 

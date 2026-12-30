@@ -15,7 +15,7 @@ Replace `--preset` with `--voice "My Voice"` for a profile, or with `--sample` a
 3. Transcribes each recording and looks for different pronunciation, stutters, long pauses, dragging or rushed speech, unclear words, questions that sound like statements and [hard words](pronunciation.md) that weren't recognized.
 4. Joins the best ones with the same pause and the same volume, close to -14 LUFS, the reference used on social media.
 
-Libra records up to three versions at the same time, depending on the processor. In Voice Studio, expect about half a minute per phrase with a graphics card, and much longer without one. Tell the person before starting.
+Libra records up to two versions at the same time, depending on the processor. In Voice Studio, expect about half a minute per phrase with a graphics card, and much longer without one. Tell the person before starting.
 
 **For drafts**, add `--quick`: it keeps the first approved version of each phrase and takes about half the time. Use it to test hooks and pace. For the final version, record without it, to choose from three.
 
