@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ("check.py", "estimate_duration.py", "generate_captions.py",
-           "script.py", "sync.py")
+           "hard_words.py", "pronunciation.py", "script.py", "sync.py")
 
 
 def contents():

@@ -33,6 +33,7 @@ class BuildPackageTest(unittest.TestCase):
     def test_package_scripts_run_on_their_own(self):
         (self.folder / "r.txt").write_text("Oi. Tudo bem com você?", encoding="utf-8")
         for command in (["estimate_duration.py", "../r.txt"],
+                        ["hard_words.py", "../r.txt"],
                         ["generate_captions.py", "../r.txt", "--duration", "5", "--output", "../l.srt"]):
             subprocess.run([sys.executable, f"scripts/{command[0]}", *command[1:]],
                            cwd=self.skill, check=True, capture_output=True)
