@@ -1,127 +1,127 @@
 ---
 name: storyvoz
-description: Cria a narração de um vídeo com voz de IA, do roteiro ao áudio pronto. Ajusta o roteiro, ajuda a escolher a voz (Libra, Google Gemini, Voice Studio ou ElevenLabs), clona a própria voz da pessoa, confere a narração, coloca a voz em um vídeo pronto e faz as legendas. Use quando a pessoa pedir voz, narrador, narração, legenda da narração, narrar um vídeo pronto ou clonagem da própria voz para Reels, Shorts, TikTok, YouTube ou outro vídeo. Also in English. Use it for AI voiceovers, video narration, captions made from a narration, or cloning the person's own voice.
+description: Creates the AI voiceover for a video, from the script to the finished audio. Adapts the script, helps choose the voice (Libra, Google Gemini, Voice Studio or ElevenLabs), clones the person's own voice, checks the narration, puts the voice on a finished video and makes the captions. Use it when the person asks, in any language, for a voice, narrator, narration, voiceover, captions made from a narration, narrating a finished video or cloning their own voice, for Reels, Shorts, TikTok, YouTube or any other video.
 ---
 
 # StoryVoz
 
-**If the person doesn't write in Portuguese, stop here and follow [references/en/guide.md](references/en/guide.md)**, the English version of this file and of all the guides.
+Reply in the language the person writes in, in plain words. The questions, warnings and script messages in this skill are in English: translate them for the person. The script stays in the language of the narration.
 
-Converse em português do Brasil, em linguagem simples, a não ser que a pessoa escreva em outro idioma. O roteiro fica no idioma da narração.
+**When the narration is not in English, add `--idioma`** (`pt`, `es`, `fr` or `it`) to the commands that show `--idioma en`.
 
-## Regras que valem sempre
+## Rules that always apply
 
-- **Você não ouve o áudio.** Escolha pelas informações de cada voz, use a conferência e peça para a pessoa ouvir antes de publicar.
-- **Só clone uma voz com autorização** de quem é dono dela. Não ajude a imitar outra pessoa.
-- **Antes do Voice Studio, faça a pergunta do passo 4.** Sempre, mesmo que a pessoa já tenha pedido essa ferramenta ou que ela esteja nas preferências.
-- **Salve os arquivos fora da pasta da skill:** rascunhos na pasta temporária, e o resultado onde a pessoa escolher.
-- **Sem acesso ao computador da pessoa** (IA no navegador ou no celular): faça os passos 1 e 2 e siga [references/navegador.md](references/navegador.md) no lugar dos outros.
-- **Vídeo já pronto, sem narração:** siga também [references/video-pronto.md](references/video-pronto.md), que põe cada fala no tempo da cena.
-- **Comando bloqueado:** alguns programas de IA barram a internet, o Voice Studio (`127.0.0.1`) ou a pasta `.storyvoz`. Peça a autorização da pessoa e rode de novo, antes de concluir que falta algo.
-- Rode os comandos a partir da pasta da skill, com o caminho completo dos arquivos no lugar de `roteiro.txt` e dos outros nomes. Se `python` não existir, use `python3`.
+- **You cannot hear the audio.** Choose from the information about each voice, use the check, and ask the person to listen before publishing.
+- **Only clone a voice with authorization** from its owner. Don't help imitate someone else.
+- **Before Voice Studio, ask the question in step 4.** Always, even if the person already asked for that tool or it is in their preferences.
+- **Save files outside the skill folder:** drafts in the temporary folder, and the result where the person chooses.
+- **No access to the person's computer** (AI in a browser or on a phone): do steps 1 and 2, then follow [references/navegador.md](references/navegador.md) instead of the others.
+- **Finished video without narration:** also follow [references/video-pronto.md](references/video-pronto.md), which places each line on its scene.
+- **Blocked command:** some AI programs block the internet, Voice Studio (`127.0.0.1`) or the `.storyvoz` folder. Ask for the person's authorization and run it again before concluding that something is missing.
+- Run the commands from the skill folder, with full paths in place of `roteiro.txt` (the script) and the other names. If `python` doesn't exist, use `python3`.
 
-## 1. Entenda o vídeo
+## 1. Understand the video
 
-Veja primeiro o que já está guardado, como explica [references/preferencias.md](references/preferencias.md):
+First look at what is already saved, as explained in [references/preferencias.md](references/preferencias.md):
 
     python scripts/preferencias.py mostrar
 
-Pergunte de uma vez, e só o que ainda não souber:
+Ask everything at once, and only what you don't know yet:
 
-1. **Roteiro ou tema.**
-2. **Plataforma e duração:** Reels, Shorts, TikTok ou YouTube, e quantos segundos.
-3. **Público e tom:** por exemplo, animado, calmo, sério ou divertido.
-4. **Idioma e voz:** português, inglês, espanhol, francês ou italiano; feminina, masculina ou a própria. De onde vem a voz fica para o passo 3.
-5. **Uso comercial:** o vídeo vende, divulga ou monetiza? Um perfil pessoal também pode ter publi, então pergunte.
+1. **Script or topic.**
+2. **Platform and duration:** Reels, Shorts, TikTok or YouTube, and how many seconds.
+3. **Audience and tone:** for example, cheerful, calm, serious or fun.
+4. **Language and voice:** Portuguese, English, Spanish, French or Italian; female, male or their own. Where the voice comes from is decided in step 3.
+5. **Commercial use:** does the video sell, promote or earn money? A personal profile can also have sponsored content, so ask.
 
-## 2. Prepare o roteiro
+## 2. Prepare the script
 
-Ajuste o texto para a fala, ou escreva a partir do tema, com [references/roteiro.md](references/roteiro.md) e escolha o ritmo e o tipo de voz com [references/plataformas.md](references/plataformas.md). Confira a duração:
+Adapt the text for speech, or write it from the topic, with [references/roteiro.md](references/roteiro.md), and choose the pace and type of voice with [references/plataformas.md](references/plataformas.md). Check the duration:
 
     python scripts/estimar_duracao.py roteiro.txt --ritmo normal --meta 30
 
-Os ritmos são `lento`, `normal` e `rapido`. `--meta` é a duração desejada em segundos: ajuste e rode de novo até caber. É uma estimativa, menos precisa fora do português.
+The paces are `lento`, `normal` and `rapido`. `--meta` is the desired duration in seconds: adjust and run it again until it fits. It is an estimate, less accurate outside Portuguese.
 
-Ofereça **três opções de gancho** para o começo, seguindo [references/ganchos.md](references/ganchos.md). Dispense se a pessoa disser que o texto está fechado.
+Offer **three hook options** for the opening, following [references/ganchos.md](references/ganchos.md). Skip this if the person says the text is final.
 
-Peça a aprovação do texto antes de gerar qualquer áudio. A escolha do gancho e a aprovação podem ir na mesma mensagem.
+Ask for approval of the text before generating any audio. The hook choice and the approval can go in the same message.
 
-## 3. Pergunte qual voz usar
+## 3. Ask which voice to use
 
-Rode `python scripts/vozes_prontas.py` e `python scripts/libra.py`, que listam as vozes, com o tom de cada uma e o arquivo de áudio. Ofereça as opções e **espere a escolha**, a não ser que a pessoa já tenha dito qual delas quer:
+Run `python scripts/vozes_prontas.py` and `python scripts/libra.py`, which list the voices, with the tone and the audio file of each one. Offer the options and **wait for the choice**, unless the person has already said which one they want:
 
-> Como você quer a voz da narração?
-> 1. **Voz padrão da skill:** duas femininas e duas masculinas. Usa o Voice Studio, um programa gratuito que ocupa de 5 a 10 GB. Só para vídeos não comerciais.
-> 2. **Libra:** quatro vozes femininas e quatro masculinas, grátis e sem limite, no seu computador. Ocupa 1,7 GB e serve para vídeos comerciais.
-> 3. **Google Gemini:** vozes do Google pela internet, grátis com limite por dia. Precisa de uma chave, e o Google usa os textos para melhorar os produtos dele.
-> 4. **Criar uma voz no Voice Studio:** a sua própria voz, ou uma que você descrever. Só para vídeos não comerciais.
-> 5. **ElevenLabs:** vozes profissionais na internet, com assinatura paga.
+> How would you like the voice for your narration?
+> 1. **Libra:** four female and four male voices, free and unlimited, on your computer. It takes up 1.7 GB and can be used in commercial videos.
+> 2. **Google Gemini:** Google voices over the internet, free with a daily limit. It needs a key, and Google uses the texts to improve its products.
+> 3. **The skill's default voices:** two female and two male, chosen for Portuguese. They use Voice Studio, a free program that takes up 5 to 10 GB. Non-commercial videos only.
+> 4. **Create a voice in Voice Studio:** your own voice, or one you describe. Non-commercial videos only.
+> 5. **ElevenLabs:** professional voices on the internet, with a paid subscription.
 
-Junto com a pergunta, passe os áudios das vozes padrão e da Libra, para a pessoa ouvir antes de decidir. Se ela já disse feminina ou masculina, mostre só essas e sugira a que combina com o tom do vídeo.
+Along with the question, share the audio files of the Libra voices (they have English samples) and of the default voices, so the person can listen before deciding. If they already said female or male, show only those and suggest the one that matches the tone of the video.
 
-| Escolha | Caminho |
+| Choice | Path |
 |---|---|
-| Voz padrão da skill | Passo 4 |
-| Libra | [references/libra.md](references/libra.md), depois passo 6 |
-| Google Gemini | [references/gemini.md](references/gemini.md), depois passo 6 |
-| Criar no Voice Studio | Passo 4 |
-| ElevenLabs | [references/elevenlabs.md](references/elevenlabs.md), depois passo 6 |
+| Libra | [references/libra.md](references/libra.md), then step 6 |
+| Google Gemini | [references/gemini.md](references/gemini.md), then step 6 |
+| Default voice | Step 4 |
+| Create in Voice Studio | Step 4 |
+| ElevenLabs | [references/elevenlabs.md](references/elevenlabs.md), then step 6 |
 
-As opções 1 e 4 dependem do Voice Studio: a voz padrão já vem pronta, mas é ele que a faz falar o roteiro.
+Options 3 and 4 depend on Voice Studio: the default voices come with the skill, but it is the program that makes them speak the script.
 
-**Se o vídeo for comercial**, não use as opções 1 e 4, por causa da licença do modelo. Ofereça só:
+**If the video is commercial**, don't use options 3 and 4, because of the model license. Offer only:
 
-1. **Libra**, a opção gratuita com licença que permite uso comercial.
-2. **Google Gemini**, explicando o que os termos dizem, como em [references/gemini.md](references/gemini.md).
-3. **ElevenLabs**, em um plano pago que inclua uso comercial.
-4. Gravar a narração com a própria voz, sem IA.
+1. **Libra**, the free option with a license that allows commercial use.
+2. **Google Gemini**, explaining what the terms say, as in [references/gemini.md](references/gemini.md).
+3. **ElevenLabs**, on a paid plan that includes commercial use.
+4. Recording the narration with their own voice, without AI.
 
-Entregue o roteiro ajustado em qualquer caso.
+Deliver the adapted script in any case.
 
-## 4. Pergunte antes de usar o Voice Studio
+## 4. Ask before using Voice Studio
 
-Toda vez que o Voice Studio for escolhido, antes de instalar, abrir, clonar ou gerar, pergunte e **espere a resposta**:
+Every time Voice Studio is chosen, before installing, opening, cloning or generating, ask and **wait for the answer**:
 
-> Você quer mesmo usar o Voice Studio? Ele pode preencher um bom espaço no seu computador (de 5 a 10 GB) e demora um pouco para gerar as vozes.
+> Do you really want to use Voice Studio? It can take up a lot of space on your computer (5 to 10 GB), and it takes a little while to generate the voices.
 
-Antes de perguntar, você pode rodar `python scripts/verificar.py --para voicestudio`, que só consulta o computador. Se o programa já estiver instalado, faça a pergunta mesmo assim e avise que ele já está lá.
+Before asking, you may run `python scripts/verificar.py --para voicestudio`, which only looks at the computer. If the program is already installed, ask anyway and mention that it is already there.
 
-- **Sim:** pergunte em qual pasta salvar a narração, se ainda não souber, siga para o passo 5 e use `--confirmar` nos comandos. Sem isso, os scripts param e mostram a pergunta. Se a pessoa quiser saber quanto demora: um vídeo de 20 segundos leva de 2 a 5 minutos com placa de vídeo, e bem mais sem ela.
-- **Não:** volte às outras opções do passo 3.
+- **Yes:** ask which folder to save the narration in, if you don't know yet, go to step 5 and use `--confirmar` in the commands. Without it, the scripts stop and show the question. If the person wants to know how long it takes: a 20-second video takes 2 to 5 minutes with a graphics card, and much longer without one.
+- **No:** go back to the other options in step 3.
 
-Uma resposta vale para a narração em andamento, ou para a fila de roteiros: não repita a pergunta a cada nova versão do mesmo vídeo.
+One answer covers the narration in progress, or the queue of scripts: don't repeat the question for each new version of the same video.
 
-## 5. Narre no Voice Studio
+## 5. Narrate with Voice Studio
 
-Primeiro veja se está tudo pronto no computador:
+First see whether everything is ready on the computer:
 
     python scripts/verificar.py --para voicestudio
 
-Se faltar algo, explique em linguagem simples o que é e como instalar, tudo de uma vez. Instale ou baixe por conta própria só se a pessoa pedir. Se aparecer **ABRIR**, peça para a pessoa abrir o Voice Studio e avisar quando ele carregar. Rode de novo até aparecer **PRONTO**.
+If something is missing, explain in plain language what it is and how to install it, all at once. Only install or download it yourself if the person asks. If **OPEN** appears, ask the person to open Voice Studio and tell you when it has loaded. Run it again until **READY** appears.
 
-Leia [references/voicestudio.md](references/voicestudio.md): instalação, licença e solução de problemas. Use a voz escolhida no passo 3:
+Read [references/voicestudio.md](references/voicestudio.md): installation, license and troubleshooting. Use the voice chosen in step 3:
 
-- **Voz padrão da skill:** `--padrao` com `feminina-jovem`, `feminina-aguda`, `masculina-jovem` ou `masculina-adulta`.
-- **Uma voz descrita pela pessoa:** siga [references/outras-vozes.md](references/outras-vozes.md).
-- **A própria voz:** siga [references/clonar-minha-voz.md](references/clonar-minha-voz.md).
+- **Default voice:** `--padrao` with `feminina-jovem` (young female), `feminina-aguda` (higher-pitched female), `masculina-jovem` (young male) or `masculina-adulta` (adult male).
+- **A voice described by the person:** follow [references/outras-vozes.md](references/outras-vozes.md).
+- **Their own voice:** follow [references/clonar-minha-voz.md](references/clonar-minha-voz.md).
 
-Com o programa aberto, gere a narração já conferida:
+With the program open, generate the checked narration:
 
-    python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao feminina-jovem --saida narracao.mp3
+    python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao feminina-jovem --idioma en --saida narracao.mp3
 
-O script grava cada frase pelo menos 3 vezes, mede os defeitos e junta as melhores versões. Veja [references/conferencia.md](references/conferencia.md) para entender o resultado e o que instalar. Fora do português, informe `--idioma`. Se o ritmo não for o normal, informe `--ritmo`.
+The script records each phrase at least 3 times, measures defects and joins the best versions. See [references/conferencia.md](references/conferencia.md) to understand the result and what to install. If the pace is not normal, set `--ritmo`.
 
-**Mais de um roteiro:** siga [references/varios-roteiros.md](references/varios-roteiros.md), que narra todos em sequência.
+**More than one script:** follow [references/varios-roteiros.md](references/varios-roteiros.md), which narrates them all in sequence.
 
-## 6. Entregue
+## 6. Deliver
 
-- Mostre o arquivo, diga quais frases ficaram marcadas como **CONFERIR** e peça para a pessoa ouvir.
-- **Escolher de ouvido** (Libra e Voice Studio): ofereça a página `escolher.html`, que fica na pasta `narracao-frases`. A pessoa ouve as versões de cada frase e troca a que quiser, sem gravar de novo.
-- **Nenhuma versão ficou boa:** refaça só essa frase, com `--aproveitar` e `--refazer`, como em [references/conferencia.md](references/conferencia.md).
-- **Palavra falada errado:** ensine a pronúncia com [references/pronuncia.md](references/pronuncia.md) e use `--aproveitar`: só as frases com essa palavra são gravadas de novo.
-- **Legendas**, se a pessoa quiser, feitas a partir do áudio final:
+- Show the file, say which phrases were marked **CHECK** and ask the person to listen.
+- **Choosing by ear** (Libra and Voice Studio): offer the `escolher.html` page, inside the `narracao-frases` folder. The person listens to the versions of each phrase and swaps any of them, without recording again.
+- **No version was good:** redo only that phrase, with `--aproveitar` and `--refazer`, as in [references/conferencia.md](references/conferencia.md).
+- **Mispronounced word:** teach the pronunciation with [references/pronuncia.md](references/pronuncia.md) and use `--aproveitar`: only the phrases with that word are recorded again.
+- **Captions**, if the person wants them, made from the final audio:
 
       python scripts/gerar_legendas.py roteiro.txt --audio narracao.mp3 --saida legendas.srt
 
-  Precisa do `ffmpeg`. Sem ele, ou sem áudio, use `--duracao 30`. Se o roteiro ou o áudio mudar, refaça. Os tempos são aproximados: peça para conferir no editor de vídeo.
-- **Preferências:** ofereça guardar as escolhas para os próximos vídeos, e guarde só depois do sim.
+  It needs `ffmpeg`. Without it, or without audio, use `--duracao 30`. If the script or the audio changes, make them again. The times are approximate: ask the person to check them in the video editor.
+- **Preferences:** offer to save the choices for the next videos, and save them only after a yes.

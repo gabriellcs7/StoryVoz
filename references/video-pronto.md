@@ -1,45 +1,45 @@
-# Narrar um vídeo que já está pronto
+# Narrating a finished video
 
-Use quando a pessoa mandar um vídeo sem narração. Cada fala entra no tempo da cena dela, e a imagem não muda. A skill **não corta o vídeo nem põe música**.
+Use it when the person sends a video without narration. Each line goes in at the time of its scene, and the picture doesn't change. The skill **doesn't cut the video or add music**.
 
-## 1. Veja as cenas
+## 1. Look at the scenes
 
-Descubra a duração e olhe um quadro por segundo:
+Find out the duration and look at one frame per second:
 
     ffmpeg -i video.mp4 -vf "fps=1,scale=216:-1,tile=8x4" quadros%d.png
 
-Anote o segundo em que cada cena começa. Se você não puder ver imagens, peça esses tempos à pessoa. Pergunte também se o vídeo já tem alguém falando: duas vozes juntas não funcionam.
+Write down the second at which each scene starts. If you can't see images, ask the person for these times. Also ask whether someone already speaks in the video: two voices at once don't work.
 
-## 2. Escreva o roteiro com os tempos
+## 2. Write the script with the times
 
-Uma linha por cena, com o tempo entre colchetes. Pode ter décimos, e tudo o que estiver na linha é falado de uma vez:
+One line per scene, with the time in brackets. It can have tenths, and everything on the line is spoken in one go:
 
-    [0:00.3] Tem cheiro de bolo no ar!
-    [0:03] Bolo de cenoura fresquinho, toda tarde.
-    [0:07] Vem tomar um café com a gente?
+    [0:00.3] Something smells like cake!
+    [0:03] Fresh carrot cake, every afternoon.
+    [0:07] Will you have a coffee with us?
 
-Comece cada fala um pouco depois de a cena aparecer, e use o que já está escrito na tela. Veja se cabe:
+Start each line a little after the scene appears, and use what is already written on the screen. See whether it fits:
 
     python scripts/estimar_duracao.py roteiro.txt
 
-Encurte as falas marcadas com **PASSA**. A última não é medida, porque depende da duração do vídeo: confira você. Depois, peça a aprovação do texto.
+Shorten the lines marked **TOO LONG**. The last one isn't measured, because it depends on the length of the video: check it yourself. Then ask for approval of the text.
 
-## 3. Grave
+## 3. Record
 
-Escolha a voz pelo passo 3 do `SKILL.md`. Funciona com a Libra e com o Voice Studio, que gravam uma fala por vez:
+Choose the voice as in step 3 of [SKILL.md](../SKILL.md). It works with Libra and Voice Studio, which record one line at a time:
 
-    python scripts/narrar_conferido.py roteiro.txt --libra nina --saida narracao.mp3
+    python scripts/narrar_conferido.py roteiro.txt --libra nina --idioma en --saida narracao.mp3
 
-O `narracao.mp3` serve só para ouvir: os tempos valem no próximo passo. Gemini e ElevenLabs gravam o texto inteiro de uma vez, então não servem aqui. Com elas, entregue o áudio para a pessoa encaixar no editor.
+`narracao.mp3` is only for listening: the times are applied in the next step. Gemini and ElevenLabs record the whole text at once, so they can't be used here. With them, deliver the audio for the person to place in their editor.
 
-## 4. Ponha no vídeo
+## 4. Put it on the video
 
     python scripts/colocar_no_video.py video.mp4 roteiro.txt narracao.mp3 --saida video-narrado.mp4 --legendas legendas.srt
 
-- O original não é alterado. O som dele fica mais baixo durante as falas; para tirar, use `--sem-som-original`.
-- **Se uma fala não couber,** o vídeo não é criado, e o script diz qual é e quanto passa. Às vezes outra versão já gravada cabe, e ele indica qual.
-- Para mudar só os tempos, edite o roteiro e rode este passo de novo, sem gravar nada.
-- Para mudar uma fala, use `--aproveitar`, como em [conferencia.md](conferencia.md).
-- `--legendas` é opcional. Se o vídeo já tem o texto na tela, talvez não precise.
+- The original is not changed. Its sound gets lower during the lines; to remove it, use `--sem-som-original`.
+- **If a line doesn't fit,** the video is not created, and the script says which one and by how much. Sometimes another recorded version fits, and it points out which.
+- To change only the times, edit the script and run this step again, without recording anything.
+- To change a line, use `--aproveitar`, as in [conferencia.md](conferencia.md).
+- `--legendas` is optional. If the video already has the text on the screen, it may not be needed.
 
-Peça para a pessoa assistir ao resultado inteiro antes de publicar.
+Ask the person to watch the whole result before publishing.

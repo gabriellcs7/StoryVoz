@@ -1,32 +1,32 @@
 # Libra
 
-Oito vozes gratuitas que rodam no computador da pessoa. Não precisam de chave, de internet nem do Voice Studio, e não têm limite por dia. A [licença](https://huggingface.co/Ekam/Libra-TTS) (Apache 2.0) permite uso comercial.
+Eight free voices that run on the person's computer. They need no key, no internet and no Voice Studio, and have no daily limit. The [license](https://huggingface.co/Ekam/Libra-TTS) (Apache 2.0) allows commercial use.
 
-| Masculinas | Femininas |
+| Male | Female |
 |---|---|
-| `omar`: grave | `nina`: calorosa |
-| `jon`: clara | `sofia`: suave |
-| `bob`: de contador de histórias | `aliya`: encorpada |
-| `sam`: mais aguda | `maya`: aconchegante |
+| `omar`: deep | `nina`: warm |
+| `jon`: clear | `sofia`: soft |
+| `bob`: storyteller | `aliya`: full-bodied |
+| `sam`: higher-pitched | `maya`: cozy |
 
-As oito falam português, inglês, espanhol, francês e italiano. As amostras em português e inglês estão em [vozes/libra](../vozes/libra).
+All eight speak Portuguese, English, Spanish, French and Italian. The Portuguese and English samples are in [vozes/libra](../vozes/libra): the names end in `-pt` and `-en`.
 
-## Preparar
+## Prepare
 
     python scripts/verificar.py --para libra
 
-Se faltar a Libra, peça o aval antes: o download é de 1,7 GB, uma vez só.
+If Libra is missing, ask for approval first: the download is 1.7 GB, only once.
 
     python scripts/libra.py baixar
 
-Se a internet cair, rode de novo: ele continua de onde parou. Tudo fica em `.storyvoz/libra`, na pasta da pessoa. Para desinstalar, basta apagar essa pasta.
+If the internet drops, run it again: it continues where it stopped. Everything stays in `.storyvoz/libra`, in the person's folder. To uninstall, just delete that folder.
 
-## Narrar
+## Narrate
 
-    python scripts/narrar_conferido.py roteiro.txt --libra omar --saida narracao.mp3
+    python scripts/narrar_conferido.py roteiro.txt --libra omar --idioma en --saida narracao.mp3
 
-Não use `--confirmar`, que é só do Voice Studio. A conferência, a página de escolha e a troca de uma frase só funcionam como em [conferencia.md](conferencia.md).
+Don't use `--confirmar`, which is only for Voice Studio. The check, the page to choose versions and redoing a single phrase work as in [conferencia.md](conferencia.md).
 
-- **Tempo:** em um notebook comum, sem usar a placa de vídeo, um vídeo de 20 segundos leva alguns minutos. Avise antes. Para rascunhos, use `--rapido`.
-- **Palavras em inglês** no meio do português são o ponto fraco. "Skill" já é corrigida sozinha. Para outras, ensine a fala em [pronuncia.md](pronuncia.md).
-- **Pausas longas** aparecem às vezes, mais no `omar` e no `bob`. A conferência avisa, e dá para escolher outra versão da frase.
+- **Time:** on an ordinary laptop, without using the graphics card, a 20-second video takes a few minutes. Say so first. For drafts, use `--rapido`.
+- **English words** in the middle of Portuguese are the weak point. "Skill" is already corrected automatically. For others, teach the pronunciation in [pronuncia.md](pronuncia.md).
+- **Long pauses** appear sometimes, more often in `omar` and `bob`. The check points them out, and another version of the phrase can be chosen.

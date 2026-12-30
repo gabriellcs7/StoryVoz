@@ -11,7 +11,7 @@ It works with **ChatGPT (Codex)**, **Claude (Code & Web)**, **Gemini (CLI & Web)
 
 Supported narration languages: **Portuguese**, **English**, **Spanish**, **French**, and **Italian**.
 
-> **Language note:** Write to StoryVoz in English and it follows the [English guides](references/en/guide.md) and replies in English. To see the script messages in English too, run `python scripts/lingua.py en` once. File names and CLI flags stay in Portuguese, and the narration keeps the language of your script.
+> **Language note:** Write to StoryVoz in English and it follows the [English guides](SKILL.md) and replies in English. To see the script messages in English too, run `python scripts/lingua.py en` once. File names and CLI flags stay in Portuguese, and the narration keeps the language of your script.
 
 <div align="center">
   <video src="https://github.com/user-attachments/assets/78809220-f7ec-4d74-bd6e-db629db8592e" width="70%" poster=""> </video>
@@ -147,7 +147,7 @@ git -C "$HOME/.agents/skills/storyvoz" pull
 
 Download the lightweight **[storyvoz.zip](https://github.com/gabriellcs7/StoryVoz/releases/download/navegador/storyvoz.zip)** package from Releases. It excludes audio files (which Gemini rejects) and contains only the guides (in both languages) and the scripts that work offline (script timing and subtitles).
 
-- **ChatGPT:** Plugins → Skills → Add → Upload from your computer *(Business, Enterprise, Healthcare, and Edu plans)*. On personal plans, attach `storyvoz.zip` to the chat and ask it to follow `references/en/guide.md`.
+- **ChatGPT:** Plugins → Skills → Add → Upload from your computer *(Business, Enterprise, Healthcare, and Edu plans)*. On personal plans, attach `storyvoz.zip` to the chat and ask it to follow `SKILL.md`.
 - **Gemini:** Customize → Skills → Create → Upload *(18+)*. If the zip isn't accepted, extract it and upload the `storyvoz` folder.
 - **Claude:** Plugins → Add → Upload plugin *(with code execution enabled, available on all plans)*.
 
@@ -266,7 +266,6 @@ StoryVoz/
 │   ├── video-cafeteria-libra.md # Worked example: finished video narrated with Libra
 │   └── voz-propria.md          # Worked example: cloning your own voice
 ├── references/                 # 17 focused guides read on demand by the AI assistant
-│   ├── en/                     # English version of every guide (start at guide.md)
 │   ├── clonagem.md             # Voice cloning consent policy
 │   ├── clonar-minha-voz.md     # Recording & cloning workflow
 │   ├── conferencia.md          # Verification, picking takes & retakes

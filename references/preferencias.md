@@ -1,22 +1,32 @@
-# Preferências
+# Preferences
 
-Guardam o que se repete de um vídeo para o outro, em `.storyvoz/preferencias.json`, na pasta da pessoa no computador. Nada vai para a internet.
+They keep what repeats from one video to the next, in `.storyvoz/preferencias.json`, in the person's folder on their computer. Nothing goes to the internet.
 
     python scripts/preferencias.py mostrar
-    python scripts/preferencias.py guardar voz=feminina-jovem tom=animado plataforma=Reels duracao=30
+    python scripts/preferencias.py guardar voz=nina tom=cheerful plataforma=Reels duracao=30
     python scripts/preferencias.py esquecer tom
 
-`esquecer` sem nenhum campo apaga todas.
+`mostrar` shows them, `guardar` saves and `esquecer` deletes. `esquecer` without any field deletes everything.
 
-Campos: `ferramenta`, `voz`, `idioma`, `plataforma`, `duracao`, `tom`, `ritmo`, `publico` e `comercial`. Em `voz`, use o nome da voz padrão (`feminina-jovem`), da Libra (`omar`), do Gemini (`Puck`), de um perfil do Voice Studio ou o ID da ElevenLabs.
+| Field | Meaning | Accepts |
+|---|---|---|
+| `ferramenta` | tool | `libra`, `gemini`, `voicestudio`, `elevenlabs` |
+| `voz` | voice | a default voice (`feminina-jovem`), Libra (`omar`), Gemini (`Puck`), a Voice Studio profile or an ElevenLabs ID |
+| `idioma` | language | `pt`, `en`, `es`, `fr`, `it` |
+| `plataforma` | platform | free text |
+| `duracao` | duration | seconds |
+| `tom` | tone | free text |
+| `ritmo` | pace | `lento`, `normal`, `rapido` |
+| `publico` | audience | free text |
+| `comercial` | commercial use | `sim` (yes), `nao` (no) |
 
-## Como usar
+## How to use them
 
-- **No começo**, resuma o que está guardado em uma frase e pergunte só o que falta: "Vou usar a sua voz, em tom animado, para um Reels de 30 segundos. Qual é o tema?"
-- **O pedido do momento vale mais** que a preferência. Se a pessoa pedir outra voz desta vez, use a outra e não mude o que está guardado.
-- **Uso comercial:** se estiver guardado "não", mas o vídeo parecer vender ou divulgar algo, pergunte de novo. Isso muda a licença.
-- **A pergunta do Voice Studio continua obrigatória**, mesmo com a ferramenta guardada.
+- **At the start**, sum up what is saved in one sentence and ask only what is missing: "I'll use your voice, in a cheerful tone, for a 30-second Reel. What's the topic?"
+- **What the person asks for now matters more** than the preference. If they want another voice this time, use it and don't change what is saved.
+- **Commercial use:** if "no" is saved, but the video seems to sell or promote something, ask again. That changes the license.
+- **The Voice Studio question is still required**, even with the tool saved.
 
-## Quando guardar
+## When to save
 
-Depois da entrega, se ainda não houver preferências ou se algo mudou, ofereça: "Quer que eu guarde essas escolhas para os próximos vídeos?" Guarde só depois do sim, e só o que a pessoa escolheu. Nunca guarde senhas, chaves ou dados pessoais.
+After delivering, if there are no preferences yet or something changed, offer: "Would you like me to save these choices for your next videos?" Save only after a yes, and only what the person chose. Never save passwords, keys or personal data.

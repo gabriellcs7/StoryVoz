@@ -1,32 +1,32 @@
-# Opções de gancho
+# Hook options
 
-O gancho é a primeira frase do vídeo, a que faz a pessoa parar para assistir. Ofereça **três começos bem diferentes** para o mesmo roteiro.
+The hook is the first sentence of the video, the one that makes people stop and watch. Offer **three very different openings** for the same script.
 
-## Tipos
+## Types
 
-Escolha três que combinem com o assunto e o tom:
+Choose three that match the subject and the tone:
 
-| Tipo | Como funciona | Exemplo |
+| Type | How it works | Example |
 |---|---|---|
-| Pergunta | Fala de algo que o público vive | "Seu café da tarde anda sem graça?" |
-| Cena | Coloca a pessoa em um momento | "Quatro da tarde, e o cheiro de bolo saindo do forno." |
-| Resultado | Mostra primeiro aonde se chega | "Este bolo sai do forno todas as tardes." |
-| Erro comum | Aponta algo que muita gente faz | "Muita gente grava o vídeo antes de escrever o roteiro." |
-| Contraste | Quebra o que se espera | "O melhor horário da cafeteria não é de manhã." |
+| Question | Talks about something the audience goes through | "Is your afternoon coffee getting boring?" |
+| Scene | Puts the person in a moment | "Four in the afternoon, and the smell of cake coming out of the oven." |
+| Result | Shows the end point first | "This cake comes out of the oven every afternoon." |
+| Common mistake | Points to something many people do | "Many people film the video before writing the script." |
+| Contrast | Breaks an expectation | "The best time at this café isn't the morning." |
 
-## Regras
+## Rules
 
-- Até 12 palavras, ou cerca de 3 segundos de fala.
-- Só prometa o que o vídeo entrega.
-- Não invente números, resultados nem depoimentos. Se faltar um dado, pergunte.
-- A segunda frase precisa continuar bem depois de cada opção. Ajuste-a, se for o caso.
-- Evite começos gastos, como "você não vai acreditar" e "fica até o final".
+- Up to 12 words, or about 3 seconds of speech.
+- Only promise what the video delivers.
+- Don't make up numbers, results or testimonials. If a fact is missing, ask.
+- The second sentence has to follow well from each option. Adjust it if needed.
+- Avoid worn-out openings, such as "you won't believe this" and "stay until the end".
 
-## Como apresentar
+## How to present them
 
-1. Numere as três opções, com o tipo ao lado.
-2. Diga qual você escolheria e por quê, em uma frase, sem prometer visualizações.
-3. Espere a escolha. A pessoa pode misturar duas ou manter o começo original.
-4. Troque só o começo e confira a duração de novo.
+1. Number the three options, with the type next to each.
+2. Say which one you would choose and why, in one sentence, without promising views.
+3. Wait for the choice. The person can combine two or keep the original opening.
+4. Change only the opening and check the duration again.
 
-Se a narração já estiver pronta, mude o começo no roteiro e use `--aproveitar`, como em [conferencia.md](conferencia.md): só o que mudou é gravado. Com `--rapido`, dá para ouvir as três opções antes de decidir.
+If the narration is already done, change the opening in the script and use `--aproveitar`, as in [conferencia.md](conferencia.md): only what changed is recorded. With `--rapido`, the person can hear all three options before deciding.

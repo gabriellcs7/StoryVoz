@@ -1,16 +1,16 @@
-# Como preparar o roteiro para narração
+# How to prepare a script for narration
 
-- Coloque o gancho na primeira frase, com três opções para a pessoa escolher ([ganchos.md](ganchos.md)).
-- Use frases curtas, com uma ideia cada.
-- Marque as pausas com pontos e vírgulas.
-- Escreva os números por extenso e evite abreviações.
-- Deixe nomes e siglas com a escrita correta, por causa das legendas. Se a voz errar algum, use o [dicionário de pronúncia](pronuncia.md).
-- Leia a duração estimada e corte o que passar do tempo do vídeo.
+- Put the hook in the first sentence, with three options for the person to choose from ([ganchos.md](ganchos.md)).
+- Use short sentences, with one idea each.
+- Mark pauses with periods and commas.
+- Write numbers out in words and avoid abbreviations.
+- Keep names and acronyms spelled correctly, because of the captions. If the voice gets one wrong, use the [pronunciation dictionary](pronuncia.md).
+- Read the estimated duration and cut whatever goes past the length of the video.
 
-Mostre o texto ajustado ao lado do original e não invente informações.
+Show the adapted text next to the original, and don't make up information.
 
-## Se a pessoa só tiver o tema
+## If the person only has a topic
 
-1. Peça os fatos: o que não pode faltar, na ordem em que acontece. Em uma receita, por exemplo, ingredientes, preparo e tempo.
-2. Escreva com o que ela contou, do gancho a um fecho curto. Não complete o que faltar com o que você sabe: avise o que ficou de fora.
-3. Aponte o que você criou, como o fecho ou uma cena, para ela aprovar ou trocar.
+1. Ask for the facts: what can't be left out, in the order it happens. For a recipe, for example, ingredients, preparation and time.
+2. Write with what they told you, from the hook to a short ending. Don't fill gaps with what you know: say what was left out.
+3. Point out what you created, such as the ending or a scene, so they can approve or change it.

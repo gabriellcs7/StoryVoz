@@ -1,42 +1,42 @@
-# Voice Studio: a opção sem assinatura
+# Voice Studio: the option without a subscription
 
-[Voice Studio](https://github.com/debpalash/VoiceStudio) é um programa de terceiros, de código aberto, que gera e clona vozes no próprio computador, sem precisar de conta. O modelo padrão fala os cinco idiomas da skill.
+[Voice Studio](https://github.com/debpalash/VoiceStudio) is a third-party, open-source program that generates and clones voices on the computer itself, with no account needed. The default model speaks the skill's five languages.
 
-Informações consultadas em 26/12/2026; confira se ainda valem.
+Information checked on 2026-12-26; confirm that it still applies.
 
-## Antes de tudo
+## Before anything else
 
-1. **Faça a pergunta do passo 4 do [SKILL.md](../SKILL.md)** e espere a resposta. O programa com os modelos ocupou cerca de 8 GB em um computador com Windows.
-2. **Avise sobre a licença**, abaixo.
+1. **Ask the question in step 4 of [SKILL.md](../SKILL.md)** and wait for the answer. The program with its models took up about 8 GB on a Windows computer.
+2. **Explain the license**, below.
 
-## Licença
+## License
 
-A licença do programa (AGPL-3.0) **não vale para os modelos de voz**. Cada modelo tem a sua.
+The program's license (AGPL-3.0) **doesn't cover the voice models**. Each model has its own.
 
-- O modelo padrão, OmniVoice, é **não comercial** (CC-BY-NC). Não serve para anúncio, divulgação de negócio ou vídeo monetizado, nem com a própria voz da pessoa.
-- Para uso comercial, a pessoa precisa conferir a licença do modelo no Model Manager do programa. O [inventário do projeto](https://github.com/debpalash/VoiceStudio/blob/main/docs/licensing/model-inventory.md) não marcava nenhum como liberado.
+- The default model, OmniVoice, is **non-commercial** (CC-BY-NC). It can't be used for ads, promoting a business or monetized videos, not even with the person's own voice.
+- For commercial use, the person has to check the model's license in the program's Model Manager. The [project's inventory](https://github.com/debpalash/VoiceStudio/blob/main/docs/licensing/model-inventory.md) didn't mark any as cleared.
 
-## Instalação
+## Installation
 
-A pessoa instala por conta própria, pela [página de versões](https://github.com/debpalash/VoiceStudio/releases). Não execute instaladores por ela sem um pedido claro.
+The person installs it themselves, from the [releases page](https://github.com/debpalash/VoiceStudio/releases). Don't run installers for them without a clear request.
 
-- No Windows, o instalador **não é assinado**, e o sistema mostra um alerta de segurança. Explique isso antes.
-- Na primeira vez, o programa baixa os modelos de voz pela internet.
-- Com placa de vídeo é bem mais rápido. Também funciona só com o processador.
+- On Windows, the installer **is not signed**, and the system shows a security warning. Explain this first.
+- The first time, the program downloads the voice models from the internet.
+- It is much faster with a graphics card. It also works with only the processor.
 
-Os scripts conversam com o programa aberto, no próprio computador (porta 3900).
+The scripts talk to the open program, on the same computer (port 3900).
 
-## Vozes padrão
+## Default voices
 
-Vêm com a skill, na pasta [vozes](../vozes/LEIA-ME.md), e foram escolhidas de ouvido, em português, por quem criou a skill. `narrar_conferido.py` usa o áudio delas como referência em todas as frases, para o timbre não mudar no meio da narração.
+They come with the skill, in the [vozes](../vozes/LEIA-ME.md) folder, and were chosen by ear, in Portuguese, by the skill's author. `narrar_conferido.py` uses their audio as a reference in every phrase, so the timbre doesn't change in the middle of the narration.
 
-Falam português. Em outro idioma, o script grava antes uma amostra nesse idioma, para não carregar o sotaque: o timbre muda e **não passou por teste de escuta**. Peça para a pessoa ouvir com atenção.
+They speak Portuguese. In another language, the script first records a sample in that language, to avoid carrying the accent over: the timbre changes and **has not been through a listening test**. Ask the person to listen carefully.
 
-## Se a voz soar robótica
+## If the voice sounds robotic
 
-1. **Confira o idioma** em `--idioma`.
-2. **Use uma voz de referência brasileira**, porque o modelo imita a referência: [outras-vozes.md](outras-vozes.md) ou [clonar-minha-voz.md](clonar-minha-voz.md).
-3. **Ajuste o texto:** frases curtas e pontuação nas pausas.
-4. **Aumente as tentativas** com `--tentativas 5`.
+1. **Check the language** in `--idioma`.
+2. **Use a reference voice that is a native speaker** of the narration's language, because the model imitates the reference: [outras-vozes.md](outras-vozes.md) or [clonar-minha-voz.md](clonar-minha-voz.md).
+3. **Adjust the text:** short sentences and punctuation at the pauses.
+4. **Try more times** with `--tentativas 5`.
 
-Se nada resolver, diga que o modelo tem limite e compare com a ElevenLabs.
+If nothing works, say that the model has limits and compare it with Libra or ElevenLabs.

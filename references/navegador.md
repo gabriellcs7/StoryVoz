@@ -1,26 +1,26 @@
-# No navegador ou no celular
+# In a browser or on a phone
 
-Aqui você não alcança o computador da pessoa, então **não consegue gravar a narração**. Diga isso logo no começo e nunca dê a entender que um áudio foi gerado. O que dá para entregar: roteiro, ganchos, duração, indicação de voz e legendas.
+Here you can't reach the person's computer, so you **can't record the narration**. Say so right at the start, and never suggest that audio was generated. What you can deliver: script, hooks, duration, voice suggestions and captions.
 
-## Roteiro
+## Script
 
-Faça os passos 1 e 2 do `SKILL.md`, sem consultar preferências. Se puder rodar código, `estimar_duracao.py` e `gerar_legendas.py` funcionam sem internet. Se não puder, divida o número de palavras por 2,5 (ritmo normal) para achar os segundos, e avise que é uma conta aproximada.
+Do steps 1 and 2 of [SKILL.md](../SKILL.md), without looking up preferences. If you can run code, `estimar_duracao.py` and `gerar_legendas.py` work without internet. If you can't, divide the number of words by 2.5 (normal pace) to get the seconds, and say that it is an approximation.
 
-## Voz
+## Voice
 
-Ofereça os caminhos e indique o que combina com o vídeo:
+Offer the paths and point out the one that suits the video:
 
-1. **Instalar a StoryVoz no computador:** libera as vozes gratuitas da Libra, a conferência e as legendas sincronizadas. O passo a passo está em https://github.com/gabriellcs7/StoryVoz/blob/main/INSTALAR.md
-2. **Google AI Studio:** a pessoa cola o roteiro em https://aistudio.google.com/generate-speech e baixa o áudio. Indique uma voz de [gemini.md](gemini.md) e uma instrução de tom em inglês. Conte antes o que esse guia diz sobre uso dos textos e uso comercial.
-3. **Site da ElevenLabs:** a pessoa busca em https://elevenlabs.io/app/voice-library. Passe os filtros a usar e os avisos de [recomendacao.md](recomendacao.md). Não invente nomes de vozes.
-4. **Gravar com a própria voz,** sem IA.
+1. **Install StoryVoz on the computer:** it unlocks the free Libra voices, the check and synced captions. The steps are at https://github.com/gabriellcs7/StoryVoz/blob/main/INSTALL.md
+2. **Google AI Studio:** the person pastes the script at https://aistudio.google.com/generate-speech and downloads the audio. Suggest a voice from [gemini.md](gemini.md) and a tone instruction. First explain what that guide says about the use of the texts and commercial use.
+3. **ElevenLabs website:** the person searches at https://elevenlabs.io/app/voice-library. Give the filters to use and the notes in [recomendacao.md](recomendacao.md). Don't make up voice names.
+4. **Record with their own voice,** without AI.
 
-Entregue o texto da narração em um bloco separado, pronto para copiar, só com o que deve ser falado.
+Deliver the narration text in a separate block, ready to copy, with only what should be spoken.
 
-## Legendas
+## Captions
 
-Com o áudio pronto, pergunte quantos segundos ele tem:
+Once the audio is ready, ask how many seconds it has:
 
     python scripts/gerar_legendas.py roteiro.txt --duracao 30 --saida legendas.srt
 
-Os tempos são aproximados: peça para conferir no editor de vídeo.
+The times are approximate: ask the person to check them in the video editor.

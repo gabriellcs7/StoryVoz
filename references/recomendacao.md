@@ -1,17 +1,17 @@
-# Como recomendar vozes da ElevenLabs
+# How to recommend ElevenLabs voices
 
-Indique de 3 a 5 vozes, da melhor para a pior. Para cada uma:
+Suggest 3 to 5 voices, from best to worst. For each one:
 
-- **Nome** e **amostra** (`preview_url`). Veja `origem_amostra`: se for só o idioma (como `pt` ou `es`), avise que o sotaque pode não ser o desejado; se for `principal`, avise que a amostra pode estar em outro idioma
-- **Por que combina** com este vídeo
-- **Custo:** se `rate` for maior que 1, a voz gasta mais créditos
-- **Plano gratuito:** informe o que diz `free_users_allowed`
+- **Name** and **sample** (`preview_url`). Look at `origem_amostra` (where the sample comes from): if it is only the language (such as `en` or `es`), warn that the accent may not be the desired one; if it is `principal`, warn that the sample may be in another language
+- **Why it fits** this video
+- **Cost:** if `rate` is greater than 1, the voice uses more credits
+- **Free plan:** report what `free_users_allowed` says
 
-Termine dizendo qual você escolheria e peça para a pessoa ouvir antes de decidir.
+End by saying which one you would choose, and ask the person to listen before deciding.
 
-## Avisos sobre o plano
+## Notes about the plan
 
-Informação consultada em 25/12/2026; confira se ainda vale.
+Information checked on 2026-12-25; confirm that it still applies.
 
-- A ElevenLabs informa que vozes da biblioteca **não podem ser usadas pela API no plano gratuito**: https://elevenlabs.io/pricing/api
-- A licença comercial aparece listada a partir do plano pago Starter: https://elevenlabs.io/pricing. Para uso comercial, confira os termos antes.
+- ElevenLabs states that library voices **can't be used through the API on the free plan**: https://elevenlabs.io/pricing/api
+- The commercial license is listed from the paid Starter plan up: https://elevenlabs.io/pricing. For commercial use, check the terms first.

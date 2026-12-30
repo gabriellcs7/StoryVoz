@@ -1,12 +1,12 @@
-# Tom por plataforma
+# Tone by platform
 
-Pontos de partida, não regras. O pedido da pessoa vem primeiro.
+Starting points, not rules. What the person asks for comes first.
 
-| Plataforma | Ritmo | O que procurar na voz |
+| Platform | Pace | What to look for in the voice |
 |---|---|---|
-| Reels, Shorts, TikTok | normal ou rápido | energia, clareza, começo forte |
-| YouTube longo | normal | voz agradável para ouvir por muito tempo |
-| Aula ou tutorial | lento ou normal | calma e boa dicção |
-| Anúncio | normal ou rápido | confiança e entusiasmo sem exagero |
+| Reels, Shorts, TikTok | `normal` or `rapido` | energy, clarity, a strong start |
+| Long YouTube videos | `normal` | a voice that is pleasant to hear for a long time |
+| Lesson or tutorial | `lento` or `normal` | calm and good diction |
+| Ad | `normal` or `rapido` | confidence and enthusiasm without exaggeration |
 
-Na dúvida, use o normal. Fique com o rápido só se a pessoa pedir ou se o texto for bem curto e agitado. Use o mesmo ritmo na estimativa e na narração (`--ritmo`).
+When in doubt, use `normal`. Only choose `rapido` if the person asks or if the text is very short and lively. Use the same pace in the estimate and in the narration (`--ritmo`).

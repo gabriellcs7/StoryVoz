@@ -1,13 +1,15 @@
-# Dicionário de pronúncia
+# Pronunciation dictionary
 
-Use quando a voz falar errado um nome, uma sigla ou uma palavra.
+Use it when the voice mispronounces a name, an acronym or a word.
 
-    python scripts/pronuncia.py adicionar "Story Voz" "Stóri Vóz"
+    python scripts/pronuncia.py adicionar "Nguyen" "Win"
     python scripts/pronuncia.py listar
-    python scripts/pronuncia.py remover "Story Voz"
+    python scripts/pronuncia.py remover "Nguyen"
 
-- `narrar_conferido.py` e `gerar_audio.py` aplicam o dicionário sozinhos.
-- Na Libra, em português, "skill" já vem corrigida. Se a pessoa ensinar outra forma, vale a dela.
-- O roteiro e as legendas continuam com a escrita correta.
-- Escreva a fala como um brasileiro leria. Gere o áudio de novo, peça para a pessoa ouvir e ajuste se preciso.
-- O dicionário fica em `.storyvoz/pronuncia.json`, na pasta da pessoa, e vale para todos os vídeos dela.
+`adicionar` adds, `listar` lists and `remover` removes.
+
+- `narrar_conferido.py` and `gerar_audio.py` apply the dictionary on their own.
+- With Libra, in Portuguese, "skill" is already corrected. If the person teaches another form, theirs is used.
+- The script and the captions keep the correct spelling.
+- Write it the way a reader of the narration's language would say it. Generate the audio again, ask the person to listen and adjust if needed.
+- The dictionary is in `.storyvoz/pronuncia.json`, in the person's folder, and applies to all their videos, in any language.

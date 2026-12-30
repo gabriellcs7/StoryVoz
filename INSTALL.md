@@ -59,7 +59,7 @@ Download [storyvoz.zip](https://github.com/gabriellcs7/StoryVoz/releases/downloa
 
 Button names may change. If Gemini doesn't accept the file, extract the zip and upload the `storyvoz` folder.
 
-**ChatGPT on a personal plan, or another AI that accepts attachments:** attach `storyvoz.zip` to the conversation and write "follow the instructions in references/en/guide.md in this file". It only works in that conversation.
+**ChatGPT on a personal plan, or another AI that accepts attachments:** attach `storyvoz.zip` to the conversation and write "follow the instructions in SKILL.md in this file". It only works in that conversation.
 
 ## If something goes wrong
 

@@ -1,48 +1,48 @@
 # Google Gemini
 
-Vozes do Google, pela internet, com uso gratuito limitado. Em dezembro de 2026, os modelos do Gemini ocupavam os três primeiros lugares na [votação de ouvintes em português do Brasil](https://voicearena.com/tts-leaderboard/brazilian-portuguese).
+Google voices, over the internet, with limited free use. In December 2026, Gemini models held the top three places in the [Brazilian Portuguese listener ranking](https://voicearena.com/tts-leaderboard/brazilian-portuguese).
 
-## Antes de usar
+## Before using it
 
-Conte à pessoa, em linguagem simples:
+Tell the person, in plain language:
 
-- Precisa de uma conta Google, de ter 18 anos ou mais e de criar uma chave.
-- No uso gratuito, o Google [usa os textos e os áudios](https://ai.google.dev/gemini-api/terms) para melhorar os produtos dele. Não envie nada confidencial.
-- O limite por dia é pequeno e varia por conta. A pessoa vê o dela na [página de limites](https://aistudio.google.com/rate-limit).
-- **Uso comercial:** o Google não se diz dono do áudio, e os termos falam em uso profissional, mas não citam vídeos monetizados. A pessoa deve ler os termos e decidir.
+- They need a Google account, to be 18 or older, and to create a key.
+- In the free tier, Google [uses the texts and audio](https://ai.google.dev/gemini-api/terms) to improve its products. Don't send anything confidential.
+- The daily limit is small and varies by account. They can see theirs on the [limits page](https://aistudio.google.com/rate-limit).
+- **Commercial use:** Google doesn't claim to own the audio, and the terms mention professional use, but not monetized videos. The person should read the terms and decide.
 
-## Chave
+## Key
 
-A própria pessoa cria a chave em [aistudio.google.com/apikey](https://aistudio.google.com/apikey) e guarda na variável de ambiente `GEMINI_API_KEY`. **Nunca peça que ela cole a chave na conversa.**
+The person creates the key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and stores it in the `GEMINI_API_KEY` environment variable. **Never ask them to paste the key into the chat.**
 
-- **Windows:** no menu Iniciar, procure "Editar as variáveis de ambiente para sua conta", clique em Novo e preencha o nome `GEMINI_API_KEY` e a chave.
-- **Mac e Linux:** acrescente `export GEMINI_API_KEY="..."` ao arquivo `~/.zshrc` ou `~/.bashrc`.
+- **Windows:** in the Start menu, search for "Edit environment variables for your account", click New and fill in the name `GEMINI_API_KEY` and the key.
+- **Mac and Linux:** add `export GEMINI_API_KEY="..."` to the `~/.zshrc` or `~/.bashrc` file.
 
-Depois, é preciso fechar e abrir o programa de IA em uso. Confira com `python scripts/verificar.py --para gemini`. Se a conta tiver cobrança ativada, o uso pode ser pago: avise.
+Then the AI program in use must be closed and opened again. Check with `python scripts/verificar.py --para gemini`. If billing is on for the account, use may cost money: say so.
 
-## Vozes
+## Voices
 
-| Masculinas | Femininas |
+| Male | Female |
 |---|---|
-| `Puck`: animada | `Sulafat`: calorosa |
-| `Charon`: informativa | `Kore`: firme |
-| `Achird`: amigável | `Leda`: jovem |
-| `Iapetus`: clara | `Laomedeia`: animada |
+| `Puck`: upbeat | `Sulafat`: warm |
+| `Charon`: informative | `Kore`: firm |
+| `Achird`: friendly | `Leda`: young |
+| `Iapetus`: clear | `Laomedeia`: upbeat |
 
-Todas falam vários idiomas, e o Gemini reconhece o idioma do texto. Há outras na [lista completa](https://ai.google.dev/gemini-api/docs/speech-generation#voices).
+They all speak several languages, and Gemini recognizes the language of the text. There are others in the [full list](https://ai.google.dev/gemini-api/docs/speech-generation#voices).
 
-## Narrar
+## Narrate
 
     python scripts/gerar_audio.py roteiro.txt --ferramenta gemini --voz Puck --saida narracao.mp3
 
-Sem `--confirmar`, o script só mostra o aviso. Acrescente depois que a pessoa concordar.
+Without `--confirmar`, the script only shows the warning. Add it after the person agrees.
 
-- **Tom e ritmo:** `--estilo "warm and cheerful, slightly fast"`, em inglês. Ele não é lido em voz alta.
-- O roteiro inteiro é gravado **de uma vez**, para gastar só uma gravação do dia. Por isso não há várias versões de cada frase.
-- Se o limite acabar, `--modelo-gemini lite` usa outro modelo, com limite próprio.
+- **Tone and pace:** `--estilo "warm and cheerful, slightly fast"`, in English. It is not read aloud.
+- The whole script is recorded **at once**, to use only one of the day's recordings. That is why there aren't several versions of each phrase.
+- If the limit runs out, `--modelo-gemini lite` uses another model, with its own limit.
 
-Meça o resultado, sem gastar mais nada:
+Measure the result, without spending anything else:
 
-    python scripts/narrar_conferido.py roteiro.txt --so-conferir narracao.mp3
+    python scripts/narrar_conferido.py roteiro.txt --idioma en --so-conferir narracao.mp3
 
-Se algo sair errado, ajuste o texto ou a [pronúncia](pronuncia.md) e pergunte antes de gastar outra gravação.
+If something comes out wrong, adjust the text or the [pronunciation](pronuncia.md) and ask before using another recording.
