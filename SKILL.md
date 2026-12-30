@@ -5,9 +5,11 @@ description: Creates the AI voiceover for a video, from the script to the finish
 
 # StoryVoz
 
-Reply in the language the person writes in, in plain words. The questions, warnings and script messages in this skill are in English: translate them for the person. The script stays in the language of the narration.
+**Always talk to the person in their own language,** in plain words: in Brazilian Portuguese with a Brazilian, in Spanish with a Spanish speaker, and so on. This skill is written in English only to have a single version. Translate everything the person will read: the questions and options below, the warnings, and what the scripts print. The `choose.html` page is also in English, so explain in the person's language how to use it.
 
-**When the narration is not in English, add `--language`** (`pt`, `es`, `fr` or `it`) to the commands that show `--language en`.
+The script stays in the language of the narration.
+
+**Always set `--language`** to the language of the narration (`en`, `pt`, `es`, `fr` or `it`) in the commands that show `--language en`. Without it, the scripts use Portuguese.
 
 ## Rules that always apply
 
@@ -18,13 +20,13 @@ Reply in the language the person writes in, in plain words. The questions, warni
 - **No access to the person's computer** (AI in a browser or on a phone): do steps 1 and 2, then follow [references/browser.md](references/browser.md) instead of the others.
 - **Finished video without narration:** also follow [references/finished-video.md](references/finished-video.md), which places each line on its scene.
 - **Blocked command:** some AI programs block the internet, Voice Studio (`127.0.0.1`) or the `.storyvoz` folder. Ask for the person's authorization and run it again before concluding that something is missing.
-- Run the commands from the skill folder, with full paths in place of `roteiro.txt` (the script) and the other names. If `python` doesn't exist, use `python3`.
+- Run the commands from the skill folder, with full paths in place of `script.txt` (the script) and the other names. If `python` doesn't exist, use `python3`.
 
 ## 1. Understand the video
 
 First look at what is already saved, as explained in [references/preferences.md](references/preferences.md):
 
-    python scripts/preferences.py mostrar
+    python scripts/preferences.py show
 
 Ask everything at once, and only what you don't know yet:
 
@@ -38,9 +40,9 @@ Ask everything at once, and only what you don't know yet:
 
 Adapt the text for speech, or write it from the topic, with [references/script.md](references/script.md), and choose the pace and type of voice with [references/platforms.md](references/platforms.md). Check the duration:
 
-    python scripts/estimate_duration.py roteiro.txt --pace normal --target 30
+    python scripts/estimate_duration.py script.txt --pace normal --target 30
 
-The paces are `lento`, `normal` and `rapido`. `--target` is the desired duration in seconds: adjust and run it again until it fits. It is an estimate, less accurate outside Portuguese.
+The paces are `slow`, `normal` and `fast`. `--target` is the desired duration in seconds: adjust and run it again until it fits. It is an estimate, less accurate outside Portuguese.
 
 Offer **three hook options** for the opening, following [references/hooks.md](references/hooks.md). Skip this if the person says the text is final.
 
@@ -51,25 +53,25 @@ Ask for approval of the text before generating any audio. The hook choice and th
 Run `python scripts/bundled_voices.py` and `python scripts/libra.py`, which list the voices, with the tone and the audio file of each one. Offer the options and **wait for the choice**, unless the person has already said which one they want:
 
 > How would you like the voice for your narration?
-> 1. **Libra:** four female and four male voices, free and unlimited, on your computer. It takes up 1.7 GB and can be used in commercial videos.
-> 2. **Google Gemini:** Google voices over the internet, free with a daily limit. It needs a key, and Google uses the texts to improve its products.
-> 3. **The skill's default voices:** two female and two male, chosen for Portuguese. They use Voice Studio, a free program that takes up 5 to 10 GB. Non-commercial videos only.
+> 1. **The skill's default voices:** two female and two male, chosen for Portuguese. They use Voice Studio, a free program that takes up 5 to 10 GB. Non-commercial videos only.
+> 2. **Libra:** four female and four male voices, free and unlimited, on your computer. It takes up 1.7 GB and can be used in commercial videos.
+> 3. **Google Gemini:** Google voices over the internet, free with a daily limit. It needs a key, and Google uses the texts to improve its products.
 > 4. **Create a voice in Voice Studio:** your own voice, or one you describe. Non-commercial videos only.
 > 5. **ElevenLabs:** professional voices on the internet, with a paid subscription.
 
-Along with the question, share the audio files of the Libra voices (they have English samples) and of the default voices, so the person can listen before deciding. If they already said female or male, show only those and suggest the one that matches the tone of the video.
+Along with the question, share the audio files of the default voices and of the Libra voices (they have samples in English and Portuguese), so the person can listen before deciding. If they already said female or male, show only those and suggest the one that matches the tone of the video.
 
 | Choice | Path |
 |---|---|
+| Default voice | Step 4 |
 | Libra | [references/libra.md](references/libra.md), then step 6 |
 | Google Gemini | [references/gemini.md](references/gemini.md), then step 6 |
-| Default voice | Step 4 |
 | Create in Voice Studio | Step 4 |
 | ElevenLabs | [references/elevenlabs.md](references/elevenlabs.md), then step 6 |
 
-Options 3 and 4 depend on Voice Studio: the default voices come with the skill, but it is the program that makes them speak the script.
+Options 1 and 4 depend on Voice Studio: the default voices come with the skill, but it is the program that makes them speak the script.
 
-**If the video is commercial**, don't use options 3 and 4, because of the model license. Offer only:
+**If the video is commercial**, don't use options 1 and 4, because of the model license. Offer only:
 
 1. **Libra**, the free option with a license that allows commercial use.
 2. **Google Gemini**, explaining what the terms say, as in [references/gemini.md](references/gemini.md).
@@ -101,13 +103,13 @@ If something is missing, explain in plain language what it is and how to install
 
 Read [references/voicestudio.md](references/voicestudio.md): installation, license and troubleshooting. Use the voice chosen in step 3:
 
-- **Default voice:** `--preset` with `young-female` (young female), `bright-female` (higher-pitched female), `young-male` (young male) or `adult-male` (adult male).
+- **Default voice:** `--preset` with `young-female`, `bright-female` (higher-pitched), `young-male` or `adult-male`.
 - **A voice described by the person:** follow [references/other-voices.md](references/other-voices.md).
 - **Their own voice:** follow [references/clone-my-voice.md](references/clone-my-voice.md).
 
 With the program open, generate the checked narration:
 
-    python scripts/narrate.py roteiro.txt --confirm --preset young-female --language en --output narracao.mp3
+    python scripts/narrate.py script.txt --confirm --preset young-female --language en --output narration.mp3
 
 The script records each phrase at least 3 times, measures defects and joins the best versions. See [references/checked-narration.md](references/checked-narration.md) to understand the result and what to install. If the pace is not normal, set `--pace`.
 
@@ -116,12 +118,12 @@ The script records each phrase at least 3 times, measures defects and joins the 
 ## 6. Deliver
 
 - Show the file, say which phrases were marked **CHECK** and ask the person to listen.
-- **Choosing by ear** (Libra and Voice Studio): offer the `escolher.html` page, inside the `narracao-frases` folder. The person listens to the versions of each phrase and swaps any of them, without recording again.
+- **Choosing by ear** (Libra and Voice Studio): offer the `choose.html` page, inside the `narration-phrases` folder. The person listens to the versions of each phrase and swaps any of them, without recording again.
 - **No version was good:** redo only that phrase, with `--reuse` and `--redo`, as in [references/checked-narration.md](references/checked-narration.md).
 - **Mispronounced word:** teach the pronunciation with [references/pronunciation.md](references/pronunciation.md) and use `--reuse`: only the phrases with that word are recorded again.
 - **Captions**, if the person wants them, made from the final audio:
 
-      python scripts/generate_captions.py roteiro.txt --audio narracao.mp3 --output legendas.srt
+      python scripts/generate_captions.py script.txt --audio narration.mp3 --output captions.srt
 
   It needs `ffmpeg`. Without it, or without audio, use `--duration 30`. If the script or the audio changes, make them again. The times are approximate: ask the person to check them in the video editor.
 - **Preferences:** offer to save the choices for the next videos, and save them only after a yes.
