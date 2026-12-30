@@ -74,7 +74,7 @@ def download():
         sys.exit(f"Not enough disk space: it needs {total / 1e9:.1f} GB, plus 1 GB to spare.")
     for position, name in enumerate(pending, 1):
         print(f"[{position} of {len(pending)}] {name}",
-              f"({FILES[name]['tamanho'] / 1e6:.0f} MB)", flush=True)
+              f"({FILES[name]['size'] / 1e6:.0f} MB)", flush=True)
         try:
             download_file(name, FILES[name], FOLDER)
         except (OSError, ValueError) as error:

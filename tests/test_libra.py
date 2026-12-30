@@ -45,6 +45,15 @@ class LibraTest(unittest.TestCase):
             libra.download_file("x.bin", self.data, self.folder)
         self.assertEqual((self.folder / "x.bin").read_bytes(), b"abcdef")
 
+    def test_downloads_everything_that_is_missing(self):
+        with mock.patch.object(libra, "FILES", {"x.bin": self.data}), \
+                mock.patch.object(libra, "FOLDER", self.folder), \
+                mock.patch("libra.shutil.disk_usage", return_value=mock.Mock(free=3e9)), \
+                mock.patch("libra.urllib.request.urlopen", return_value=Response(b"abcdef", 200)), \
+                mock.patch("builtins.print"):
+            libra.download()
+        self.assertEqual((self.folder / "x.bin").read_bytes(), b"abcdef")
+
     def test_discards_a_different_file(self):
         with mock.patch("libra.urllib.request.urlopen", return_value=Response(b"change", 200)):
             with self.assertRaisesRegex(ValueError, "different"):
