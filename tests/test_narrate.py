@@ -1,6 +1,7 @@
 import array
 import sys
 import tempfile
+import time
 import unittest
 import wave
 from pathlib import Path
@@ -55,6 +56,21 @@ class NarrateTest(unittest.TestCase):
         recorded, done = self.narrate_simulated({"a": [0.95], "b": [0.1, 0.92]}, minimum=1)
         self.assertEqual(done, [("a", True, 1), ("b", True, 2)])
         self.assertEqual(len(recorded), 3)
+
+    def test_records_at_the_same_time_up_to_the_limit(self):
+        for recorders in (1, 3):
+            running, most, order = [], [], []
+
+            def record(phrase, attempt):
+                running.append(attempt)
+                most.append(len(running))
+                time.sleep(0.01)
+                running.pop()
+                return phrase
+
+            narrate_phrases(list("abcd"), record, lambda phrase, file: (0, []), 3, 6,
+                            lambda phrase, versions, chosen: order.append(phrase), recorders)
+            self.assertEqual((max(most), order), (recorders, list("abcd")))
 
     def test_recording_failure_does_not_hang(self):
         def fail(phrase, attempt):

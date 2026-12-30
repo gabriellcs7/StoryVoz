@@ -5,7 +5,6 @@ stutters, long pauses and rushing). The best version of each one is kept.
 """
 import argparse
 import array
-import collections
 import concurrent.futures
 import json
 import re
@@ -13,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import urllib.error
 import urllib.request
 import wave
@@ -135,40 +135,45 @@ def record(destination, text, args, voice, sample, seed):
     destination.write_bytes(generate_audio.download(request))
 
 
-def narrate_phrases(phrases, record_version, evaluate_version, minimum, maximum, on_finish):
-    """Records one version while checking the previous one.
+def narrate_phrases(phrases, record_version, evaluate_version, minimum, maximum, on_finish,
+                    recorders=1):
+    """Records some versions, up to `recorders` at a time, while checking the previous ones.
 
     Each phrase has at least `minimum` versions; if none passes, up to `maximum`.
     `on_finish(phrase, versions, chosen)` is called in phrase order. Each version
     has (passed, score, file, problems); `chosen` counts from 1.
     """
+    slots = threading.Semaphore(recorders)
+
+    def record_and_check(phrase, attempt):
+        with slots:
+            file = record_version(phrase, attempt)
+        return file, checker.submit(evaluate_version, phrase, file)
+
     def finish(phrase, versions):
         evaluated = []
-        for file, future in versions:
-            score, problems = future.result()
+
+        def add(file, check_result):
+            score, problems = check_result.result()
             evaluated.append((not problems, score, file, problems))
+
+        for version in versions:
+            add(*version.result())
         while not any(a[0] for a in evaluated) and len(evaluated) < maximum:
-            file = record_version(phrase, len(evaluated) + 1)
-            score, problems = evaluate_version(phrase, file)
-            evaluated.append((not problems, score, file, problems))
+            add(*record_and_check(phrase, len(evaluated) + 1))
         best = max(evaluated, key=lambda a: a[:2])
         on_finish(phrase, evaluated, evaluated.index(best) + 1)
 
-    queue = collections.deque()
+    recorder = concurrent.futures.ThreadPoolExecutor(max_workers=recorders)
     # A single checker: the transcription already uses several processor cores.
     checker = concurrent.futures.ThreadPoolExecutor(max_workers=1)
     try:
-        for phrase in phrases:
-            versions = []
-            for attempt in range(1, minimum + 1):
-                file = record_version(phrase, attempt)
-                versions.append((file, checker.submit(evaluate_version, phrase, file)))
-            queue.append((phrase, versions))
-            while queue and all(future.done() for _, future in queue[0][1]):
-                finish(*queue.popleft())
-        while queue:
-            finish(*queue.popleft())
+        queue = [(phrase, [recorder.submit(record_and_check, phrase, attempt)
+                           for attempt in range(1, minimum + 1)]) for phrase in phrases]
+        for phrase, versions in queue:
+            finish(phrase, versions)
     finally:
+        recorder.shutdown(cancel_futures=True)
         checker.shutdown(cancel_futures=True)
 
 
@@ -355,7 +360,8 @@ def main():
                     print(f"            {problem}", flush=True)
 
             narrate_phrases(pending, record_version, evaluate_version,
-                            1 if args.quick else args.takes, 2 * args.takes, on_finish)
+                            1 if args.quick else args.takes, 2 * args.takes, on_finish,
+                            libra.simultaneous() if engine == "libra" else 1)
         except OSError as error:
             if isinstance(error, urllib.error.HTTPError):
                 warning = (f"Voice Studio refused the request (HTTP {error.code}). Check the chosen "

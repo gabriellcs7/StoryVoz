@@ -86,6 +86,11 @@ def speed(pace):
     return round(estimate_duration.PACES[pace] / estimate_duration.PACES["normal"], 2)
 
 
+def simultaneous():
+    """How many recordings to make at once: a single one leaves most of the processor idle."""
+    return max(1, min(3, (os.cpu_count() or 1) // 4))
+
+
 def load_narrator():
     """Returns a function that records a text to a WAV file."""
     if missing_files():
@@ -93,8 +98,9 @@ def load_narrator():
     sys.path.insert(0, str(FOLDER))
     from libra_tts import LibraTTS
 
-    # Up to 4 cores: using all of them made recording slower in the test.
-    model = LibraTTS(str(FOLDER), backend="onnx", threads=min(4, os.cpu_count() or 4))
+    # Few cores for each recording: in the test, three at once took 40% of the time of one by one.
+    threads = 2 if simultaneous() > 1 else min(4, os.cpu_count() or 4)
+    model = LibraTTS(str(FOLDER), backend="onnx", threads=threads)
 
     def record(destination, text, voice, language, seed, pace="normal"):
         audio = model.synthesize(text, voice=voice, lang=language, seed=seed)
