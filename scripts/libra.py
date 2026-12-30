@@ -119,8 +119,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=tr(__doc__))
-    parser.add_argument("acao", nargs="?", choices=["listar", "baixar"], default="listar")
-    if parser.parse_args().acao == "baixar":
+    parser.add_argument("action", nargs="?", choices=["listar", "baixar"], default="listar")
+    if parser.parse_args().action == "baixar":
         baixar()
         return
     for nome, voz in carregar_vozes().items():

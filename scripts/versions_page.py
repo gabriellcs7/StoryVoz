@@ -147,11 +147,11 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=tr(__doc__))
-    parser.add_argument("narracao",
+    parser.add_argument("narration",
                         help=tr("áudio feito por narrate.py, ou a pasta de frases"))
     args = parser.parse_args()
     try:
-        pasta, dados = saved_phrases.abrir(args.narracao)
+        pasta, dados = saved_phrases.abrir(args.narration)
     except (OSError, ValueError):
         sys.exit(tr("Não encontrei as frases guardadas dessa narração."))
     nome = pasta.name.removesuffix("-frases")

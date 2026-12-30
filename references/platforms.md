@@ -9,4 +9,4 @@ Starting points, not rules. What the person asks for comes first.
 | Lesson or tutorial | `lento` or `normal` | calm and good diction |
 | Ad | `normal` or `rapido` | confidence and enthusiasm without exaggeration |
 
-When in doubt, use `normal`. Only choose `rapido` if the person asks or if the text is very short and lively. Use the same pace in the estimate and in the narration (`--ritmo`).
+When in doubt, use `normal`. Only choose `rapido` if the person asks or if the text is very short and lively. Use the same pace in the estimate and in the narration (`--pace`).

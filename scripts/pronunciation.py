@@ -54,30 +54,30 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=tr(__doc__))
-    acoes = parser.add_subparsers(dest="acao", required=True)
+    acoes = parser.add_subparsers(dest="action", required=True)
     adicionar = acoes.add_parser("adicionar", help=tr("ensina uma pronúncia"))
-    adicionar.add_argument("escrita")
-    adicionar.add_argument("fala")
+    adicionar.add_argument("written")
+    adicionar.add_argument("spoken")
     remover = acoes.add_parser("remover")
-    remover.add_argument("escrita")
+    remover.add_argument("written")
     acoes.add_parser("listar")
     args = parser.parse_args()
 
     dicionario = carregar()
-    if args.acao == "listar":
+    if args.action == "listar":
         for escrita, fala in dicionario.items():
             print(f"{escrita} -> {fala}")
         if not dicionario:
             print(tr("O dicionário está vazio."))
         return
-    escrita = args.escrita.strip()
+    escrita = args.written.strip()
     if not escrita:
         sys.exit(tr("Informe a palavra."))
     anterior = [e for e in dicionario if e.lower() == escrita.lower()]
     for e in anterior:
         del dicionario[e]
-    if args.acao == "adicionar":
-        dicionario[escrita] = args.fala
+    if args.action == "adicionar":
+        dicionario[escrita] = args.spoken
     elif not anterior:
         sys.exit(tr('"{escrita}" não está no dicionário.', escrita=escrita))
     salvar(dicionario)

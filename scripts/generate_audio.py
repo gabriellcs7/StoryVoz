@@ -82,91 +82,91 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=tr(__doc__))
-    parser.add_argument("arquivo", help=tr("roteiro em texto (UTF-8)"))
-    parser.add_argument("--ferramenta", choices=LIMITES, default="elevenlabs")
-    parser.add_argument("--voz", default="default",
+    parser.add_argument("file", help=tr("roteiro em texto (UTF-8)"))
+    parser.add_argument("--tool", choices=LIMITES, default="elevenlabs")
+    parser.add_argument("--voice", default="default",
                         help=tr("voice_id da ElevenLabs, perfil do Voice Studio ou voz do Gemini: ")
                              + ", ".join(gemini.VOZES))
-    parser.add_argument("--saida", default="narracao.mp3")
-    parser.add_argument("--idioma", choices=["pt", "en", "es", "fr", "it"], default="pt",
+    parser.add_argument("--output", default="narracao.mp3")
+    parser.add_argument("--language", choices=["pt", "en", "es", "fr", "it"], default="pt",
                         help=tr("idioma do roteiro (usado no Voice Studio)"))
-    parser.add_argument("--descricao",
+    parser.add_argument("--description",
                         help=tr('cria uma voz, como "male, middle-aged, low pitch" (só no Voice Studio)'))
-    parser.add_argument("--estilo",
+    parser.add_argument("--style",
                         help=tr('como falar, em inglês: "warm and cheerful" (só no Gemini)'))
-    parser.add_argument("--modelo-gemini", choices=gemini.MODELOS, default="flash")
-    parser.add_argument("--sem-dicionario", action="store_true",
+    parser.add_argument("--gemini-model", choices=gemini.MODELOS, default="flash")
+    parser.add_argument("--no-dictionary", action="store_true",
                         help=tr("não aplica o dicionário de pronúncia"))
-    parser.add_argument("--semente", type=int, help=tr("troque o número para gerar outra versão"))
+    parser.add_argument("--seed", type=int, help=tr("troque o número para gerar outra versão"))
     voicestudio.adicionar_confirmacao(
         parser, tr("autoriza gastar créditos na ElevenLabs, usar o Gemini ou o Voice Studio"))
-    parser.add_argument("--variacoes", type=int, choices=range(1, 6), default=1,
+    parser.add_argument("--variations", type=int, choices=range(1, 6), default=1,
                         help=tr("versões para escolher (só no Voice Studio)"))
     args = parser.parse_args()
-    if args.variacoes > 1 and args.ferramenta != "voicestudio":
-        parser.error(tr("--variacoes é só para o Voice Studio, para não gastar créditos nem o "
+    if args.variations > 1 and args.tool != "voicestudio":
+        parser.error(tr("--variations é só para o Voice Studio, para não gastar créditos nem o "
                         "limite do dia"))
 
-    if args.ferramenta == "voicestudio" and (args.voz == "default") == (not args.descricao):
-        parser.error(tr("no Voice Studio, use --descricao ou --voz; para as vozes que vêm com a "
+    if args.tool == "voicestudio" and (args.voice == "default") == (not args.description):
+        parser.error(tr("no Voice Studio, use --description ou --voice; para as vozes que vêm com a "
                         "skill, use narrate.py"))
 
-    texto = script.ler(args.arquivo)
-    if not args.sem_dicionario:
+    texto = script.ler(args.file)
+    if not args.no_dictionary:
         try:
             texto = pronunciation.aplicar(texto, pronunciation.carregar())
         except (OSError, ValueError) as erro:
             sys.exit(tr("Não consegui ler {caminho}: {erro}", caminho=pronunciation.CAMINHO, erro=erro))
-    saidas = nomes_de_saida(args.saida, args.variacoes)
+    saidas = nomes_de_saida(args.output, args.variations)
     for saida in saidas:
         if os.path.exists(saida):
-            sys.exit(tr("{saida} já existe. Escolha outro nome em --saida.", saida=saida))
-    limite = LIMITES[args.ferramenta]
+            sys.exit(tr("{saida} já existe. Escolha outro nome em --output.", saida=saida))
+    limite = LIMITES[args.tool]
     if len(texto) > limite:
         sys.exit(tr("Roteiro longo demais: o limite é de {limite} caracteres.", limite=limite))
     chave = None
-    if args.ferramenta == "voicestudio":
-        voicestudio.exigir_confirmacao(args.confirmar)
+    if args.tool == "voicestudio":
+        voicestudio.exigir_confirmacao(args.confirm)
     else:
-        if args.voz == "default":
-            sys.exit(tr("Informe a voz com --voz."))
-        if args.ferramenta == "gemini":
+        if args.voice == "default":
+            sys.exit(tr("Informe a voz com --voice."))
+        if args.tool == "gemini":
             if not shutil.which("ffmpeg"):
                 sys.exit(tr("Não encontrei o ffmpeg."))
-            if not args.confirmar:
-                sys.exit(tr("{aviso}\nSe a pessoa concordar, rode de novo com --confirmar.",
+            if not args.confirm:
+                sys.exit(tr("{aviso}\nSe a pessoa concordar, rode de novo com --confirm.",
                             aviso=gemini.AVISO))
-        elif not args.confirmar:
-            sys.exit(tr("Isso vai gastar créditos ({total} caracteres). Rode de novo com --confirmar.", total=len(texto)))
-        variavel = gemini.CHAVE if args.ferramenta == "gemini" else "ELEVENLABS_API_KEY"
+        elif not args.confirm:
+            sys.exit(tr("Isso vai gastar créditos ({total} caracteres). Rode de novo com --confirm.", total=len(texto)))
+        variavel = gemini.CHAVE if args.tool == "gemini" else "ELEVENLABS_API_KEY"
         chave = os.environ.get(variavel)
         if not chave:
             sys.exit(tr("Defina a variável de ambiente {variavel}.", variavel=variavel))
 
-    if args.variacoes == 1:
-        lista = [args.semente]
+    if args.variations == 1:
+        lista = [args.seed]
     else:
-        lista = sementes(args.variacoes, SEMENTE_PADRAO if args.semente is None else args.semente)
+        lista = sementes(args.variations, SEMENTE_PADRAO if args.seed is None else args.seed)
     try:
         for saida, semente in zip(saidas, lista):
-            if args.ferramenta == "gemini":
+            if args.tool == "gemini":
                 salvar_do_gemini(baixar(gemini.montar_pedido(
-                    texto, args.voz, chave, args.modelo_gemini, args.estilo)), saida)
+                    texto, args.voice, chave, args.gemini_model, args.style)), saida)
             else:
-                pedido = montar_pedido(texto, args.voz, chave, args.ferramenta,
-                                       args.idioma, semente, descricao=args.descricao)
+                pedido = montar_pedido(texto, args.voice, chave, args.tool,
+                                       args.language, semente, descricao=args.description)
                 Path(saida).write_bytes(baixar(pedido))
             print(tr("Narração salva em {saida}", saida=saida))
     except urllib.error.HTTPError as erro:
-        if args.ferramenta == "voicestudio":
+        if args.tool == "voicestudio":
             sys.exit(tr("O Voice Studio recusou o pedido (HTTP {code}). Confira o nome da voz.",
                         code=erro.code))
-        if args.ferramenta == "gemini":
+        if args.tool == "gemini":
             sys.exit(gemini.explicar_erro(erro.code))
         sys.exit(tr("A ElevenLabs recusou o pedido (HTTP {code}). Se a voz é da biblioteca, "
                     "adicione-a em My Voices e confira o plano.", code=erro.code))
     except OSError as erro:    # sem conexão, conexão caída ou demora demais
-        if args.ferramenta == "voicestudio":
+        if args.tool == "voicestudio":
             sys.exit(voicestudio.SEM_RESPOSTA)
         sys.exit(tr("Não foi possível conectar: {erro}", erro=erro))
     except ValueError as erro:

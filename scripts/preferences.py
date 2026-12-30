@@ -64,21 +64,21 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=tr(__doc__))
-    acoes = parser.add_subparsers(dest="acao", required=True)
+    acoes = parser.add_subparsers(dest="action", required=True)
     acoes.add_parser("mostrar")
     guardar = acoes.add_parser("guardar", help=tr("campos: ") + ", ".join(CAMPOS))
-    guardar.add_argument("itens", nargs="+", metavar="campo=valor")
+    guardar.add_argument("items", nargs="+", metavar="field=value")
     esquecer = acoes.add_parser("esquecer", help=tr("apaga os campos informados, ou tudo"))
-    esquecer.add_argument("campos", nargs="*")
+    esquecer.add_argument("fields", nargs="*")
     args = parser.parse_args()
 
     try:
         dados = carregar()
-        if args.acao == "guardar":
-            dados.update(interpretar(item) for item in args.itens)
+        if args.action == "guardar":
+            dados.update(interpretar(item) for item in args.items)
             salvar(dados)
-        elif args.acao == "esquecer":
-            for campo in args.campos or list(dados):
+        elif args.action == "esquecer":
+            for campo in args.fields or list(dados):
                 dados.pop(campo, None)
             salvar(dados)
     except (OSError, ValueError) as erro:

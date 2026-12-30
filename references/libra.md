@@ -13,7 +13,7 @@ All eight speak Portuguese, English, Spanish, French and Italian. The Portuguese
 
 ## Prepare
 
-    python scripts/check_setup.py --para libra
+    python scripts/check_setup.py --for libra
 
 If Libra is missing, ask for approval first: the download is 1.7 GB, only once.
 
@@ -23,10 +23,10 @@ If the internet drops, run it again: it continues where it stopped. Everything s
 
 ## Narrate
 
-    python scripts/narrate.py roteiro.txt --libra omar --idioma en --saida narracao.mp3
+    python scripts/narrate.py roteiro.txt --libra omar --language en --output narracao.mp3
 
-Don't use `--confirmar`, which is only for Voice Studio. The check, the page to choose versions and redoing a single phrase work as in [checked-narration.md](checked-narration.md).
+Don't use `--confirm`, which is only for Voice Studio. The check, the page to choose versions and redoing a single phrase work as in [checked-narration.md](checked-narration.md).
 
-- **Time:** on an ordinary laptop, without using the graphics card, a 20-second video takes a few minutes. Say so first. For drafts, use `--rapido`.
+- **Time:** on an ordinary laptop, without using the graphics card, a 20-second video takes a few minutes. Say so first. For drafts, use `--quick`.
 - **English words** in the middle of Portuguese are the weak point. "Skill" is already corrected automatically. For others, teach the pronunciation in [pronunciation.md](pronunciation.md).
 - **Long pauses** appear sometimes, more often in `omar` and `bob`. The check points them out, and another version of the phrase can be chosen.

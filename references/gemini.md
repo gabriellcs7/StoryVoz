@@ -18,7 +18,7 @@ The person creates the key at [aistudio.google.com/apikey](https://aistudio.goog
 - **Windows:** in the Start menu, search for "Edit environment variables for your account", click New and fill in the name `GEMINI_API_KEY` and the key.
 - **Mac and Linux:** add `export GEMINI_API_KEY="..."` to the `~/.zshrc` or `~/.bashrc` file.
 
-Then the AI program in use must be closed and opened again. Check with `python scripts/check_setup.py --para gemini`. If billing is on for the account, use may cost money: say so.
+Then the AI program in use must be closed and opened again. Check with `python scripts/check_setup.py --for gemini`. If billing is on for the account, use may cost money: say so.
 
 ## Voices
 
@@ -33,16 +33,16 @@ They all speak several languages, and Gemini recognizes the language of the text
 
 ## Narrate
 
-    python scripts/generate_audio.py roteiro.txt --ferramenta gemini --voz Puck --saida narracao.mp3
+    python scripts/generate_audio.py roteiro.txt --tool gemini --voice Puck --output narracao.mp3
 
-Without `--confirmar`, the script only shows the warning. Add it after the person agrees.
+Without `--confirm`, the script only shows the warning. Add it after the person agrees.
 
-- **Tone and pace:** `--estilo "warm and cheerful, slightly fast"`, in English. It is not read aloud.
+- **Tone and pace:** `--style "warm and cheerful, slightly fast"`, in English. It is not read aloud.
 - The whole script is recorded **at once**, to use only one of the day's recordings. That is why there aren't several versions of each phrase.
-- If the limit runs out, `--modelo-gemini lite` uses another model, with its own limit.
+- If the limit runs out, `--gemini-model lite` uses another model, with its own limit.
 
 Measure the result, without spending anything else:
 
-    python scripts/narrate.py roteiro.txt --idioma en --so-conferir narracao.mp3
+    python scripts/narrate.py roteiro.txt --language en --check-only narracao.mp3
 
 If something comes out wrong, adjust the text or the [pronunciation](pronunciation.md) and ask before using another recording.

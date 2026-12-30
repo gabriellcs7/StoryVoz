@@ -48,17 +48,17 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=tr(__doc__))
-    parser.add_argument("arquivo", help=tr("JSON salvo por search_voices.py --saida"))
-    parser.add_argument("--saida", default="vozes.html")
+    parser.add_argument("file", help=tr("JSON salvo por search_voices.py --output"))
+    parser.add_argument("--output", default="vozes.html")
     args = parser.parse_args()
 
-    with open(args.arquivo, encoding="utf-8-sig") as arquivo:
+    with open(args.file, encoding="utf-8-sig") as arquivo:
         vozes = json.load(arquivo)
     if not vozes:
         sys.exit(tr("Nenhuma voz no arquivo."))
-    with open(args.saida, "w", encoding="utf-8") as arquivo:
+    with open(args.output, "w", encoding="utf-8") as arquivo:
         arquivo.write(montar_pagina(vozes))
-    print(tr("Página salva em {pagina}", pagina=args.saida))
+    print(tr("Página salva em {pagina}", pagina=args.output))
 
 
 if __name__ == "__main__":

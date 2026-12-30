@@ -65,32 +65,32 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=tr(__doc__))
-    parser.add_argument("gravacao", help=tr("áudio de 10 a 20 segundos, só com a voz"))
-    parser.add_argument("--nome", default="Minha Voz")
-    parser.add_argument("--texto", default=None,
+    parser.add_argument("recording", help=tr("áudio de 10 a 20 segundos, só com a voz"))
+    parser.add_argument("--name", default="Minha Voz")
+    parser.add_argument("--text", default=None,
                         help=tr("o que foi falado na gravação (padrão: o texto do guia)"))
-    parser.add_argument("--idioma", choices=IDIOMAS, default="pt")
-    parser.add_argument("--autorizado", action="store_true",
+    parser.add_argument("--language", choices=IDIOMAS, default="pt")
+    parser.add_argument("--authorized", action="store_true",
                         help=tr("confirma que a voz é sua ou que o dono autorizou"))
     voicestudio.adicionar_confirmacao(parser)
     args = parser.parse_args()
-    voicestudio.exigir_confirmacao(args.confirmar)
+    voicestudio.exigir_confirmacao(args.confirm)
 
-    if not args.autorizado:
-        sys.exit(tr("Só clono com autorização. Confirme de quem é a voz e use --autorizado."))
-    problema = problema_na_gravacao(args.gravacao)
+    if not args.authorized:
+        sys.exit(tr("Só clono com autorização. Confirme de quem é a voz e use --authorized."))
+    problema = problema_na_gravacao(args.recording)
     if problema:
         sys.exit(problema)
 
     try:
         with urllib.request.urlopen(PERFIS_URL, timeout=30) as resposta:
             nomes = {perfil["name"].lower() for perfil in json.load(resposta)}
-        if args.nome.lower() in nomes:
-            sys.exit(tr('Já existe um perfil "{nome}". Escolha outro com --nome.', nome=args.nome))
+        if args.name.lower() in nomes:
+            sys.exit(tr('Já existe um perfil "{nome}". Escolha outro com --name.', nome=args.name))
         corpo, cabecalhos = voicestudio.montar_formulario(
-            {"name": args.nome, "ref_text": args.texto or TEXTOS.get(args.idioma, TEXTO_LEITURA),
-             "language": IDIOMAS[args.idioma]},
-            Path(args.gravacao),
+            {"name": args.name, "ref_text": args.text or TEXTOS.get(args.language, TEXTO_LEITURA),
+             "language": IDIOMAS[args.language]},
+            Path(args.recording),
         )
         pedido = urllib.request.Request(PERFIS_URL, corpo, cabecalhos, method="POST")
         with urllib.request.urlopen(pedido, timeout=300) as resposta:
@@ -100,7 +100,7 @@ def main():
     except OSError:
         sys.exit(voicestudio.SEM_RESPOSTA)
 
-    print(tr('Perfil "{nome}" criado. Use --voz "{nome}" em narrate.py.', nome=args.nome))
+    print(tr('Perfil "{nome}" criado. Use --voice "{nome}" em narrate.py.', nome=args.name))
 
 
 if __name__ == "__main__":

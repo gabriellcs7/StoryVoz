@@ -16,14 +16,14 @@ Ask how the person imagines the voice and turn it into these terms, separated by
 
 Save two or three sentences from the script in `amostra.txt`, 5 to 15 seconds of speech:
 
-    python scripts/generate_audio.py amostra.txt --ferramenta voicestudio --confirmar --idioma en --descricao "male, middle-aged, low pitch" --variacoes 3 --saida opcao.mp3
+    python scripts/generate_audio.py amostra.txt --tool voicestudio --confirm --language en --description "male, middle-aged, low pitch" --variations 3 --output opcao.mp3
 
-Ask the person to listen to `opcao-1`, `opcao-2` and `opcao-3`. If they don't like any, change the description or add `--semente 10`.
+Ask the person to listen to `opcao-1`, `opcao-2` and `opcao-3`. If they don't like any, change the description or add `--seed 10`.
 
 ## 3. Narrate with the chosen one
 
-    python scripts/narrate.py roteiro.txt --confirmar --idioma en --amostra opcao-2.mp3 --texto-amostra amostra.txt --saida narracao.mp3
+    python scripts/narrate.py roteiro.txt --confirm --language en --sample opcao-2.mp3 --sample-text amostra.txt --output narracao.mp3
 
 The whole narration imitates the chosen option. Keep both sample files: they can be used for the next videos.
 
-If the person already has a voice profile in the program, use `--voz "profile name"` instead of the sample. Only accept as a sample a voice created here, the person's own, or one whose owner gave authorization ([voice-cloning.md](voice-cloning.md)).
+If the person already has a voice profile in the program, use `--voice "profile name"` instead of the sample. Only accept as a sample a voice created here, the person's own, or one whose owner gave authorization ([voice-cloning.md](voice-cloning.md)).

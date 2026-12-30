@@ -64,7 +64,7 @@ class BuscarTest(unittest.TestCase):
         for valor in ("0", "101"):
             with self.subTest(quantidade=valor):
                 resultado = subprocess.run(
-                    [sys.executable, str(SCRIPT), "--quantidade", valor],
+                    [sys.executable, str(SCRIPT), "--limit", valor],
                     capture_output=True, text=True, encoding="utf-8",
                 )
                 self.assertEqual(resultado.returncode, 2)

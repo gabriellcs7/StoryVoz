@@ -59,20 +59,20 @@ def main():
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=tr(__doc__))
     parser.add_argument("audio")
-    parser.add_argument("--saida", required=True)
+    parser.add_argument("--output", required=True)
     args = parser.parse_args()
     if not os.path.isfile(args.audio):
         sys.exit(tr("Não encontrei o áudio."))
-    if os.path.exists(args.saida):
-        sys.exit(tr("{saida} já existe. Escolha outro nome em --saida.", saida=args.saida))
+    if os.path.exists(args.output):
+        sys.exit(tr("{saida} já existe. Escolha outro nome em --output.", saida=args.output))
     try:
-        antes, depois = ajustar(args.audio, args.saida)
+        antes, depois = ajustar(args.audio, args.output)
     except FileNotFoundError:
         sys.exit(tr("Não encontrei o ffmpeg."))
     except (subprocess.CalledProcessError, ValueError) as erro:
         sys.exit(tr("Não consegui ajustar o volume: {erro}", erro=erro))
     print(tr("Volume ajustado de {antes:.1f} para {depois:.1f} LUFS em {saida}", antes=antes,
-             depois=depois, saida=args.saida))
+             depois=depois, saida=args.output))
 
 
 if __name__ == "__main__":

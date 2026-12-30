@@ -40,7 +40,7 @@ def ver_transcritor():
         return False, tr("instale com: {instalar}", instalar=transcriber.INSTALAR)
     if not transcriber.modelo_guardado():
         return False, (tr("falta o modelo de cerca de 500 MB. Com o aval da pessoa, use "
-                          "--baixar-modelo na primeira narração."))
+                          "--download-model na primeira narração."))
     return True, tr("instalado, com o modelo")
 
 
@@ -114,9 +114,9 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=tr(__doc__))
-    parser.add_argument("--para", choices=USOS, help=tr("verifica só o necessário para esse uso"))
+    parser.add_argument("--for", dest="use", choices=USOS, help=tr("verifica só o necessário para esse uso"))
     args = parser.parse_args()
-    usos = [args.para] if args.para else list(USOS)
+    usos = [args.use] if args.use else list(USOS)
     precisos = {item for uso in usos for item in USOS[uso][1]}
     resultados = {item: ver() for item, ver in ITENS.items() if item in precisos}
     linhas, tudo = montar_relatorio(usos, resultados)

@@ -33,7 +33,7 @@ class EmpacotarTest(unittest.TestCase):
     def test_scripts_do_pacote_rodam_sozinhos(self):
         (self.pasta / "r.txt").write_text("Oi. Tudo bem com você?", encoding="utf-8")
         for comando in (["estimate_duration.py", "../r.txt"],
-                        ["generate_captions.py", "../r.txt", "--duracao", "5", "--saida", "../l.srt"]):
+                        ["generate_captions.py", "../r.txt", "--duration", "5", "--output", "../l.srt"]):
             subprocess.run([sys.executable, f"scripts/{comando[0]}", *comando[1:]],
                            cwd=self.skill, check=True, capture_output=True)
         self.assertIn("-->", (self.pasta / "l.srt").read_text(encoding="utf-8"))

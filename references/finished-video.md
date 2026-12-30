@@ -28,18 +28,18 @@ Shorten the lines marked **TOO LONG**. The last one isn't measured, because it d
 
 Choose the voice as in step 3 of [SKILL.md](../SKILL.md). It works with Libra and Voice Studio, which record one line at a time:
 
-    python scripts/narrate.py roteiro.txt --libra nina --idioma en --saida narracao.mp3
+    python scripts/narrate.py roteiro.txt --libra nina --language en --output narracao.mp3
 
 `narracao.mp3` is only for listening: the times are applied in the next step. Gemini and ElevenLabs record the whole text at once, so they can't be used here. With them, deliver the audio for the person to place in their editor.
 
 ## 4. Put it on the video
 
-    python scripts/place_on_video.py video.mp4 roteiro.txt narracao.mp3 --saida video-narrado.mp4 --legendas legendas.srt
+    python scripts/place_on_video.py video.mp4 roteiro.txt narracao.mp3 --output video-narrado.mp4 --captions legendas.srt
 
-- The original is not changed. Its sound gets lower during the lines; to remove it, use `--sem-som-original`.
+- The original is not changed. Its sound gets lower during the lines; to remove it, use `--mute-original`.
 - **If a line doesn't fit,** the video is not created, and the script says which one and by how much. Sometimes another recorded version fits, and it points out which.
 - To change only the times, edit the script and run this step again, without recording anything.
-- To change a line, use `--aproveitar`, as in [checked-narration.md](checked-narration.md).
-- `--legendas` is optional. If the video already has the text on the screen, it may not be needed.
+- To change a line, use `--reuse`, as in [checked-narration.md](checked-narration.md).
+- `--captions` is optional. If the video already has the text on the screen, it may not be needed.
 
 Ask the person to watch the whole result before publishing.

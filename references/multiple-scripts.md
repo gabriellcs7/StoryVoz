@@ -12,16 +12,16 @@ For when the person wants to narrate a series of videos with the same voice.
 
 ## Narrate
 
-    python scripts/narrate_batch.py scripts-folder --pasta narracoes --confirmar --padrao young-female --idioma en
+    python scripts/narrate_batch.py scripts-folder --folder narracoes --confirm --preset young-female --language en
 
-With Libra, replace `--confirmar --padrao young-female` with `--libra omar`. Gemini can't be used in the queue, because of the daily limit.
+With Libra, replace `--confirm --preset young-female` with `--libra omar`. Gemini can't be used in the queue, because of the daily limit.
 
-It accepts the same voice options as `narrate.py`: `--libra`, `--padrao`, `--voz`, `--idioma`, `--ritmo`, `--amostra` with `--texto-amostra`, `--tentativas` and `--rapido`. Run it in the background, if you can.
+It accepts the same voice options as `narrate.py`: `--libra`, `--preset`, `--voice`, `--language`, `--pace`, `--sample` with `--sample-text`, `--takes` and `--quick`. Run it in the background, if you can.
 
 - After each narration, the script works out how much is left.
 - If one script fails, the others continue.
 - **If something stops halfway, run the same command.** It skips what is done and continues from the last recorded phrase.
-- If a script changes after being narrated, use `--aproveitar`, as in [checked-narration.md](checked-narration.md). The queue doesn't record existing audio again.
+- If a script changes after being narrated, use `--reuse`, as in [checked-narration.md](checked-narration.md). The queue doesn't record existing audio again.
 
 ## Deliver
 

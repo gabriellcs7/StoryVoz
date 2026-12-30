@@ -24,7 +24,7 @@ Once recorded, the lines took 1.6, 2.2 and 1.6 seconds. The estimate can be a li
 
 **Record:**
 
-    python scripts/narrate.py roteiro.txt --libra nina --idioma en --saida narracao.mp3
+    python scripts/narrate.py roteiro.txt --libra nina --language en --output narracao.mp3
 
     ok       1. Something smells like cake!
     ok       2. Fresh carrot cake, every afternoon.
@@ -32,7 +32,7 @@ Once recorded, the lines took 1.6, 2.2 and 1.6 seconds. The estimate can be a li
 
 **Put it on the video:**
 
-    python scripts/place_on_video.py video.mp4 roteiro.txt narracao.mp3 --saida video-narrado.mp4 --legendas legendas.srt
+    python scripts/place_on_video.py video.mp4 roteiro.txt narracao.mp3 --output video-narrado.mp4 --captions legendas.srt
 
 The new video kept the same 10 seconds and the same picture.
 

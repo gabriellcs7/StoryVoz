@@ -34,9 +34,9 @@ They speak Portuguese. In another language, the script first records a sample in
 
 ## If the voice sounds robotic
 
-1. **Check the language** in `--idioma`.
+1. **Check the language** in `--language`.
 2. **Use a reference voice that is a native speaker** of the narration's language, because the model imitates the reference: [other-voices.md](other-voices.md) or [clone-my-voice.md](clone-my-voice.md).
 3. **Adjust the text:** short sentences and punctuation at the pauses.
-4. **Try more times** with `--tentativas 5`.
+4. **Try more times** with `--takes 5`.
 
 If nothing works, say that the model has limits and compare it with Libra or ElevenLabs.

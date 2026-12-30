@@ -51,8 +51,8 @@ class GeminiTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as pasta:
             roteiro, saida = Path(pasta, "r.txt"), Path(pasta, "n.mp3")
             roteiro.write_text("Olá.", encoding="utf-8")
-            argumentos = ["x", str(roteiro), "--ferramenta", "gemini", "--voz", "Puck",
-                          "--saida", str(saida), "--sem-dicionario"]
+            argumentos = ["x", str(roteiro), "--tool", "gemini", "--voice", "Puck",
+                          "--output", str(saida), "--no-dictionary"]
             with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "x"}), \
                     mock.patch.object(sys, "stdout"), mock.patch.object(sys, "stderr"), \
                     mock.patch("generate_audio.baixar", return_value=resposta) as baixar:
@@ -60,7 +60,7 @@ class GeminiTest(unittest.TestCase):
                     with self.assertRaisesRegex(SystemExit, "vai para o Google"):
                         generate_audio.main()
                 baixar.assert_not_called()
-                with mock.patch.object(sys, "argv", argumentos + ["--confirmar"]):
+                with mock.patch.object(sys, "argv", argumentos + ["--confirm"]):
                     generate_audio.main()
             self.assertGreater(saida.stat().st_size, 1000)
             self.assertEqual(len(list(Path(pasta).iterdir())), 2)

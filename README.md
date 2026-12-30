@@ -29,7 +29,7 @@ Supported narration languages: **Portuguese**, **English**, **Spanish**, **Frenc
 - **Quality-checked narration:** With Libra or Voice Studio, generates multiple takes per sentence (3 by default, up to 6 if none pass), transcribes them with `faster-whisper`, checks for pronunciation mismatches, mid-sentence stutters, long pauses, unclear words, questions that sound like statements, and pacing issues, then stitches the best takes together.
 - **Voiceover for a finished video:** Reads scene times such as `[0:03]` from the script, records one line per scene, warns when a line doesn't fit, lowers the original sound while the voice speaks, and saves a new video without re-encoding the picture (`place_on_video.py`). It doesn't cut footage or add music.
 - **Pick by ear:** Generates an interactive `escolher.html` page inside the `narracao-frases` folder so you can audition every take of each sentence and swap favorites without regenerating audio.
-- **Single-sentence retakes:** Re-records only specific sentences (`--refazer`) or any line whose text or pronunciation changed (`--aproveitar`), preserving the rest of the narration.
+- **Single-sentence retakes:** Re-records only specific sentences (`--redo`) or any line whose text or pronunciation changed (`--reuse`), preserving the rest of the narration.
 - **Your own voice (with consent):** Walks you through recording a 10–20 second sample, creates a local Voice Studio profile only after explicit authorization, and narrates with it.
 - **Batch series narration:** Processes a folder of `.txt` scripts sequentially (`narrate_batch.py`), estimates remaining time, skips failures without stopping the queue, and resumes from where it left off if interrupted.
 - **Loudness normalization:** Levels final audio near **-14 LUFS** (the common social media target) using `ffmpeg` with peak limiting.
@@ -162,10 +162,10 @@ Run the built-in diagnostic script from the skill folder to see what's ready and
 ```bash
 python scripts/check_setup.py
 # Or check a specific backend:
-python scripts/check_setup.py --para libra
-python scripts/check_setup.py --para gemini
-python scripts/check_setup.py --para voicestudio
-python scripts/check_setup.py --para elevenlabs
+python scripts/check_setup.py --for libra
+python scripts/check_setup.py --for gemini
+python scripts/check_setup.py --for voicestudio
+python scripts/check_setup.py --for elevenlabs
 ```
 
 | Goal | What to install / configure |
@@ -184,14 +184,14 @@ python scripts/check_setup.py --para elevenlabs
 
 ## Quick Script Reference
 
-Run commands from the StoryVoz folder (use `python3` if `python` isn't available). Use full paths for files stored outside the skill directory. Narration defaults to Portuguese (`--idioma pt`), so set `--idioma` to the language of your script.
+Run commands from the StoryVoz folder (use `python3` if `python` isn't available). Use full paths for files stored outside the skill directory. Narration defaults to Portuguese (`--language pt`), so set `--language` to the language of your script.
 
 ```bash
 # Show script messages in English (saved for next time; use "pt" to switch back)
 python scripts/lingua.py en
 
 # Estimate script duration (pacing: lento=130 wpm, normal=150 wpm, rapido=170 wpm)
-python scripts/estimate_duration.py script.txt --ritmo normal --meta 30
+python scripts/estimate_duration.py script.txt --pace normal --target 30
 
 # List bundled reference voices and Libra voices
 python scripts/bundled_voices.py
@@ -200,46 +200,46 @@ python scripts/libra.py
 # Download Libra model (1.7 GB, resumable, stored in ~/.storyvoz/libra)
 python scripts/libra.py baixar
 
-# Narrate and verify with Libra (no API key, no --confirmar needed)
-python scripts/narrate.py script.txt --libra omar --idioma en --saida narration.mp3
+# Narrate and verify with Libra (no API key, no --confirm needed)
+python scripts/narrate.py script.txt --libra omar --language en --output narration.mp3
 
-# Narrate and verify with Voice Studio (--confirmar required after user consent)
-python scripts/narrate.py script.txt --confirmar --padrao young-female --idioma en --saida narration.mp3
+# Narrate and verify with Voice Studio (--confirm required after user consent)
+python scripts/narrate.py script.txt --confirm --preset young-female --language en --output narration.mp3
 
 # Swap specific sentence takes after listening to narration-frases/escolher.html
-python scripts/narrate.py script.txt --aproveitar narration.mp3 --escolher 2:3 5:1 --saida narration-2.mp3
+python scripts/narrate.py script.txt --reuse narration.mp3 --choose 2:3 5:1 --output narration-2.mp3
 
 # Re-record only specific sentences (or changed lines)
-python scripts/narrate.py script.txt --confirmar --aproveitar narration.mp3 --refazer 3 5 --saida narration-2.mp3
+python scripts/narrate.py script.txt --confirm --reuse narration.mp3 --redo 3 5 --output narration-2.mp3
 
 # Narrate with Google Gemini (single take to preserve daily quota)
-python scripts/generate_audio.py script.txt --ferramenta gemini --voz Puck --estilo "warm and cheerful" --confirmar --saida narration.mp3
+python scripts/generate_audio.py script.txt --tool gemini --voice Puck --style "warm and cheerful" --confirm --output narration.mp3
 
 # Search ElevenLabs voices and build a comparison HTML page
-python scripts/search_voices.py --idioma pt --genero female --saida voices.json
-python scripts/comparison_page.py voices.json --saida voices.html
+python scripts/search_voices.py --language pt --gender female --output voices.json
+python scripts/comparison_page.py voices.json --output voices.html
 
-# Narrate with ElevenLabs (spends credits; omit --confirmar first to preview text length)
-python scripts/generate_audio.py script.txt --voz VOICE_ID --confirmar --saida narration.mp3
+# Narrate with ElevenLabs (spends credits; omit --confirm first to preview text length)
+python scripts/generate_audio.py script.txt --voice VOICE_ID --confirm --output narration.mp3
 
 # Check an existing audio file without regenerating anything
-python scripts/narrate.py script.txt --idioma en --so-conferir narration.mp3
+python scripts/narrate.py script.txt --language en --check-only narration.mp3
 
 # Normalize volume to -14 LUFS
-python scripts/volume.py narration.mp3 --saida narration-leveled.mp3
+python scripts/volume.py narration.mp3 --output narration-leveled.mp3
 
 # Put a narration on a finished video (script lines start with a time, like "[0:03] Hello.")
-python scripts/place_on_video.py video.mp4 script.txt narration.mp3 --saida video-narrated.mp4 --legendas captions.srt
+python scripts/place_on_video.py video.mp4 script.txt narration.mp3 --output video-narrated.mp4 --captions captions.srt
 
-# Generate .srt subtitles (synced to audio, or estimated with --duracao)
-python scripts/generate_captions.py script.txt --audio narration.mp3 --saida captions.srt
-python scripts/generate_captions.py script.txt --duracao 30 --saida captions.srt
+# Generate .srt subtitles (synced to audio, or estimated with --duration)
+python scripts/generate_captions.py script.txt --audio narration.mp3 --output captions.srt
+python scripts/generate_captions.py script.txt --duration 30 --output captions.srt
 
 # Clone your own voice in Voice Studio (requires explicit consent)
-python scripts/clone_voice.py "recording.wav" --nome "My Voice" --idioma en --autorizado --confirmar
+python scripts/clone_voice.py "recording.wav" --name "My Voice" --language en --authorized --confirm
 
 # Narrate a batch folder of .txt scripts sequentially (Libra or Voice Studio)
-python scripts/narrate_batch.py scripts_folder --pasta narrations --libra omar --idioma en
+python scripts/narrate_batch.py scripts_folder --folder narrations --libra omar --language en
 
 # Manage pronunciation dictionary (~/.storyvoz/pronuncia.json)
 python scripts/pronunciation.py adicionar "Story Voz" "Stóri Vóz"
@@ -329,7 +329,7 @@ StoryVoz/
 - **No files written inside the skill folder:** Drafts go to temp folders, finished audio goes where you choose, and local data (preferences, pronunciation dictionary, Libra model) lives in `~/.storyvoz/`.
 - **Explicit voice cloning consent:** Cloning is only permitted for your own voice or with clear authorization from the voice owner.
 - **No secret leaks:** Scripts read `GEMINI_API_KEY` and `ELEVENLABS_API_KEY` from environment variables; never paste API keys into a conversation.
-- **Voice Studio gate:** Commands refuse to run without `--confirmar` so the assistant cannot silently download or launch the 5–10 GB local app.
+- **Voice Studio gate:** Commands refuse to run without `--confirm` so the assistant cannot silently download or launch the 5–10 GB local app.
 - **Gemini free tier disclosure:** Google uses free-tier inputs and outputs to improve its products. Avoid confidential content.
 
 ---

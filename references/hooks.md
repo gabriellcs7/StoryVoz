@@ -29,4 +29,4 @@ Choose three that match the subject and the tone:
 3. Wait for the choice. The person can combine two or keep the original opening.
 4. Change only the opening and check the duration again.
 
-If the narration is already done, change the opening in the script and use `--aproveitar`, as in [checked-narration.md](checked-narration.md): only what changed is recorded. With `--rapido`, the person can hear all three options before deciding.
+If the narration is already done, change the opening in the script and use `--reuse`, as in [checked-narration.md](checked-narration.md): only what changed is recorded. With `--quick`, the person can hear all three options before deciding.

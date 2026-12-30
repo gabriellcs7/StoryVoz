@@ -50,7 +50,7 @@ def extrair_audio(resposta):
 def explicar_erro(codigo):
     if codigo == 429:
         return (tr("O limite gratuito do Gemini acabou por agora. Tente o outro modelo com "
-                   "--modelo-gemini lite, ou espere até amanhã."))
+                   "--gemini-model lite, ou espere até amanhã."))
     if codigo in (400, 401, 403):
         return (tr("O Gemini recusou o pedido (HTTP {codigo}). Confira a chave em {CHAVE} e o "
                    "nome da voz.", codigo=codigo, CHAVE=CHAVE))

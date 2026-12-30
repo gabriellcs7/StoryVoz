@@ -71,23 +71,23 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=tr(__doc__))
-    parser.add_argument("--idioma", choices=IDIOMAS, default="pt")
-    parser.add_argument("--local", help=tr('por exemplo: en-US; use "" para não filtrar'))
-    parser.add_argument("--genero", choices=["male", "female"])
-    parser.add_argument("--idade", help=tr("por exemplo: young"))
-    parser.add_argument("--busca", help=tr("termo livre"))
-    parser.add_argument("--quantidade", type=int, default=20, help=tr("máximo 100"))
-    parser.add_argument("--saida", help=tr("salva o resultado em um arquivo JSON"))
+    parser.add_argument("--language", choices=IDIOMAS, default="pt")
+    parser.add_argument("--locale", help=tr('por exemplo: en-US; use "" para não filtrar'))
+    parser.add_argument("--gender", choices=["male", "female"])
+    parser.add_argument("--age", help=tr("por exemplo: young"))
+    parser.add_argument("--search", help=tr("termo livre"))
+    parser.add_argument("--limit", type=int, default=20, help=tr("máximo 100"))
+    parser.add_argument("--output", help=tr("salva o resultado em um arquivo JSON"))
     args = parser.parse_args()
-    if not 1 <= args.quantidade <= 100:
-        parser.error(tr("--quantidade deve estar entre 1 e 100"))
+    if not 1 <= args.limit <= 100:
+        parser.error(tr("--limit deve estar entre 1 e 100"))
 
     chave = os.environ.get("ELEVENLABS_API_KEY")
     if not chave:
         sys.exit(tr("Defina a variável de ambiente ELEVENLABS_API_KEY."))
 
-    url = montar_url(args.idioma, args.local, args.genero, args.idade,
-                     args.busca, args.quantidade)
+    url = montar_url(args.language, args.locale, args.gender, args.age,
+                     args.search, args.limit)
     pedido = urllib.request.Request(url, headers={"xi-api-key": chave})
     try:
         with urllib.request.urlopen(pedido, timeout=30) as resposta:
@@ -97,11 +97,11 @@ def main():
     except OSError as erro:    # sem conexão, conexão caída ou demora demais
         sys.exit(tr("Não foi possível conectar: {erro}", erro=erro))
 
-    resultado = json.dumps(resumir(dados, args.idioma, args.local), ensure_ascii=False, indent=2)
-    if args.saida:
-        with open(args.saida, "w", encoding="utf-8") as arquivo:
+    resultado = json.dumps(resumir(dados, args.language, args.locale), ensure_ascii=False, indent=2)
+    if args.output:
+        with open(args.output, "w", encoding="utf-8") as arquivo:
             arquivo.write(resultado)
-        print(tr("Resultado salvo em {saida}", saida=args.saida))
+        print(tr("Resultado salvo em {saida}", saida=args.output))
     else:
         print(resultado)
 

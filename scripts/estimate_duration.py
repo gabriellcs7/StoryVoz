@@ -37,37 +37,37 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=tr(__doc__))
-    parser.add_argument("arquivo", help=tr("arquivo de texto com o roteiro (UTF-8)"))
-    parser.add_argument("--ritmo", choices=RITMOS, default="normal")
-    parser.add_argument("--meta", type=int, help=tr("duração desejada em segundos"))
+    parser.add_argument("file", help=tr("arquivo de texto com o roteiro (UTF-8)"))
+    parser.add_argument("--pace", choices=RITMOS, default="normal")
+    parser.add_argument("--target", type=int, help=tr("duração desejada em segundos"))
     args = parser.parse_args()
-    if args.meta is not None and args.meta <= 0:
-        parser.error(tr("--meta deve ser maior que zero"))
+    if args.target is not None and args.target <= 0:
+        parser.error(tr("--target deve ser maior que zero"))
 
-    texto, tempos = script.ler_com_tempos(args.arquivo)
+    texto, tempos = script.ler_com_tempos(args.file)
     if tempos:
         for numero, (frase, inicio, fim) in enumerate(
                 zip(texto.splitlines(), tempos, tempos[1:] + [None]), 1):
-            fala = estimar_fala(frase, args.ritmo)
+            fala = estimar_fala(frase, args.pace)
             cabe = (tr("até o fim do vídeo") if fim is None
                     else tr("cabem {cena:.1f}s", cena=fim - inicio))
             aviso = tr("  PASSA") if fim is not None and fala > fim - inicio else ""
             print(tr("{numero}. fala cerca de {fala:.1f}s, {cabe}", numero=numero, fala=fala,
                      cabe=cabe) + aviso)
         return
-    palavras, segundos = estimar(texto, args.ritmo)
+    palavras, segundos = estimar(texto, args.pace)
     print(tr("{v1}, cerca de {v2} ({ritmo})", v1=contar(palavras), v2=contar(segundos, 'segundo'),
-             ritmo=args.ritmo))
-    if args.meta is not None:
-        ajuste = ajuste_para_meta(palavras, args.meta, args.ritmo)
+             ritmo=args.pace))
+    if args.target is not None:
+        ajuste = ajuste_para_meta(palavras, args.target, args.pace)
         if ajuste > 0:
-            print(tr("Para {v1}, acrescente cerca de {v2}.", v1=contar(args.meta, 'segundo'),
+            print(tr("Para {v1}, acrescente cerca de {v2}.", v1=contar(args.target, 'segundo'),
                      v2=contar(ajuste)))
         elif ajuste < 0:
-            print(tr("Para {v1}, corte cerca de {v2}.", v1=contar(args.meta, 'segundo'),
+            print(tr("Para {v1}, corte cerca de {v2}.", v1=contar(args.target, 'segundo'),
                      v2=contar(-ajuste)))
         else:
-            print(tr("O roteiro já está na meta de {v1}.", v1=contar(args.meta, 'segundo')))
+            print(tr("O roteiro já está na meta de {v1}.", v1=contar(args.target, 'segundo')))
 
 
 if __name__ == "__main__":

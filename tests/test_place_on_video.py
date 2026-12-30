@@ -57,8 +57,8 @@ class ColocarTest(unittest.TestCase):
             guardadas.guardar(numero, frase, frase, [(self.pasta / "fala.wav", [])], 1, 1)
         return subprocess.run(
             [sys.executable, str(RAIZ / "scripts/place_on_video.py"), str(video), str(texto),
-             str(self.pasta / "n.mp3"), "--saida", str(self.pasta / "novo.mp4"),
-             "--legendas", str(self.pasta / "l.srt")],
+             str(self.pasta / "n.mp3"), "--output", str(self.pasta / "novo.mp4"),
+             "--captions", str(self.pasta / "l.srt")],
             capture_output=True, text=True, encoding="utf-8")
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "precisa do ffmpeg")

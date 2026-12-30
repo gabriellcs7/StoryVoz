@@ -54,7 +54,7 @@ def carregar_ouvinte(modelo, baixar):
                                local_files_only=not baixar)
     except Exception as erro:  # a biblioteca usa vários tipos de erro aqui
         sys.exit(tr("Não carreguei o modelo de transcrição ({erro}). Com o aval da pessoa, use "
-                    "--baixar-modelo (cerca de 500 MB).", erro=erro))
+                    "--download-model (cerca de 500 MB).", erro=erro))
 
     def ouvir(arquivo, idioma):
         # O ffmpeg decodifica: algumas versões da biblioteca não abrem o arquivo.

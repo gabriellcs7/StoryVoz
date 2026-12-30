@@ -44,26 +44,26 @@ class NarrarVariosTest(unittest.TestCase):
         self.assertFalse((self.pasta / "x-frases").exists())
 
     def test_ao_continuar_nao_manda_a_voz_de_novo(self):
-        args = argparse.Namespace(voz="Minha Voz", tentativas=3, padrao=None, libra=None, confirmar=True, idioma="en", ritmo=None,
-                                  amostra=None, texto_amostra=None, rapido=True)
+        args = argparse.Namespace(voice="Minha Voz", takes=3, preset=None, libra=None, confirm=True, language="en", pace=None,
+                                  sample=None, sample_text=None, quick=True)
         comando = narrate_batch.montar_comando("r.txt", "r.mp3", args, None)
-        self.assertEqual(comando[-6:], ["--voz", "Minha Voz", "--tentativas", "3", "--idioma", "en"])
+        self.assertEqual(comando[-6:], ["--voice", "Minha Voz", "--takes", "3", "--language", "en"])
         comando = narrate_batch.montar_comando("r.txt", "r.mp3", args, "r-parcial")
-        self.assertNotIn("--voz", comando)
-        self.assertEqual(comando[-3:], ["--rapido", "--aproveitar", "r-parcial"])
+        self.assertNotIn("--voice", comando)
+        self.assertEqual(comando[-3:], ["--quick", "--reuse", "r-parcial"])
 
     def test_libra_dispensa_a_confirmacao(self):
-        args = argparse.Namespace(voz="default", tentativas=3, padrao=None, libra="omar",
-                                  confirmar=False, idioma=None, ritmo=None, amostra=None,
-                                  texto_amostra=None, rapido=False)
+        args = argparse.Namespace(voice="default", takes=3, preset=None, libra="omar",
+                                  confirm=False, language=None, pace=None, sample=None,
+                                  sample_text=None, quick=False)
         comando = narrate_batch.montar_comando("r.txt", "r.mp3", args, None)
-        self.assertNotIn("--confirmar", comando)
+        self.assertNotIn("--confirm", comando)
         self.assertEqual(comando[-2:], ["--libra", "omar"])
 
     def rodar(self, resultado):
         """Roda a fila com o gravador simulado; `resultado` recebe o comando."""
-        argumentos = ["narrate_batch.py", str(self.pasta), "--pasta", str(self.pasta / "sai"),
-                      "--confirmar"]
+        argumentos = ["narrate_batch.py", str(self.pasta), "--folder", str(self.pasta / "sai"),
+                      "--confirm"]
         with mock.patch.object(sys, "argv", argumentos), \
                 mock.patch.object(sys, "stdout"), mock.patch.object(sys, "stderr"), \
                 mock.patch("narrate_batch.voicestudio.esta_aberto", return_value=True), \
@@ -79,7 +79,7 @@ class NarrarVariosTest(unittest.TestCase):
             self.criar(nome)
 
         def gravar(comando, falhar="b"):
-            saida = Path(comando[comando.index("--saida") + 1])
+            saida = Path(comando[comando.index("--output") + 1])
             if saida.stem != falhar:
                 saida.write_bytes(b"som")
             return mock.Mock(returncode=0)

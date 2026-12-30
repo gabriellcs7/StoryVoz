@@ -30,7 +30,7 @@ def montar_formulario(campos, arquivo):
 
 
 def adicionar_confirmacao(parser, ajuda=tr("a pessoa já respondeu que quer usar o Voice Studio")):
-    parser.add_argument("--confirmar", action="store_true", help=ajuda)
+    parser.add_argument("--confirm", action="store_true", help=ajuda)
 
 
 def esta_aberto():
@@ -44,5 +44,5 @@ def esta_aberto():
 def exigir_confirmacao(confirmado):
     """Trava de segurança: a pergunta não pode ser pulada por esquecimento."""
     if not confirmado:
-        sys.exit(tr("{PERGUNTA}\nSe a pessoa disser que sim, rode de novo com --confirmar.",
+        sys.exit(tr("{PERGUNTA}\nSe a pessoa disser que sim, rode de novo com --confirm.",
                     PERGUNTA=PERGUNTA))

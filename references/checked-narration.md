@@ -2,22 +2,22 @@
 
 Use it whenever you deliver a narration made with Libra or Voice Studio. With Voice Studio open:
 
-    python scripts/narrate.py roteiro.txt --confirmar --padrao young-female --idioma en --saida narracao.mp3
+    python scripts/narrate.py roteiro.txt --confirm --preset young-female --language en --output narracao.mp3
 
-With Libra, replace `--confirmar --padrao young-female` with `--libra omar`. It doesn't need the `--confirmar` in the examples below.
+With Libra, replace `--confirm --preset young-female` with `--libra omar`. It doesn't need the `--confirm` in the examples below.
 
-Replace `--padrao` with `--voz "My Voice"` for a profile, or with `--amostra` and `--texto-amostra` for a voice chosen in [other-voices.md](other-voices.md).
+Replace `--preset` with `--voice "My Voice"` for a profile, or with `--sample` and `--sample-text` for a voice chosen in [other-voices.md](other-voices.md).
 
 ## What it does
 
 1. Splits the script into phrases; a question goes together with its answer.
-2. Records each phrase 3 times (`--tentativas`), or up to twice that if none passes. While it records one, it already checks the previous one.
+2. Records each phrase 3 times (`--takes`), or up to twice that if none passes. While it records one, it already checks the previous one.
 3. Transcribes each recording and looks for different pronunciation, stutters, long pauses, dragging or rushed speech, unclear words and questions that sound like statements.
 4. Joins the best ones with the same pause and the same volume, close to -14 LUFS, the reference used on social media.
 
 In Voice Studio, expect about half a minute per phrase with a graphics card, and much longer without one. Tell the person before starting.
 
-**For drafts**, add `--rapido`: it keeps the first approved version of each phrase and takes about half the time. Use it to test hooks and pace. For the final version, record without it, to choose from three.
+**For drafts**, add `--quick`: it keeps the first approved version of each phrase and takes about half the time. Use it to test hooks and pace. For the final version, record without it, to choose from three.
 
 ## Choosing by ear
 
@@ -25,9 +25,9 @@ The script's score measures defects, but only the person knows which version sou
 
 With the choice:
 
-    python scripts/narrate.py roteiro.txt --aproveitar narracao.mp3 --escolher 2:3 5:1 --saida narracao-2.mp3
+    python scripts/narrate.py roteiro.txt --reuse narracao.mp3 --choose 2:3 5:1 --output narracao-2.mp3
 
-Swapping versions takes seconds: it records nothing and doesn't use Voice Studio. If the person also asks to redo a phrase, add `--refazer` and `--confirmar` to the same command.
+Swapping versions takes seconds: it records nothing and doesn't use Voice Studio. If the person also asks to redo a phrase, add `--redo` and `--confirm` to the same command.
 
 Don't delete the folder: it is what makes it possible to change one part without recording everything.
 
@@ -35,12 +35,12 @@ Don't delete the folder: it is what makes it possible to change one part without
 
 If the person doesn't like phrase 3:
 
-    python scripts/narrate.py roteiro.txt --confirmar --aproveitar narracao.mp3 --refazer 3 --saida narracao-2.mp3
+    python scripts/narrate.py roteiro.txt --confirm --reuse narracao.mp3 --redo 3 --output narracao-2.mp3
 
-- The numbers are the ones the script shows while recording. You can give several: `--refazer 3 5`.
-- If the text or pronunciation of a phrase changed, `--refazer` isn't needed: the script records only what is different.
-- The voice, language and pace stay the same, so don't use `--idioma` here.
-- If Voice Studio stops halfway, the finished phrases are kept: use the folder in `--aproveitar` to continue.
+- The numbers are the ones the script shows while recording. You can give several: `--redo 3 5`.
+- If the text or pronunciation of a phrase changed, `--redo` isn't needed: the script records only what is different.
+- The voice, language and pace stay the same, so don't use `--language` here.
+- If Voice Studio stops halfway, the finished phrases are kept: use the folder in `--reuse` to continue.
 
 Make the captions again afterwards, because the times change.
 
@@ -53,10 +53,10 @@ Make the captions again afterwards, because the times change.
 
 ## Requirements
 
-`python scripts/check_setup.py --para voicestudio` (or `--para libra`) shows what is missing and how to install it.
+`python scripts/check_setup.py --for voicestudio` (or `--for libra`) shows what is missing and how to install it.
 
-`ffmpeg` and `faster-whisper` (`pip install faster-whisper`). The first time, it downloads a model of about 500 MB: ask for the person's approval before using `--baixar-modelo`.
+`ffmpeg` and `faster-whisper` (`pip install faster-whisper`). The first time, it downloads a model of about 500 MB: ask for the person's approval before using `--download-model`.
 
 To measure finished audio, including from ElevenLabs or Gemini, without recording anything:
 
-    python scripts/narrate.py roteiro.txt --idioma en --so-conferir narracao.mp3
+    python scripts/narrate.py roteiro.txt --language en --check-only narracao.mp3
