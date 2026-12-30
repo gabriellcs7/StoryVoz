@@ -19,6 +19,12 @@ Supported narration languages: **Portuguese**, **English**, **Spanish**, **Frenc
 
 ---
 
+## Before and After
+
+[![A phone showing the café video, next to the list of languages: original, English, Portuguese and Spanish](examples/demo/preview.png)](examples/demo/demo.mp4)
+
+**[Watch with sound (28 seconds)](examples/demo/demo.mp4):** first the original clip, with no narration, then the same clip in English, Portuguese and Spanish. The narrations and captions were made by StoryVoz with `nina`, a free Libra voice that runs on your computer. See [how it was made](examples/three-languages.md).
+
 ## What It Does
 
 - **Script adaptation & hooks:** Rewrites text for natural speech, suggests three opening hooks, and estimates spoken duration against your target length (`slow`, `normal`, or `fast` pacing).
@@ -52,7 +58,7 @@ When triggered (for example: *"help me make a voiceover for my Reel"*), the assi
 5. **Generate & verify** — Runs `check_setup.py` to confirm prerequisites, then generates multi-take narration with Libra or Voice Studio (or single-take narration with Gemini/ElevenLabs).
 6. **Deliver & refine** — Reports any sentences flagged `CHECK`, points you to `choose.html` to audition takes, handles targeted retakes or pronunciation fixes, creates `.srt` subtitles if requested, and offers to save preferences.
 
-See the worked examples: a [café Reel script](examples/cafe-reel.md), a [finished video narrated with Libra](examples/cafe-video-libra.md), a [Short with Google Gemini](examples/curiosity-gemini.md), and [your own voice](examples/own-voice.md).
+See the worked examples: a [café Reel script](examples/cafe-reel.md), a [finished video narrated with Libra](examples/cafe-video-libra.md), the [same video in three languages](examples/three-languages.md), a [Short with Google Gemini](examples/curiosity-gemini.md), and [your own voice](examples/own-voice.md).
 
 ---
 
@@ -270,7 +276,9 @@ StoryVoz/
 │   ├── cafe-reel.md           # Worked example: commercial coffee shop Reel
 │   ├── cafe-video-libra.md    # Worked example: finished video narrated with Libra
 │   ├── curiosity-gemini.md    # Worked example: Short narrated with Google Gemini
-│   └── own-voice.md           # Worked example: cloning your own voice
+│   ├── own-voice.md           # Worked example: cloning your own voice
+│   ├── three-languages.md     # Worked example: the same video in three languages
+│   └── demo/                  # Before-and-after video shown above
 ├── references/                 # 18 focused guides read on demand by the AI assistant
 │   ├── browser.md             # Browser / mobile fallback workflow
 │   ├── checked-narration.md   # Verification, picking takes & retakes
