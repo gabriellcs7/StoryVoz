@@ -2,10 +2,12 @@
 import argparse
 import base64
 import html
+import json
 import subprocess
 import sys
 
 import frases_guardadas
+from lingua import tr
 
 NOME = "escolher.html"
 
@@ -25,6 +27,10 @@ footer div { max-width: 44rem; margin: auto; display: flex; flex-wrap: wrap; gap
 button { font: inherit; padding: .5rem 1rem; }
 """
 
+# As falas da página, que o navegador monta conforme as escolhas.
+FALAS = ("a versão {v} na frase {n}", "use ", "refaça as frases ", "refaça a frase ", ". Depois, ",
+         "Na narração {nome}: {pedido}.", "Nenhuma mudança: a narração fica como está.",
+         "Copiado", "Copiar pedido")
 SCRIPT = """
 const frases = [...document.querySelectorAll('fieldset')];
 const pedido = document.getElementById('pedido');
@@ -33,14 +39,14 @@ const marcada = f => f.querySelector('input:checked');
 
 function atualizar() {
   const trocas = frases.filter(f => marcada(f).value !== f.dataset.atual && marcada(f).value !== 'refazer')
-    .map(f => `a versão ${marcada(f).value} na frase ${f.dataset.numero}`);
+    .map(f => FALAS[0].replace('{v}', marcada(f).value).replace('{n}', f.dataset.numero));
   const refazer = frases.filter(f => marcada(f).value === 'refazer').map(f => f.dataset.numero);
   const partes = [];
-  if (trocas.length) partes.push('use ' + trocas.join('; '));
-  if (refazer.length) partes.push((refazer.length > 1 ? 'refaça as frases ' : 'refaça a frase ') + refazer.join(', '));
+  if (trocas.length) partes.push(FALAS[1] + trocas.join('; '));
+  if (refazer.length) partes.push(FALAS[refazer.length > 1 ? 2 : 3] + refazer.join(', '));
   pedido.value = partes.length
-    ? `Na narração ${document.body.dataset.narracao}: ${partes.join('. Depois, ')}.`
-    : 'Nenhuma mudança: a narração fica como está.';
+    ? FALAS[5].replace('{pedido}', () => partes.join(FALAS[4])).replace('{nome}', () => document.body.dataset.narracao)
+    : FALAS[6];
 }
 document.addEventListener('change', atualizar);
 
@@ -70,8 +76,8 @@ tocar.addEventListener('click', async () => {
 document.getElementById('copiar').addEventListener('click', async e => {
   pedido.select();
   try { await navigator.clipboard.writeText(pedido.value); } catch { document.execCommand('copy'); }
-  e.target.textContent = 'Copiado';
-  setTimeout(() => { e.target.textContent = 'Copiar pedido'; }, 1500);
+  e.target.textContent = FALAS[7];
+  setTimeout(() => { e.target.textContent = FALAS[8]; }, 1500);
 });
 // O navegador pode restaurar as marcações ao recarregar; o pedido acompanha.
 addEventListener('pageshow', atualizar);
@@ -92,11 +98,11 @@ def opcoes(numero, frase, audio):
         avisos = "; ".join(versao["problemas"])
         linhas.append(
             f'<label><input type="radio" name="f{numero}" value="{vez}"{" checked" if atual else ""}>'
-            f'<span>Versão {vez}{" (em uso)" if atual else ""}</span>'
+            f'<span>{tr("Versão")} {vez}{tr(" (em uso)") if atual else ""}</span>'
             f'<audio controls preload="none" src="{html.escape(audio(versao["arquivo"]))}"></audio>'
-            + (f"<small>Atenção: {html.escape(avisos)}</small>" if avisos else "") + "</label>")
+            + (f"<small>{tr('Atenção: ')}{html.escape(avisos)}</small>" if avisos else "") + "</label>")
     linhas.append(f'<label><input type="radio" name="f{numero}" value="refazer">'
-                  "<span>Nenhuma: gravar de novo</span></label>")
+                  f"<span>{tr('Nenhuma: gravar de novo')}</span></label>")
     return "\n".join(linhas)
 
 
@@ -108,23 +114,23 @@ def montar_pagina(dados, narracao, audio):
         f"{opcoes(numero, frase, audio)}\n</fieldset>"
         for numero, frase in sorted(dados["frases"].items(), key=lambda par: int(par[0])))
     return f"""<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{tr('pt-BR')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StoryVoz: escolher as versões</title>
+<title>StoryVoz: {tr('Escolha as versões')}</title>
 <style>{ESTILO}</style>
 </head>
 <body data-narracao="{html.escape(narracao)}">
-<h1>Escolha as versões</h1>
-<p>Ouça e marque a que soa melhor em cada frase. Depois, copie o pedido e cole na conversa com a IA.</p>
+<h1>{tr('Escolha as versões')}</h1>
+<p>{tr('Ouça e marque a que soa melhor em cada frase. Depois, copie o pedido e cole na conversa com a IA.')}</p>
 {blocos}
 <footer><div>
-<textarea id="pedido" rows="2" readonly aria-label="Pedido para colar na conversa"></textarea>
-<button id="tocar" type="button">Ouvir tudo com as escolhas</button>
-<button id="copiar" type="button">Copiar pedido</button>
+<textarea id="pedido" rows="2" readonly aria-label="{tr('Pedido para colar na conversa')}"></textarea>
+<button id="tocar" type="button">{tr('Ouvir tudo com as escolhas')}</button>
+<button id="copiar" type="button">{tr('Copiar pedido')}</button>
 </div></footer>
-<script>{SCRIPT}</script>
+<script>const FALAS = {json.dumps([tr(f) for f in FALAS], ensure_ascii=False)};{SCRIPT}</script>
 </body>
 </html>
 """
@@ -140,18 +146,19 @@ def salvar(pasta, dados, narracao):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("narracao", help="áudio feito por narrar_conferido.py, ou a pasta de frases")
+    parser = argparse.ArgumentParser(description=tr(__doc__))
+    parser.add_argument("narracao",
+                        help=tr("áudio feito por narrar_conferido.py, ou a pasta de frases"))
     args = parser.parse_args()
     try:
         pasta, dados = frases_guardadas.abrir(args.narracao)
     except (OSError, ValueError):
-        sys.exit("Não encontrei as frases guardadas dessa narração.")
+        sys.exit(tr("Não encontrei as frases guardadas dessa narração."))
     nome = pasta.name.removesuffix("-frases")
     try:
-        print(f"Página salva em {salvar(pasta, dados, nome)}")
+        print(tr("Página salva em {pagina}", pagina=salvar(pasta, dados, nome)))
     except (OSError, subprocess.CalledProcessError):
-        sys.exit("Não consegui montar a página. Confira se o ffmpeg está instalado.")
+        sys.exit(tr("Não consegui montar a página. Confira se o ffmpeg está instalado."))
 
 
 if __name__ == "__main__":
