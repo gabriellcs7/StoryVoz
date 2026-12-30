@@ -4,18 +4,20 @@ import json
 import sys
 from pathlib import Path
 
+from lingua import tr
+
 # Fica na pasta da pessoa, fora da skill e fora do repositório.
 CAMINHO = Path.home() / ".storyvoz" / "preferencias.json"
 CAMPOS = {
-    "ferramenta": "libra, gemini, voicestudio ou elevenlabs",
-    "voz": "feminina-jovem, omar, Puck, nome do perfil ou ID da voz",
-    "idioma": "pt, en, es, fr ou it",
-    "plataforma": "por exemplo, Reels",
-    "duracao": "em segundos",
-    "tom": "por exemplo, animado",
-    "ritmo": "lento, normal ou rapido",
-    "publico": "para quem são os vídeos",
-    "comercial": "sim ou não",
+    "ferramenta": tr("libra, gemini, voicestudio ou elevenlabs"),
+    "voz": tr("feminina-jovem, omar, Puck, nome do perfil ou ID da voz"),
+    "idioma": tr("pt, en, es, fr ou it"),
+    "plataforma": tr("por exemplo, Reels"),
+    "duracao": tr("em segundos"),
+    "tom": tr("por exemplo, animado"),
+    "ritmo": tr("lento, normal ou rapido"),
+    "publico": tr("para quem são os vídeos"),
+    "comercial": tr("sim ou não"),
 }
 OPCOES = {
     "ferramenta": ("libra", "gemini", "voicestudio", "elevenlabs"),
@@ -31,7 +33,7 @@ def carregar(caminho=CAMINHO):
     except FileNotFoundError:
         return {}
     if not isinstance(dados, dict):
-        raise ValueError("o arquivo deve ser um objeto JSON")
+        raise ValueError(tr("o arquivo deve ser um objeto JSON"))
     return dados
 
 
@@ -46,26 +48,27 @@ def interpretar(item):
     campo, igual, valor = item.partition("=")
     campo, valor = campo.strip().lower(), valor.strip()
     if campo not in CAMPOS or not igual or not valor:
-        raise ValueError(f'"{item}" não serve. Use campo=valor, com um destes campos: '
+        raise ValueError(tr('"{item}" não serve. Use campo=valor, com um destes campos: ',
+                            item=item)
                          + ", ".join(CAMPOS))
     if campo in OPCOES:
         valor = {"nao": "não", "rápido": "rapido"}.get(valor.lower(), valor.lower())
         if valor not in OPCOES[campo]:
-            raise ValueError(f"{campo} aceita: {CAMPOS[campo]}")
+            raise ValueError(tr("{campo} aceita: {valores}", campo=campo, valores=CAMPOS[campo]))
     if campo == "duracao" and not (valor.isdecimal() and int(valor) > 0):
-        raise ValueError("duracao deve ser um número de segundos")
+        raise ValueError(tr("duracao deve ser um número de segundos"))
     return campo, valor
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=tr(__doc__))
     acoes = parser.add_subparsers(dest="acao", required=True)
     acoes.add_parser("mostrar")
     guardar = acoes.add_parser("guardar", help="campos: " + ", ".join(CAMPOS))
     guardar.add_argument("itens", nargs="+", metavar="campo=valor")
-    esquecer = acoes.add_parser("esquecer", help="apaga os campos informados, ou tudo")
+    esquecer = acoes.add_parser("esquecer", help=tr("apaga os campos informados, ou tudo"))
     esquecer.add_argument("campos", nargs="*")
     args = parser.parse_args()
 
@@ -79,11 +82,11 @@ def main():
                 dados.pop(campo, None)
             salvar(dados)
     except (OSError, ValueError) as erro:
-        sys.exit(f"Não consegui usar as preferências: {erro}")
+        sys.exit(tr("Não consegui usar as preferências: {erro}", erro=erro))
     for campo, valor in dados.items():
         print(f"{campo}: {valor}")
     if not dados:
-        print("Nenhuma preferência guardada.")
+        print(tr("Nenhuma preferência guardada."))
 
 
 if __name__ == "__main__":

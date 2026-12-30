@@ -5,6 +5,8 @@ import re
 import sys
 from pathlib import Path
 
+from lingua import tr
+
 # Fica na pasta da pessoa, fora da skill e fora do repositório.
 CAMINHO = Path.home() / ".storyvoz" / "pronuncia.json"
 # Em português, várias vozes da Libra dizem "skill" como "que eu"; assim, todas acertam.
@@ -18,7 +20,7 @@ def carregar(caminho=CAMINHO):
     except FileNotFoundError:
         return {}
     if not isinstance(dados, dict):
-        raise ValueError("o dicionário deve ser um objeto JSON")
+        raise ValueError(tr("o dicionário deve ser um objeto JSON"))
     return dados
 
 
@@ -51,9 +53,9 @@ def aplicar(texto, dicionario):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=tr(__doc__))
     acoes = parser.add_subparsers(dest="acao", required=True)
-    adicionar = acoes.add_parser("adicionar", help="ensina uma pronúncia")
+    adicionar = acoes.add_parser("adicionar", help=tr("ensina uma pronúncia"))
     adicionar.add_argument("escrita")
     adicionar.add_argument("fala")
     remover = acoes.add_parser("remover")
@@ -66,20 +68,20 @@ def main():
         for escrita, fala in dicionario.items():
             print(f"{escrita} -> {fala}")
         if not dicionario:
-            print("O dicionário está vazio.")
+            print(tr("O dicionário está vazio."))
         return
     escrita = args.escrita.strip()
     if not escrita:
-        sys.exit("Informe a palavra.")
+        sys.exit(tr("Informe a palavra."))
     anterior = [e for e in dicionario if e.lower() == escrita.lower()]
     for e in anterior:
         del dicionario[e]
     if args.acao == "adicionar":
         dicionario[escrita] = args.fala
     elif not anterior:
-        sys.exit(f'"{escrita}" não está no dicionário.')
+        sys.exit(tr('"{escrita}" não está no dicionário.', escrita=escrita))
     salvar(dicionario)
-    print("Dicionário atualizado.")
+    print(tr("Dicionário atualizado."))
 
 
 if __name__ == "__main__":

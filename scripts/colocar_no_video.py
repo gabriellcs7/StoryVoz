@@ -17,6 +17,7 @@ import roteiro
 import sincronizar
 import volume
 from narrar_conferido import nivelar
+from lingua import tr
 
 REDUCAO = 12    # dB a menos no som original durante a fala
 RAMPA = 0.25    # segundos para baixar e para voltar
@@ -41,7 +42,7 @@ def examinar(video):
         capture_output=True, encoding="utf-8", errors="replace", check=True).stdout
     dados = saida.split()
     if "codec_type=video" not in dados:
-        raise ValueError("o arquivo não tem imagem")
+        raise ValueError(tr("o arquivo não tem imagem"))
     duracao = [d.partition("=")[2] for d in dados if d.startswith("duration=")]
     return float(duracao[0]), "codec_type=audio" in dados
 
@@ -65,7 +66,7 @@ def montar_trilha(arquivos, tempos, total, destino):
             taxa = taxa_da_fala
             trilha = array.array("h", bytes(2 * round(total * taxa)))
         if taxa_da_fala != taxa:
-            raise ValueError("os trechos têm taxas diferentes")
+            raise ValueError(tr("os trechos têm taxas diferentes"))
         inicio = round(tempo * taxa)
         fala = nivelar(fala)[:len(trilha) - inicio]
         trilha[inicio:inicio + len(fala)] = fala
@@ -110,34 +111,36 @@ def legendar(frases, arquivos, tempos, max_palavras=6):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=tr(__doc__))
     parser.add_argument("video")
-    parser.add_argument("roteiro", help="texto com o tempo de cada fala: [0:03] Olá.")
-    parser.add_argument("narracao", help="narração feita com esse roteiro no narrar_conferido.py")
-    parser.add_argument("--saida", required=True, help="vídeo novo; o original não muda")
-    parser.add_argument("--sem-som-original", action="store_true", help="deixa só a voz")
-    parser.add_argument("--legendas", metavar="ARQUIVO", help="salva também as legendas .srt")
+    parser.add_argument("roteiro", help=tr("texto com o tempo de cada fala: [0:03] Olá."))
+    parser.add_argument("narracao",
+                        help=tr("narração feita com esse roteiro no narrar_conferido.py"))
+    parser.add_argument("--saida", required=True, help=tr("vídeo novo; o original não muda"))
+    parser.add_argument("--sem-som-original", action="store_true", help=tr("deixa só a voz"))
+    parser.add_argument("--legendas", metavar="ARQUIVO", help=tr("salva também as legendas .srt"))
     args = parser.parse_args()
     if Path(args.saida).suffix.lower() not in FORMATOS:
-        parser.error("--saida deve terminar em " + ", ".join(FORMATOS))
+        parser.error(tr("--saida deve terminar em ") + ", ".join(FORMATOS))
     if not Path(args.video).is_file():
-        sys.exit("Não encontrei o vídeo.")
+        sys.exit(tr("Não encontrei o vídeo."))
     for caminho in filter(None, (args.saida, args.legendas)):
         if Path(caminho).exists():
-            sys.exit(f"{caminho} já existe. Escolha outro nome.")
+            sys.exit(tr("{caminho} já existe. Escolha outro nome.", caminho=caminho))
 
     texto, tempos = roteiro.ler_com_tempos(args.roteiro)
     if not tempos:
-        sys.exit("O roteiro precisa do tempo de cada fala no começo da linha, como: [0:03] Olá.")
+        sys.exit(tr("O roteiro precisa do tempo de cada fala no começo da linha, como: [0:03] "
+                    "Olá."))
     frases = texto.splitlines()
     try:
         pasta, dados = frases_guardadas.abrir(args.narracao)
     except (OSError, ValueError):
-        sys.exit("Não encontrei as frases guardadas dessa narração.")
+        sys.exit(tr("Não encontrei as frases guardadas dessa narração."))
     guardadas = [f for _, f in sorted(dados["frases"].items(), key=lambda par: int(par[0]))]
     if [f["frase"] for f in guardadas] != frases:
-        sys.exit("O texto do roteiro mudou depois da narração. Grave de novo com "
-                 "narrar_conferido.py --aproveitar. Mudar só os tempos não precisa disso.")
+        sys.exit(tr("O texto do roteiro mudou depois da narração. Grave de novo com "
+                    "narrar_conferido.py --aproveitar. Mudar só os tempos não precisa disso."))
     arquivos = [pasta / f["versoes"][f["escolhida"] - 1]["arquivo"] for f in guardadas]
 
     try:
@@ -145,14 +148,15 @@ def main():
         duracoes = [duracao_wav(arquivo) for arquivo in arquivos]
         sobras = achar_sobras(tempos, duracoes, total)
         if sobras:
-            print("O vídeo não foi criado, porque estas falas não cabem na cena:")
+            print(tr("O vídeo não foi criado, porque estas falas não cabem na cena:"))
             for numero, passa, cena in sobras:
-                print(f"{numero}. passa {passa:.1f}s: {frases[numero - 1]}")
+                print(tr("{numero}. passa {passa:.1f}s: {frase}", numero=numero, passa=passa,
+                         frase=frases[numero - 1]))
                 cabem = [f"{numero}:{v}" for v, versao in enumerate(guardadas[numero - 1]["versoes"], 1)
                          if duracao_wav(pasta / versao["arquivo"]) <= cena]
                 if cabem:
-                    print(f"   cabe com --escolher {cabem[0]} no narrar_conferido.py")
-            sys.exit("Encurte essas frases, mude os tempos ou grave com --ritmo rapido.")
+                    print(tr("   cabe com --escolher {v1} no narrar_conferido.py", v1=cabem[0]))
+            sys.exit(tr("Encurte essas frases, mude os tempos ou grave com --ritmo rapido."))
         intervalos = [(t, t + d) for t, d in zip(tempos, duracoes)]
         with tempfile.TemporaryDirectory() as temporaria:
             bruta, voz, mistura, final = (Path(temporaria, f"{nome}.wav")
@@ -167,12 +171,12 @@ def main():
             gravar_video(args.video, final, args.saida)
         if args.legendas:
             Path(args.legendas).write_text(legendar(frases, arquivos, tempos), encoding="utf-8")
-            print(f"Legendas salvas em {args.legendas}")
+            print(tr("Legendas salvas em {legendas}", legendas=args.legendas))
     except FileNotFoundError:
-        sys.exit("Não encontrei o ffmpeg.")
+        sys.exit(tr("Não encontrei o ffmpeg."))
     except (OSError, ValueError, subprocess.CalledProcessError) as erro:
-        sys.exit(f"Não consegui montar o vídeo: {erro}")
-    print(f"Vídeo narrado salvo em {args.saida}")
+        sys.exit(tr("Não consegui montar o vídeo: {erro}", erro=erro))
+    print(tr("Vídeo narrado salvo em {saida}", saida=args.saida))
 
 
 if __name__ == "__main__":

@@ -7,6 +7,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from lingua import tr
+
 URL = "https://api.elevenlabs.io/v1/shared-voices"
 IDIOMAS = {
     "pt": "português", "en": "inglês", "es": "espanhol",
@@ -68,21 +70,21 @@ def resumir(resposta, idioma="pt", local=None):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=tr(__doc__))
     parser.add_argument("--idioma", choices=IDIOMAS, default="pt")
-    parser.add_argument("--local", help='por exemplo: en-US; use "" para não filtrar')
+    parser.add_argument("--local", help=tr('por exemplo: en-US; use "" para não filtrar'))
     parser.add_argument("--genero", choices=["male", "female"])
-    parser.add_argument("--idade", help="por exemplo: young")
-    parser.add_argument("--busca", help="termo livre")
-    parser.add_argument("--quantidade", type=int, default=20, help="máximo 100")
-    parser.add_argument("--saida", help="salva o resultado em um arquivo JSON")
+    parser.add_argument("--idade", help=tr("por exemplo: young"))
+    parser.add_argument("--busca", help=tr("termo livre"))
+    parser.add_argument("--quantidade", type=int, default=20, help=tr("máximo 100"))
+    parser.add_argument("--saida", help=tr("salva o resultado em um arquivo JSON"))
     args = parser.parse_args()
     if not 1 <= args.quantidade <= 100:
-        parser.error("--quantidade deve estar entre 1 e 100")
+        parser.error(tr("--quantidade deve estar entre 1 e 100"))
 
     chave = os.environ.get("ELEVENLABS_API_KEY")
     if not chave:
-        sys.exit("Defina a variável de ambiente ELEVENLABS_API_KEY.")
+        sys.exit(tr("Defina a variável de ambiente ELEVENLABS_API_KEY."))
 
     url = montar_url(args.idioma, args.local, args.genero, args.idade,
                      args.busca, args.quantidade)
@@ -91,15 +93,15 @@ def main():
         with urllib.request.urlopen(pedido, timeout=30) as resposta:
             dados = json.load(resposta)
     except urllib.error.HTTPError as erro:
-        sys.exit(f"A ElevenLabs recusou a busca (HTTP {erro.code}).")
+        sys.exit(tr("A ElevenLabs recusou a busca (HTTP {code}).", code=erro.code))
     except OSError as erro:    # sem conexão, conexão caída ou demora demais
-        sys.exit(f"Não foi possível conectar: {erro}")
+        sys.exit(tr("Não foi possível conectar: {erro}", erro=erro))
 
     resultado = json.dumps(resumir(dados, args.idioma, args.local), ensure_ascii=False, indent=2)
     if args.saida:
         with open(args.saida, "w", encoding="utf-8") as arquivo:
             arquivo.write(resultado)
-        print(f"Resultado salvo em {args.saida}")
+        print(tr("Resultado salvo em {saida}", saida=args.saida))
     else:
         print(resultado)
 

@@ -3,11 +3,13 @@ import sys
 import urllib.request
 import uuid
 
+from lingua import tr
+
 BASE = "http://127.0.0.1:3900"
-SEM_RESPOSTA = "O Voice Studio não respondeu. Abra o programa e tente de novo."
+SEM_RESPOSTA = tr("O Voice Studio não respondeu. Abra o programa e tente de novo.")
 PERGUNTA = (
-    "Você quer mesmo usar o Voice Studio? Ele pode preencher um bom espaço no seu "
-    "computador (de 5 a 10 GB) e demora um pouco para gerar as vozes."
+    tr("Você quer mesmo usar o Voice Studio? Ele pode preencher um bom espaço no "
+       "seu computador (de 5 a 10 GB) e demora um pouco para gerar as vozes.")
 )
 
 
@@ -27,7 +29,7 @@ def montar_formulario(campos, arquivo):
     return b"".join(partes), {"Content-Type": f"multipart/form-data; boundary={limite}"}
 
 
-def adicionar_confirmacao(parser, ajuda="a pessoa já respondeu que quer usar o Voice Studio"):
+def adicionar_confirmacao(parser, ajuda=tr("a pessoa já respondeu que quer usar o Voice Studio")):
     parser.add_argument("--confirmar", action="store_true", help=ajuda)
 
 
@@ -42,4 +44,5 @@ def esta_aberto():
 def exigir_confirmacao(confirmado):
     """Trava de segurança: a pergunta não pode ser pulada por esquecimento."""
     if not confirmado:
-        sys.exit(f"{PERGUNTA}\nSe a pessoa disser que sim, rode de novo com --confirmar.")
+        sys.exit(tr("{PERGUNTA}\nSe a pessoa disser que sim, rode de novo com --confirmar.",
+                    PERGUNTA=PERGUNTA))

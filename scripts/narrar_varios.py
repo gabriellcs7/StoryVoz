@@ -11,6 +11,7 @@ import libra
 import narrar_conferido
 import roteiro
 import voicestudio
+from lingua import tr
 
 
 def listar_roteiros(caminhos):
@@ -21,9 +22,9 @@ def listar_roteiros(caminhos):
     nomes = [r.stem.lower() for r in roteiros]
     repetidos = {nome for nome in nomes if nomes.count(nome) > 1}
     if repetidos:
-        raise ValueError(f"há roteiros com o mesmo nome: {', '.join(sorted(repetidos))}")
+        raise ValueError(tr("há roteiros com o mesmo nome: {v1}", v1=', '.join(sorted(repetidos))))
     if not roteiros:
-        raise ValueError("não encontrei nenhum roteiro .txt")
+        raise ValueError(tr("não encontrei nenhum roteiro .txt"))
     return roteiros
 
 
@@ -64,9 +65,9 @@ def em_minutos(segundos):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("roteiros", nargs="+", help="arquivos .txt, ou uma pasta com eles")
-    parser.add_argument("--pasta", required=True, help="onde salvar as narrações")
+    parser = argparse.ArgumentParser(description=tr(__doc__))
+    parser.add_argument("roteiros", nargs="+", help=tr("arquivos .txt, ou uma pasta com eles"))
+    parser.add_argument("--pasta", required=True, help=tr("onde salvar as narrações"))
     narrar_conferido.adicionar_opcoes_de_gravacao(parser)
     voicestudio.adicionar_confirmacao(parser)
     args = parser.parse_args()
@@ -78,7 +79,7 @@ def main():
     try:
         roteiros = listar_roteiros(args.roteiros)
     except ValueError as erro:
-        sys.exit(f"Não dá para começar: {erro}.")
+        sys.exit(tr("Não dá para começar: {erro}.", erro=erro))
     # Lê todos antes, para um arquivo com problema não aparecer só no fim da fila.
     tamanhos = {arquivo: len(roteiro.ler(arquivo)) for arquivo in roteiros}
     pasta = Path(args.pasta)
@@ -87,14 +88,15 @@ def main():
     prontas, falhas, gasto, lidos = [], [], 0, 0
     for vez, arquivo in enumerate(roteiros, 1):
         saida = pasta / f"{arquivo.stem}.mp3"
-        print(f"\n[{vez} de {len(roteiros)}] {arquivo.name}", flush=True)
+        print(tr("\n[{vez} de {total}] {nome}", vez=vez, total=len(roteiros), nome=arquivo.name),
+              flush=True)
         if saida.exists():
-            print("Já estava pronta.", flush=True)
-            prontas.append(f"{saida.name}: já estava pronta")
+            print(tr("Já estava pronta."), flush=True)
+            prontas.append(tr("{name}: já estava pronta", name=saida.name))
             continue
         if not args.libra and not voicestudio.esta_aberto():
-            sys.exit(f"{voicestudio.SEM_RESPOSTA}\nO que ficou pronto está guardado: "
-                     "rode o mesmo comando para continuar.")
+            sys.exit(tr("{sem_resposta}\nO que ficou pronto está guardado: rode o mesmo comando "
+                        "para continuar.", sem_resposta=voicestudio.SEM_RESPOSTA))
         inicio = time.monotonic()
         parcial = separar_parcial(saida)
         codigo = subprocess.run(montar_comando(arquivo, saida, args, parcial)).returncode
@@ -103,18 +105,18 @@ def main():
             continue
         if parcial:
             shutil.rmtree(parcial)
-        prontas.append(saida.name + (": tem frases para CONFERIR" if codigo else ": ok"))
+        prontas.append(saida.name + (tr(": tem frases para CONFERIR") if codigo else ": ok"))
         gasto += time.monotonic() - inicio
         lidos += tamanhos[arquivo]
         faltam = sum(tamanhos[r] for r in roteiros[vez:] if not (pasta / f"{r.stem}.mp3").exists())
         if faltam:
-            print(f"Faltam cerca de {em_minutos(gasto / lidos * faltam)}.", flush=True)
+            print(tr("Faltam cerca de {v1}.", v1=em_minutos(gasto / lidos * faltam)), flush=True)
 
-    print("\nResumo")
-    for linha in prontas + [f"{nome}: falhou" for nome in falhas]:
+    print(tr("\nResumo"))
+    for linha in prontas + [nome + tr(": falhou") for nome in falhas]:
         print(f"- {linha}")
     if falhas:
-        sys.exit("Rode o mesmo comando para tentar de novo só o que falta.")
+        sys.exit(tr("Rode o mesmo comando para tentar de novo só o que falta."))
 
 
 if __name__ == "__main__":

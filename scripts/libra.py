@@ -15,6 +15,7 @@ import wave
 from pathlib import Path
 
 import estimar_duracao
+from lingua import tr
 
 VOZES = Path(__file__).resolve().parents[1] / "vozes" / "libra"
 # Fica na pasta da pessoa, fora da skill e fora do repositório.
@@ -25,8 +26,8 @@ MODELO = ("https://huggingface.co/Ekam/Libra-TTS/resolve/"
 PROGRAMA = ("https://raw.githubusercontent.com/ekambrar100/Libra-TTS/"
             "b5db690a9158d5e83e5f61b359682842f382c0d5/")
 ARQUIVOS = json.loads((VOZES / "arquivos.json").read_text(encoding="utf-8"))
-FALTA = ("As vozes da Libra ainda não estão neste computador. Elas ocupam 1,7 GB. "
-         "Se a pessoa concordar, rode: python scripts/libra.py baixar")
+FALTA = (tr("As vozes da Libra ainda não estão neste computador. Elas ocupam 1,7 GB. "
+            "Se a pessoa concordar, rode: python scripts/libra.py baixar"))
 
 
 def carregar_vozes():
@@ -59,27 +60,29 @@ def baixar_arquivo(nome, dados, pasta):
             resumo.update(bloco)
     if resumo.hexdigest() != dados["sha256"]:
         parcial.unlink()
-        raise ValueError(f"{nome} chegou diferente do esperado e foi descartado")
+        raise ValueError(tr("{nome} chegou diferente do esperado e foi descartado", nome=nome))
     parcial.replace(destino)
 
 
 def baixar():
     pendentes = faltando()
     if not pendentes:
-        print("As vozes da Libra já estão neste computador.")
+        print(tr("As vozes da Libra já estão neste computador."))
         return
     PASTA.mkdir(parents=True, exist_ok=True)
     total = sum(ARQUIVOS[nome]["tamanho"] for nome in pendentes)
     if shutil.disk_usage(PASTA).free < total + 1e9:
-        sys.exit(f"Falta espaço no disco: são {total / 1e9:.1f} GB, mais uma folga de 1 GB.")
+        sys.exit(tr("Falta espaço no disco: são {v1:.1f} GB, mais uma folga de 1 GB.",
+                    v1=total / 1e9))
     for vez, nome in enumerate(pendentes, 1):
-        print(f"[{vez} de {len(pendentes)}] {nome} "
+        print(tr("[{vez} de {total}] {nome}", vez=vez, total=len(pendentes), nome=nome),
               f"({ARQUIVOS[nome]['tamanho'] / 1e6:.0f} MB)", flush=True)
         try:
             baixar_arquivo(nome, ARQUIVOS[nome], PASTA)
         except (OSError, ValueError) as erro:
-            sys.exit(f"O download parou: {erro}. Rode o mesmo comando para continuar.")
-    print(f"Pronto. As vozes estão em {PASTA}")
+            sys.exit(tr("O download parou: {erro}. Rode o mesmo comando para continuar.",
+                        erro=erro))
+    print(tr("Pronto. As vozes estão em {PASTA}", PASTA=PASTA))
 
 
 def velocidade(ritmo):
@@ -115,15 +118,15 @@ def carregar_narrador():
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=tr(__doc__))
     parser.add_argument("acao", nargs="?", choices=["listar", "baixar"], default="listar")
     if parser.parse_args().acao == "baixar":
         baixar()
         return
     for nome, voz in carregar_vozes().items():
-        genero = "feminina" if voz["genero"] == "female" else "masculina"
-        print(f"{nome} ({genero}, {voz['combina']}): {VOZES / f'{nome}-pt.mp3'}")
-    print(FALTA if faltando() else "Prontas para usar neste computador.")
+        genero = tr("feminina") if voz["genero"] == "female" else tr("masculina")
+        print(f"{nome} ({genero}, {tr(voz['combina'])}): {VOZES / f'{nome}-pt.mp3'}")
+    print(FALTA if faltando() else tr("Prontas para usar neste computador."))
 
 
 if __name__ == "__main__":

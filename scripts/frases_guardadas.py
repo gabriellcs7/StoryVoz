@@ -3,6 +3,8 @@ import json
 import shutil
 from pathlib import Path
 
+from lingua import tr
+
 INDICE = "narracao.json"
 
 
@@ -71,10 +73,10 @@ def escolher(frases, escolhas):
     for escolha in escolhas:
         numero, _, versao = escolha.partition(":")
         if numero not in frases:
-            raise ValueError(f"não há frase {numero or '?'} nessa narração")
+            raise ValueError(tr("não há frase {v1} nessa narração", v1=numero or '?'))
         total = len(frases[numero]["versoes"])
         if not (versao.isdecimal() and 1 <= int(versao) <= total):
-            raise ValueError(f"a frase {numero} tem {total} versões; use, por exemplo, {numero}:1")
+            raise ValueError(tr("a frase {numero} tem {total} versões; use, por exemplo, {numero}:1", numero=numero, total=total))
         frases[numero]["escolhida"] = int(versao)
 
 

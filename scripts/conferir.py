@@ -6,6 +6,8 @@ import difflib
 import re
 import unicodedata
 
+from lingua import tr
+
 PAUSA_NO_MEIO = 0.45    # segundos sem pontuação: travou
 PAUSA_LONGA = 0.9       # segundos, mesmo com pontuação: demorou
 RITMO_LENTO = 3.6       # sílabas por segundo de fala
@@ -75,19 +77,19 @@ def avaliar(texto, palavras, falado=None, idioma="pt"):
     parecido com o que se ouviu, entre ele e o original.
     """
     if not palavras:
-        return -100.0, ["não se ouviu fala"]
+        return -100.0, [tr("não se ouviu fala")]
     problemas, nota = [], 0.0
 
     ouvido = " ".join(p[0].strip() for p in palavras)
     erro = min(taxa_de_erro(t, ouvido, idioma) for t in (texto, falado or texto))
     if erro > ERRO_TOLERADO:
-        problemas.append(f'pronúncia: ouvi "{ouvido}"')
+        problemas.append(tr('pronúncia: ouvi "{ouvido}"', ouvido=ouvido))
     nota -= 14 * erro
 
     # A transcrição põe "?" conforme a entonação e as palavras: é uma pista, não uma certeza.
     perguntas, ouvidas = (len(re.findall(r"\?+", t)) for t in (texto, ouvido))
     if ouvidas < perguntas:
-        problemas.append("pergunta: pode ter soado como afirmação")
+        problemas.append(tr("pergunta: pode ter soado como afirmação"))
         nota -= 0.5
 
     pausado = 0.0
@@ -99,8 +101,9 @@ def avaliar(texto, palavras, falado=None, idioma="pt"):
         pontuada = atual[0].rstrip().endswith((".", ",", "!", "?", ":", ";", "…"))
         limite = PAUSA_LONGA if pontuada else PAUSA_NO_MEIO
         if pausa > limite:
-            tipo = "demora" if pontuada else "travamento"
-            problemas.append(f'{tipo}: {pausa:.1f}s depois de "{atual[0].strip()}"')
+            tipo = tr("demora") if pontuada else tr("travamento")
+            problemas.append(tr('{tipo}: {pausa:.1f}s depois de "{palavra}"', tipo=tipo,
+                                pausa=pausa, palavra=atual[0].strip()))
             nota -= 1 + (pausa - limite)
 
     tempo = max(0.2, palavras[-1][2] - palavras[0][1] - pausado)
@@ -108,10 +111,10 @@ def avaliar(texto, palavras, falado=None, idioma="pt"):
     ritmo = quantas / tempo
     if quantas >= 6:    # em frases muito curtas a conta não é confiável
         if ritmo < RITMO_LENTO:
-            problemas.append(f"fala arrastada ({ritmo:.1f} sílabas/s)")
+            problemas.append(tr("fala arrastada ({ritmo:.1f} sílabas/s)", ritmo=ritmo))
             nota -= RITMO_LENTO - ritmo
         elif ritmo > RITMO_RAPIDO:
-            problemas.append(f"fala atropelada ({ritmo:.1f} sílabas/s)")
+            problemas.append(tr("fala atropelada ({ritmo:.1f} sílabas/s)", ritmo=ritmo))
             nota -= ritmo - RITMO_RAPIDO
 
     # Se uma palavra do dicionário foi ouvida com a escrita certa, a pronúncia funcionou:
@@ -121,6 +124,6 @@ def avaliar(texto, palavras, falado=None, idioma="pt"):
     fracas = [p[0].strip() for p in palavras
               if p[3] < CONFIANCA_MINIMA and som(p[0], idioma) not in entendidas]
     if fracas:
-        problemas.append("palavra pouco clara: " + ", ".join(fracas))
+        problemas.append(tr("palavra pouco clara: ") + ", ".join(fracas))
         nota -= 0.3 * len(fracas)
     return round(nota, 2), problemas
