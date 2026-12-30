@@ -5,7 +5,7 @@ description: Creates the AI voiceover for a video, from the script to the finish
 
 # StoryVoz
 
-**Always talk to the person in their own language,** in plain words: in Brazilian Portuguese with a Brazilian, in Spanish with a Spanish speaker, and so on. This skill is written in English only to have a single version. Translate everything the person will read: the questions and options below, the warnings, and what the scripts print. The `choose.html` page is also in English, so explain in the person's language how to use it.
+**Always talk to the person in their own language,** in plain words: in Brazilian Portuguese with a Brazilian, in Spanish with a Spanish speaker, and so on. This skill is written in English only to have a single version. Translate everything the person will read: the questions and options below, the warnings, and what the scripts print. The `choose.html` page is also in English, so explain in the person's language how to use it, and keep answering in that language when they paste the request copied from it.
 
 The script stays in the language of the narration.
 
