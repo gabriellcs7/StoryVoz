@@ -1,5 +1,7 @@
 # Como instalar a StoryVoz
 
+[In English](INSTALL.md)
+
 A skill segue o padrão aberto [Agent Skills](https://agentskills.io), usado por várias IAs. O que ela consegue fazer depende de onde você a usa:
 
 | | Programa no computador | Site ou celular |
