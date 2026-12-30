@@ -1,7 +1,9 @@
 """Estima a duração da narração de um roteiro."""
 import argparse
+import re
 import sys
 
+import conferir
 import roteiro
 
 # Palavras por minuto: valores aproximados, variam conforme a voz.
@@ -19,6 +21,13 @@ def ajuste_para_meta(palavras, meta, ritmo="normal"):
     return round(meta * RITMOS[ritmo] / 60) - palavras
 
 
+def estimar_fala(frase, ritmo="normal", idioma="pt"):
+    """Segundos de uma frase curta, em que contar palavras erra mais."""
+    pausas = len(re.findall(r"[,;:.!?…](?=\s)", frase))
+    segundos = conferir.silabas(frase, idioma) / 5.2 + 0.15 * pausas
+    return segundos * RITMOS["normal"] / RITMOS[ritmo]
+
+
 def contar(quantidade, nome="palavra"):
     return f"{quantidade} {nome}" + ("" if quantidade == 1 else "s")
 
@@ -34,7 +43,16 @@ def main():
     if args.meta is not None and args.meta <= 0:
         parser.error("--meta deve ser maior que zero")
 
-    palavras, segundos = estimar(roteiro.ler(args.arquivo), args.ritmo)
+    texto, tempos = roteiro.ler_com_tempos(args.arquivo)
+    if tempos:
+        for numero, (frase, inicio, fim) in enumerate(
+                zip(texto.splitlines(), tempos, tempos[1:] + [None]), 1):
+            fala = estimar_fala(frase, args.ritmo)
+            cabe = "até o fim do vídeo" if fim is None else f"cabem {fim - inicio:.1f}s"
+            aviso = "  PASSA" if fim is not None and fala > fim - inicio else ""
+            print(f"{numero}. fala cerca de {fala:.1f}s, {cabe}{aviso}")
+        return
+    palavras, segundos = estimar(texto, args.ritmo)
     print(f"{contar(palavras)}, cerca de {contar(segundos, 'segundo')} ({args.ritmo})")
     if args.meta is not None:
         ajuste = ajuste_para_meta(palavras, args.meta, args.ritmo)
