@@ -17,64 +17,65 @@ import voicestudio
 import volume
 
 ELEVENLABS = "https://api.elevenlabs.io"
-# API local do Voice Studio (formato compatível com a da OpenAI).
+# Local API of Voice Studio (format compatible with OpenAI's).
 VOICESTUDIO = f"{voicestudio.BASE}/v1/audio/speech"
-# A que deu as vozes preferidas no teste de escuta em português.
-SEMENTE_PADRAO = 2
-# No Gemini, 8 mil caracteres dão cerca de 9 minutos, perto do máximo por pedido.
-LIMITES = {"elevenlabs": 10000, "gemini": 8000, "voicestudio": 4096}
+# The one that gave the favorite voices in the Portuguese listening test.
+DEFAULT_SEED = 2
+# In Gemini, 8,000 characters give about 9 minutes, close to the maximum per request.
+LIMITS = {"elevenlabs": 10000, "gemini": 8000, "voicestudio": 4096}
 
 
-def montar_pedido(texto, voz, chave=None, ferramenta="elevenlabs",
-                  idioma="pt", semente=None, genero="female", descricao=None):
-    cabecalhos = {"Content-Type": "application/json"}
-    if ferramenta == "elevenlabs":
-        url = f"{ELEVENLABS}/v1/text-to-speech/{urllib.parse.quote(voz, safe='')}?output_format=mp3_44100_128"
-        corpo = {"text": texto, "model_id": "eleven_multilingual_v2"}
-        cabecalhos["xi-api-key"] = chave
+def build_request(text, voice, key=None, tool="elevenlabs",
+                  language="pt", seed=None, gender="female", description=None):
+    headers = {"Content-Type": "application/json"}
+    if tool == "elevenlabs":
+        url = (f"{ELEVENLABS}/v1/text-to-speech/{urllib.parse.quote(voice, safe='')}"
+               "?output_format=mp3_44100_128")
+        body = {"text": text, "model_id": "eleven_multilingual_v2"}
+        headers["xi-api-key"] = key
     else:
         url = VOICESTUDIO
-        # Sem o idioma, o sotaque fica por conta do modelo. 32 passos é o
-        # nível de qualidade documentado (o padrão do programa é 16).
-        corpo = {"model": "tts-1", "input": texto, "voice": voz,
-                 "response_format": "mp3", "language": idioma, "num_step": 32}
-        # Só a voz padrão é descrita: um perfil clonado já tem a própria voz.
-        if voz == "default":
-            corpo["instruct"] = descricao or f"{genero}, young adult, moderate pitch"
-            if semente is None:
-                semente = SEMENTE_PADRAO
-    if semente is not None:
-        corpo["seed"] = semente
-    return urllib.request.Request(url, json.dumps(corpo).encode(), cabecalhos, method="POST")
+        # Without the language, the model picks the accent. 32 steps is the
+        # documented quality level (the program's default is 16).
+        body = {"model": "tts-1", "input": text, "voice": voice,
+                "response_format": "mp3", "language": language, "num_step": 32}
+        # Only the default voice is described: a cloned profile already has its own voice.
+        if voice == "default":
+            body["instruct"] = description or f"{gender}, young adult, moderate pitch"
+            if seed is None:
+                seed = DEFAULT_SEED
+    if seed is not None:
+        body["seed"] = seed
+    return urllib.request.Request(url, json.dumps(body).encode(), headers, method="POST")
 
 
-def sementes(quantidade, primeira=SEMENTE_PADRAO):
-    """A primeira é a preferida; as demais dão outras versões."""
-    outras = [n for n in range(1, quantidade + 1) if n != primeira]
-    return [primeira] + outras[:quantidade - 1]
+def seeds(count, first=DEFAULT_SEED):
+    """The first one is the favorite; the others give other versions."""
+    others = [n for n in range(1, count + 1) if n != first]
+    return [first] + others[:count - 1]
 
 
-def nomes_de_saida(saida, quantidade):
-    if quantidade == 1:
-        return [saida]
-    base, extensao = os.path.splitext(saida)
-    return [f"{base}-{n}{extensao}" for n in range(1, quantidade + 1)]
+def output_names(output, count):
+    if count == 1:
+        return [output]
+    base, extension = os.path.splitext(output)
+    return [f"{base}-{n}{extension}" for n in range(1, count + 1)]
 
 
-def baixar(pedido):
-    with urllib.request.urlopen(pedido, timeout=300) as resposta:
-        return resposta.read()
+def download(request):
+    with urllib.request.urlopen(request, timeout=300) as response:
+        return response.read()
 
 
-def salvar_do_gemini(resposta, saida):
-    """Converte e acerta o volume, sem perder a gravação se a conversão falhar."""
-    bruto = Path(saida).with_name(f"{Path(saida).stem}-gemini.wav")
-    bruto.write_bytes(gemini.extrair_audio(resposta))
+def save_from_gemini(response, output):
+    """Converts and adjusts the volume, without losing the recording if the conversion fails."""
+    raw = Path(output).with_name(f"{Path(output).stem}-gemini.wav")
+    raw.write_bytes(gemini.extract_audio(response))
     try:
-        volume.ajustar(bruto, saida)
+        volume.adjust(raw, output)
     except (OSError, ValueError, subprocess.CalledProcessError):
-        sys.exit(f"Could not convert the audio, but the recording is in {bruto}")
-    bruto.unlink()
+        sys.exit(f"Could not convert the audio, but the recording is in {raw}")
+    raw.unlink()
 
 
 def main():
@@ -82,10 +83,10 @@ def main():
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", help="script as text (UTF-8)")
-    parser.add_argument("--tool", choices=LIMITES, default="elevenlabs")
+    parser.add_argument("--tool", choices=LIMITS, default="elevenlabs")
     parser.add_argument("--voice", default="default",
                         help="ElevenLabs voice_id, Voice Studio profile or Gemini voice: "
-                             + ", ".join(gemini.VOZES))
+                             + ", ".join(gemini.VOICES))
     parser.add_argument("--output", default="narration.mp3")
     parser.add_argument("--language", choices=["pt", "en", "es", "fr", "it"], default="pt",
                         help="script language (used in Voice Studio)")
@@ -94,11 +95,11 @@ def main():
                               'Studio only)'))
     parser.add_argument("--style",
                         help='how to speak: "warm and cheerful" (Gemini only)')
-    parser.add_argument("--gemini-model", choices=gemini.MODELOS, default="flash")
+    parser.add_argument("--gemini-model", choices=gemini.MODELS, default="flash")
     parser.add_argument("--no-dictionary", action="store_true",
                         help="does not apply the pronunciation dictionary")
     parser.add_argument("--seed", type=int, help="change the number to generate another version")
-    voicestudio.adicionar_confirmacao(
+    voicestudio.add_confirmation(
         parser, "authorizes spending ElevenLabs credits, using Gemini or using Voice Studio")
     parser.add_argument("--variations", type=int, choices=range(1, 6), default=1,
                         help="versions to choose from (Voice Studio only)")
@@ -111,22 +112,22 @@ def main():
         parser.error("in Voice Studio, use --description or --voice; for the voices that come "
                      "with the skill, use narrate.py")
 
-    texto = script.ler(args.file)
+    text = script.read(args.file)
     if not args.no_dictionary:
         try:
-            texto = pronunciation.aplicar(texto, pronunciation.carregar())
-        except (OSError, ValueError) as erro:
-            sys.exit(f"Could not read {pronunciation.CAMINHO}: {erro}")
-    saidas = nomes_de_saida(args.output, args.variations)
-    for saida in saidas:
-        if os.path.exists(saida):
-            sys.exit(f"{saida} already exists. Choose another name in --output.")
-    limite = LIMITES[args.tool]
-    if len(texto) > limite:
-        sys.exit(f"Script too long: the limit is {limite} characters.")
-    chave = None
+            text = pronunciation.apply(text, pronunciation.load())
+        except (OSError, ValueError) as error:
+            sys.exit(f"Could not read {pronunciation.PATH}: {error}")
+    outputs = output_names(args.output, args.variations)
+    for output in outputs:
+        if os.path.exists(output):
+            sys.exit(f"{output} already exists. Choose another name in --output.")
+    limit = LIMITS[args.tool]
+    if len(text) > limit:
+        sys.exit(f"Script too long: the limit is {limit} characters.")
+    key = None
     if args.tool == "voicestudio":
-        voicestudio.exigir_confirmacao(args.confirm)
+        voicestudio.require_confirmation(args.confirm)
     else:
         if args.voice == "default":
             sys.exit("Choose the voice with --voice.")
@@ -134,42 +135,42 @@ def main():
             if not shutil.which("ffmpeg"):
                 sys.exit("ffmpeg not found.")
             if not args.confirm:
-                sys.exit(f"{gemini.AVISO}\nIf the person agrees, run it again with --confirm.")
+                sys.exit(f"{gemini.NOTICE}\nIf the person agrees, run it again with --confirm.")
         elif not args.confirm:
-            sys.exit(f"This will spend credits ({len(texto)} characters). Run it again with "
+            sys.exit(f"This will spend credits ({len(text)} characters). Run it again with "
                      "--confirm.")
-        variavel = gemini.CHAVE if args.tool == "gemini" else "ELEVENLABS_API_KEY"
-        chave = os.environ.get(variavel)
-        if not chave:
-            sys.exit(f"Set the {variavel} environment variable.")
+        variable = gemini.KEY_VARIABLE if args.tool == "gemini" else "ELEVENLABS_API_KEY"
+        key = os.environ.get(variable)
+        if not key:
+            sys.exit(f"Set the {variable} environment variable.")
 
     if args.variations == 1:
-        lista = [args.seed]
+        seed_list = [args.seed]
     else:
-        lista = sementes(args.variations, SEMENTE_PADRAO if args.seed is None else args.seed)
+        seed_list = seeds(args.variations, DEFAULT_SEED if args.seed is None else args.seed)
     try:
-        for saida, semente in zip(saidas, lista):
+        for output, seed in zip(outputs, seed_list):
             if args.tool == "gemini":
-                salvar_do_gemini(baixar(gemini.montar_pedido(
-                    texto, args.voice, chave, args.gemini_model, args.style)), saida)
+                save_from_gemini(download(gemini.build_request(
+                    text, args.voice, key, args.gemini_model, args.style)), output)
             else:
-                pedido = montar_pedido(texto, args.voice, chave, args.tool,
-                                       args.language, semente, descricao=args.description)
-                Path(saida).write_bytes(baixar(pedido))
-            print(f"Narration saved to {saida}")
-    except urllib.error.HTTPError as erro:
+                request = build_request(text, args.voice, key, args.tool,
+                                        args.language, seed, description=args.description)
+                Path(output).write_bytes(download(request))
+            print(f"Narration saved to {output}")
+    except urllib.error.HTTPError as error:
         if args.tool == "voicestudio":
-            sys.exit(f"Voice Studio refused the request (HTTP {erro.code}). Check the voice name.")
+            sys.exit(f"Voice Studio refused the request (HTTP {error.code}). Check the voice name.")
         if args.tool == "gemini":
-            sys.exit(gemini.explicar_erro(erro.code))
-        sys.exit(f"ElevenLabs refused the request (HTTP {erro.code}). If the voice is from the "
+            sys.exit(gemini.explain_error(error.code))
+        sys.exit(f"ElevenLabs refused the request (HTTP {error.code}). If the voice is from the "
                  "library, add it to My Voices and check your plan.")
-    except OSError as erro:    # sem conexão, conexão caída ou demora demais
+    except OSError as error:    # no connection, dropped connection or timeout
         if args.tool == "voicestudio":
-            sys.exit(voicestudio.SEM_RESPOSTA)
-        sys.exit(f"Could not connect: {erro}")
-    except ValueError as erro:
-        sys.exit(f"It didn't work: {erro}. Try again.")
+            sys.exit(voicestudio.NO_RESPONSE)
+        sys.exit(f"Could not connect: {error}")
+    except ValueError as error:
+        sys.exit(f"It didn't work: {error}. Try again.")
 
 
 if __name__ == "__main__":

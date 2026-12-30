@@ -6,30 +6,30 @@ import sys
 import check
 import script
 
-# Palavras por minuto: valores aproximados, variam conforme a voz.
-RITMOS = {"slow": 130, "normal": 150, "fast": 170}
+# Words per minute: approximate values, they vary with the voice.
+PACES = {"slow": 130, "normal": 150, "fast": 170}
 
 
-def estimar(texto, ritmo="normal"):
-    palavras = len(texto.split())
-    segundos = round(palavras * 60 / RITMOS[ritmo])
-    return palavras, segundos
+def estimate(text, pace="normal"):
+    words = len(text.split())
+    seconds = round(words * 60 / PACES[pace])
+    return words, seconds
 
 
-def ajuste_para_meta(palavras, meta, ritmo="normal"):
-    """Palavras a acrescentar (positivo) ou cortar (negativo)."""
-    return round(meta * RITMOS[ritmo] / 60) - palavras
+def adjustment_for_target(words, target, pace="normal"):
+    """Words to add (positive) or cut (negative)."""
+    return round(target * PACES[pace] / 60) - words
 
 
-def estimar_fala(frase, ritmo="normal", idioma="pt"):
-    """Segundos de uma frase curta, em que contar palavras erra mais."""
-    pausas = len(re.findall(r"[,;:.!?…](?=\s)", frase))
-    segundos = check.silabas(frase, idioma) / 5.2 + 0.15 * pausas
-    return segundos * RITMOS["normal"] / RITMOS[ritmo]
+def estimate_speech(phrase, pace="normal", language="pt"):
+    """Seconds of a short phrase, where counting words is less accurate."""
+    pauses = len(re.findall(r"[,;:.!?…](?=\s)", phrase))
+    seconds = check.syllables(phrase, language) / 5.2 + 0.15 * pauses
+    return seconds * PACES["normal"] / PACES[pace]
 
 
-def contar(quantidade, nome="word"):
-    return f"{quantidade} {nome}" + ("" if quantidade == 1 else "s")
+def pluralize(count, name="word"):
+    return f"{count} {name}" + ("" if count == 1 else "s")
 
 
 def main():
@@ -37,32 +37,32 @@ def main():
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", help="text file with the script (UTF-8)")
-    parser.add_argument("--pace", choices=RITMOS, default="normal")
+    parser.add_argument("--pace", choices=PACES, default="normal")
     parser.add_argument("--target", type=int, help="desired duration in seconds")
     args = parser.parse_args()
     if args.target is not None and args.target <= 0:
         parser.error("--target must be greater than zero")
 
-    texto, tempos = script.ler_com_tempos(args.file)
-    if tempos:
-        for numero, (frase, inicio, fim) in enumerate(
-                zip(texto.splitlines(), tempos, tempos[1:] + [None]), 1):
-            fala = estimar_fala(frase, args.pace)
-            cabe = ("until the end of the video" if fim is None
-                    else f"{fim - inicio:.1f}s available")
-            aviso = "  TOO LONG" if fim is not None and fala > fim - inicio else ""
-            print(f"{numero}. speech takes about {fala:.1f}s, {cabe}" + aviso)
+    text, times = script.read_with_times(args.file)
+    if times:
+        for number, (phrase, start, end) in enumerate(
+                zip(text.splitlines(), times, times[1:] + [None]), 1):
+            speech = estimate_speech(phrase, args.pace)
+            room = ("until the end of the video" if end is None
+                    else f"{end - start:.1f}s available")
+            warning = "  TOO LONG" if end is not None and speech > end - start else ""
+            print(f"{number}. speech takes about {speech:.1f}s, {room}" + warning)
         return
-    palavras, segundos = estimar(texto, args.pace)
-    print(f"{contar(palavras)}, about {contar(segundos, 'second')} ({args.pace})")
+    words, seconds = estimate(text, args.pace)
+    print(f"{pluralize(words)}, about {pluralize(seconds, 'second')} ({args.pace})")
     if args.target is not None:
-        ajuste = ajuste_para_meta(palavras, args.target, args.pace)
-        if ajuste > 0:
-            print(f"For {contar(args.target, 'second')}, add about {contar(ajuste)}.")
-        elif ajuste < 0:
-            print(f"For {contar(args.target, 'second')}, cut about {contar(-ajuste)}.")
+        adjustment = adjustment_for_target(words, args.target, args.pace)
+        if adjustment > 0:
+            print(f"For {pluralize(args.target, 'second')}, add about {pluralize(adjustment)}.")
+        elif adjustment < 0:
+            print(f"For {pluralize(args.target, 'second')}, cut about {pluralize(-adjustment)}.")
         else:
-            print(f"The script already meets the target of {contar(args.target, 'second')}.")
+            print(f"The script already meets the target of {pluralize(args.target, 'second')}.")
 
 
 if __name__ == "__main__":

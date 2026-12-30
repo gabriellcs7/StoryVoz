@@ -8,68 +8,68 @@ import urllib.parse
 import urllib.request
 
 URL = "https://api.elevenlabs.io/v1/shared-voices"
-IDIOMAS = {
-    "pt": "português", "en": "inglês", "es": "espanhol",
-    "fr": "francês", "it": "italiano",
+LANGUAGES = {
+    "pt": "Portuguese", "en": "English", "es": "Spanish",
+    "fr": "French", "it": "Italian",
 }
-CAMPOS = (
+FIELDS = (
     "voice_id", "name", "gender", "age", "accent", "locale", "descriptive",
     "use_case", "description", "preview_url", "free_users_allowed", "rate",
 )
 
 
-def montar_url(idioma="pt", sotaque_local=None, genero=None, idade=None,
-               busca=None, quantidade=20):
-    if sotaque_local is None:
-        sotaque_local = "pt-BR" if idioma == "pt" else ""
-    parametros = {
-        "language": idioma,
-        "locale": sotaque_local,
-        "gender": genero,
-        "age": idade,
-        "search": busca,
-        "page_size": quantidade,
+def build_url(language="pt", locale=None, gender=None, age=None,
+              search=None, count=20):
+    if locale is None:
+        locale = "pt-BR" if language == "pt" else ""
+    parameters = {
+        "language": language,
+        "locale": locale,
+        "gender": gender,
+        "age": age,
+        "search": search,
+        "page_size": count,
         "sort": "usage_character_count_1y",
     }
-    preenchidos = {chave: valor for chave, valor in parametros.items() if valor}
-    return f"{URL}?{urllib.parse.urlencode(preenchidos)}"
+    filled = {key: value for key, value in parameters.items() if value}
+    return f"{URL}?{urllib.parse.urlencode(filled)}"
 
 
-def amostras_no_idioma(voz, idioma):
-    """Amostras verificadas no idioma que têm link para ouvir."""
+def samples_in_language(voice, language):
+    """Verified samples in the language that have a link to listen."""
     return [
-        item for item in voz.get("verified_languages") or []
-        if item.get("language") == idioma and item.get("preview_url")
+        item for item in voice.get("verified_languages") or []
+        if item.get("language") == language and item.get("preview_url")
     ]
 
 
-def escolher_amostra(voz, idioma="pt", local=None):
-    """Devolve (link, origem): prefere o local pedido, depois o idioma."""
-    if local is None:
-        local = "pt-BR" if idioma == "pt" else ""
-    amostras = amostras_no_idioma(voz, idioma)
-    for item in amostras:
-        if local and (item.get("locale") or "").lower().replace("_", "-") == local.lower():
-            return item["preview_url"], local
-    if amostras:
-        return amostras[0]["preview_url"], idioma
-    return voz.get("preview_url"), "main"
+def choose_sample(voice, language="pt", locale=None):
+    """Returns (link, source): prefers the requested locale, then the language."""
+    if locale is None:
+        locale = "pt-BR" if language == "pt" else ""
+    samples = samples_in_language(voice, language)
+    for item in samples:
+        if locale and (item.get("locale") or "").lower().replace("_", "-") == locale.lower():
+            return item["preview_url"], locale
+    if samples:
+        return samples[0]["preview_url"], language
+    return voice.get("preview_url"), "main"
 
 
-def resumir(resposta, idioma="pt", local=None):
-    resumo = []
-    for voz in resposta["voices"]:
-        item = {campo: voz.get(campo) for campo in CAMPOS}
-        item["preview_url"], item["sample_source"] = escolher_amostra(voz, idioma, local)
-        resumo.append(item)
-    return resumo
+def summarize(response, language="pt", locale=None):
+    summary = []
+    for voice in response["voices"]:
+        item = {field: voice.get(field) for field in FIELDS}
+        item["preview_url"], item["sample_source"] = choose_sample(voice, language, locale)
+        summary.append(item)
+    return summary
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--language", choices=IDIOMAS, default="pt")
+    parser.add_argument("--language", choices=LANGUAGES, default="pt")
     parser.add_argument("--locale", help='for example: en-US; use "" for no filter')
     parser.add_argument("--gender", choices=["male", "female"])
     parser.add_argument("--age", help="for example: young")
@@ -80,28 +80,28 @@ def main():
     if not 1 <= args.limit <= 100:
         parser.error("--limit must be between 1 and 100")
 
-    chave = os.environ.get("ELEVENLABS_API_KEY")
-    if not chave:
+    key = os.environ.get("ELEVENLABS_API_KEY")
+    if not key:
         sys.exit("Set the ELEVENLABS_API_KEY environment variable.")
 
-    url = montar_url(args.language, args.locale, args.gender, args.age,
-                     args.search, args.limit)
-    pedido = urllib.request.Request(url, headers={"xi-api-key": chave})
+    url = build_url(args.language, args.locale, args.gender, args.age,
+                    args.search, args.limit)
+    request = urllib.request.Request(url, headers={"xi-api-key": key})
     try:
-        with urllib.request.urlopen(pedido, timeout=30) as resposta:
-            dados = json.load(resposta)
-    except urllib.error.HTTPError as erro:
-        sys.exit(f"ElevenLabs refused the search (HTTP {erro.code}).")
-    except OSError as erro:    # sem conexão, conexão caída ou demora demais
-        sys.exit(f"Could not connect: {erro}")
+        with urllib.request.urlopen(request, timeout=30) as response:
+            data = json.load(response)
+    except urllib.error.HTTPError as error:
+        sys.exit(f"ElevenLabs refused the search (HTTP {error.code}).")
+    except OSError as error:    # no connection, dropped connection or timeout
+        sys.exit(f"Could not connect: {error}")
 
-    resultado = json.dumps(resumir(dados, args.language, args.locale), ensure_ascii=False, indent=2)
+    result = json.dumps(summarize(data, args.language, args.locale), ensure_ascii=False, indent=2)
     if args.output:
-        with open(args.output, "w", encoding="utf-8") as arquivo:
-            arquivo.write(resultado)
+        with open(args.output, "w", encoding="utf-8") as file:
+            file.write(result)
         print(f"Result saved to {args.output}")
     else:
-        print(resultado)
+        print(result)
 
 
 if __name__ == "__main__":

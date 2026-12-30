@@ -1,6 +1,6 @@
 """Libra voices: free, no key and no limit, on your own computer.
 
-Without options, it lists the voices. `baixar` downloads the model (1.7 GB), only once.
+Without options, it lists the voices. `download` gets the model (1.7 GB), only once.
 """
 import argparse
 import hashlib
@@ -16,100 +16,100 @@ from pathlib import Path
 
 import estimate_duration
 
-VOZES = Path(__file__).resolve().parents[1] / "voices" / "libra"
-# Fica na pasta da pessoa, fora da skill e fora do repositório.
-PASTA = Path.home() / ".storyvoz" / "libra"
-# Versões fixas: o que se baixa é exatamente o que foi testado.
-MODELO = ("https://huggingface.co/Ekam/Libra-TTS/resolve/"
-          "a29b9e64155bffd08966f180502ca412cb358c92/")
-PROGRAMA = ("https://raw.githubusercontent.com/ekambrar100/Libra-TTS/"
-            "b5db690a9158d5e83e5f61b359682842f382c0d5/")
-ARQUIVOS = json.loads((VOZES / "files.json").read_text(encoding="utf-8"))
-FALTA = ("The Libra voices are not on this computer yet. They take up 1.7 GB. If the person "
-         "agrees, run: python scripts/libra.py download")
+VOICES = Path(__file__).resolve().parents[1] / "voices" / "libra"
+# Kept in the person's folder, outside the skill and the repository.
+FOLDER = Path.home() / ".storyvoz" / "libra"
+# Fixed versions: what is downloaded is exactly what was tested.
+MODEL = ("https://huggingface.co/Ekam/Libra-TTS/resolve/"
+         "a29b9e64155bffd08966f180502ca412cb358c92/")
+PROGRAM = ("https://raw.githubusercontent.com/ekambrar100/Libra-TTS/"
+           "b5db690a9158d5e83e5f61b359682842f382c0d5/")
+FILES = json.loads((VOICES / "files.json").read_text(encoding="utf-8"))
+NOT_DOWNLOADED = ("The Libra voices are not on this computer yet. They take up 1.7 GB. If the person "
+                  "agrees, run: python scripts/libra.py download")
 
 
-def carregar_vozes():
-    return json.loads((VOZES / "voices.json").read_text(encoding="utf-8"))
+def load_voices():
+    return json.loads((VOICES / "voices.json").read_text(encoding="utf-8"))
 
 
-def faltando(pasta=None):
-    """Nomes dos arquivos que ainda não estão completos."""
-    pasta = pasta or PASTA
-    return [nome for nome, dados in ARQUIVOS.items()
-            if not (pasta / nome).is_file()
-            or (pasta / nome).stat().st_size != dados["size"]]
+def missing_files(folder=None):
+    """Names of the files that are not complete yet."""
+    folder = folder or FOLDER
+    return [name for name, data in FILES.items()
+            if not (folder / name).is_file()
+            or (folder / name).stat().st_size != data["size"]]
 
 
-def baixar_arquivo(nome, dados, pasta):
-    """Continua de onde parou e só aceita o arquivo se ele for o esperado."""
-    destino, parcial = pasta / nome, pasta / f"{nome}.parcial"
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    ja_tem = parcial.stat().st_size if parcial.exists() else 0
-    if ja_tem < dados["size"]:
-        origem = PROGRAMA if nome.startswith("libra_tts/") else MODELO
-        pedido = urllib.request.Request(origem + nome, headers={"Range": f"bytes={ja_tem}-"}
-                                        if ja_tem else {})
-        with urllib.request.urlopen(pedido, timeout=60) as resposta:
-            with open(parcial, "ab" if resposta.status == 206 else "wb") as arquivo:
-                shutil.copyfileobj(resposta, arquivo, 1 << 20)
-    with open(parcial, "rb") as arquivo:
-        resumo = hashlib.sha256()
-        for bloco in iter(lambda: arquivo.read(1 << 20), b""):
-            resumo.update(bloco)
-    if resumo.hexdigest() != dados["sha256"]:
-        parcial.unlink()
-        raise ValueError(f"{nome} arrived different from what was expected and was discarded")
-    parcial.replace(destino)
+def download_file(name, data, folder):
+    """Continues where it stopped and only accepts the file if it is the expected one."""
+    destination, partial = folder / name, folder / f"{name}.partial"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    already_have = partial.stat().st_size if partial.exists() else 0
+    if already_have < data["size"]:
+        source = PROGRAM if name.startswith("libra_tts/") else MODEL
+        request = urllib.request.Request(source + name, headers={"Range": f"bytes={already_have}-"}
+                                         if already_have else {})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            with open(partial, "ab" if response.status == 206 else "wb") as file:
+                shutil.copyfileobj(response, file, 1 << 20)
+    with open(partial, "rb") as file:
+        digest = hashlib.sha256()
+        for block in iter(lambda: file.read(1 << 20), b""):
+            digest.update(block)
+    if digest.hexdigest() != data["sha256"]:
+        partial.unlink()
+        raise ValueError(f"{name} arrived different from what was expected and was discarded")
+    partial.replace(destination)
 
 
-def baixar():
-    pendentes = faltando()
-    if not pendentes:
+def download():
+    pending = missing_files()
+    if not pending:
         print("The Libra voices are already on this computer.")
         return
-    PASTA.mkdir(parents=True, exist_ok=True)
-    total = sum(ARQUIVOS[nome]["size"] for nome in pendentes)
-    if shutil.disk_usage(PASTA).free < total + 1e9:
+    FOLDER.mkdir(parents=True, exist_ok=True)
+    total = sum(FILES[name]["size"] for name in pending)
+    if shutil.disk_usage(FOLDER).free < total + 1e9:
         sys.exit(f"Not enough disk space: it needs {total / 1e9:.1f} GB, plus 1 GB to spare.")
-    for vez, nome in enumerate(pendentes, 1):
-        print(f"[{vez} of {len(pendentes)}] {nome}",
-              f"({ARQUIVOS[nome]['tamanho'] / 1e6:.0f} MB)", flush=True)
+    for position, name in enumerate(pending, 1):
+        print(f"[{position} of {len(pending)}] {name}",
+              f"({FILES[name]['tamanho'] / 1e6:.0f} MB)", flush=True)
         try:
-            baixar_arquivo(nome, ARQUIVOS[nome], PASTA)
-        except (OSError, ValueError) as erro:
-            sys.exit(f"The download stopped: {erro}. Run the same command to continue.")
-    print(f"Done. The voices are in {PASTA}")
+            download_file(name, FILES[name], FOLDER)
+        except (OSError, ValueError) as error:
+            sys.exit(f"The download stopped: {error}. Run the same command to continue.")
+    print(f"Done. The voices are in {FOLDER}")
 
 
-def velocidade(ritmo):
-    return round(estimate_duration.RITMOS[ritmo] / estimate_duration.RITMOS["normal"], 2)
+def speed(pace):
+    return round(estimate_duration.PACES[pace] / estimate_duration.PACES["normal"], 2)
 
 
-def carregar_narrador():
-    """Devolve uma função que grava um texto em um arquivo WAV."""
-    if faltando():
-        sys.exit(FALTA)
-    sys.path.insert(0, str(PASTA))
+def load_narrator():
+    """Returns a function that records a text to a WAV file."""
+    if missing_files():
+        sys.exit(NOT_DOWNLOADED)
+    sys.path.insert(0, str(FOLDER))
     from libra_tts import LibraTTS
 
-    # Até 4 núcleos: usar todos deixou a gravação mais lenta no teste.
-    modelo = LibraTTS(str(PASTA), backend="onnx", threads=min(4, os.cpu_count() or 4))
+    # Up to 4 cores: using all of them made recording slower in the test.
+    model = LibraTTS(str(FOLDER), backend="onnx", threads=min(4, os.cpu_count() or 4))
 
-    def gravar(destino, texto, voz, idioma, semente, ritmo="normal"):
-        audio = modelo.synthesize(texto, voice=voz, lang=idioma, seed=semente)
-        amostras = (audio.clip(-1, 1) * 32767).astype("<i2")
-        with wave.open(str(destino), "wb") as arquivo:
-            arquivo.setparams((1, 2, modelo.sample_rate, 0, "NONE", ""))
-            arquivo.writeframes(amostras.tobytes())
-        if ritmo != "normal":    # muda a velocidade sem mudar o tom da voz
-            original = destino.with_name(f"{destino.stem}-original.wav")
-            destino.replace(original)
+    def record(destination, text, voice, language, seed, pace="normal"):
+        audio = model.synthesize(text, voice=voice, lang=language, seed=seed)
+        samples = (audio.clip(-1, 1) * 32767).astype("<i2")
+        with wave.open(str(destination), "wb") as file:
+            file.setparams((1, 2, model.sample_rate, 0, "NONE", ""))
+            file.writeframes(samples.tobytes())
+        if pace != "normal":    # changes the speed without changing the pitch of the voice
+            original = destination.with_name(f"{destination.stem}-original.wav")
+            destination.replace(original)
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(original), "-filter:a",
-                            f"atempo={velocidade(ritmo)}", str(destino)], check=True)
+                            f"atempo={speed(pace)}", str(destination)], check=True)
             original.unlink()
 
-    return gravar
+    return record
 
 
 def main():
@@ -118,12 +118,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", nargs="?", choices=["list", "download"], default="list")
     if parser.parse_args().action == "download":
-        baixar()
+        download()
         return
-    for nome, voz in carregar_vozes().items():
-        genero = "female" if voz["gender"] == "female" else "male"
-        print(f"{nome} ({genero}, {voz['tone']}): {VOZES / nome}-en.mp3 (Portuguese: {nome}-pt.mp3)")
-    print(FALTA if faltando() else "Ready to use on this computer.")
+    for name, voice in load_voices().items():
+        gender = "female" if voice["gender"] == "female" else "male"
+        print(f"{name} ({gender}, {voice['tone']}): {VOICES / name}-en.mp3 "
+              f"(Portuguese: {name}-pt.mp3)")
+    print(NOT_DOWNLOADED if missing_files() else "Ready to use on this computer.")
 
 
 if __name__ == "__main__":

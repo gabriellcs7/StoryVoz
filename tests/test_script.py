@@ -4,34 +4,34 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from script import decodificar, ler, separar_tempos
+from script import decode, read, split_times
 
 
-class RoteiroTest(unittest.TestCase):
-    def test_aceita_as_codificacoes_do_windows(self):
-        for codificacao in ("utf-8", "utf-8-sig", "utf-16", "cp1252"):
-            with self.subTest(codificacao):
-                self.assertEqual(decodificar("narração".encode(codificacao)), "narração")
+class ScriptTest(unittest.TestCase):
+    def test_accepts_windows_encodings(self):
+        for encoding in ("utf-8", "utf-8-sig", "utf-16", "cp1252"):
+            with self.subTest(encoding):
+                self.assertEqual(decode("narração".encode(encoding)), "narração")
 
-    def test_separa_os_tempos_das_falas(self):
-        self.assertEqual(separar_tempos("[0:00] Oi.\n\n[0:03.5] Tudo bem?\n[1:02:03] Tchau."),
+    def test_splits_times_from_lines(self):
+        self.assertEqual(split_times("[0:00] Oi.\n\n[0:03.5] Tudo bem?\n[1:02:03] Tchau."),
                          ("Oi.\nTudo bem?\nTchau.", [0, 3.5, 3723]))
-        # Horário dentro da fala não é marca.
-        self.assertEqual(separar_tempos("10:30 da manhã."), ("10:30 da manhã.", None))
+        # A clock time inside the speech is not a mark.
+        self.assertEqual(split_times("10:30 da manhã."), ("10:30 da manhã.", None))
 
-    def test_recusa_tempos_incompletos_ou_fora_de_ordem(self):
-        for texto in ("[0:00] Oi.\nSem tempo.", "[0:05] Oi.\n[0:03] Tchau.", "[0:00]"):
-            with self.subTest(texto), self.assertRaises(ValueError):
-                separar_tempos(texto)
+    def test_refuses_incomplete_or_unordered_times(self):
+        for text in ("[0:00] Oi.\nSem tempo.", "[0:05] Oi.\n[0:03] Tchau.", "[0:00]"):
+            with self.subTest(text), self.assertRaises(ValueError):
+                split_times(text)
 
-    def test_arquivo_ausente_ou_vazio_da_mensagem_clara(self):
-        with tempfile.TemporaryDirectory() as pasta:
-            vazio = Path(pasta) / "vazio.txt"
-            vazio.write_text(" \n")
+    def test_missing_or_empty_file_gives_a_clear_message(self):
+        with tempfile.TemporaryDirectory() as folder:
+            empty_file = Path(folder) / "empty.txt"
+            empty_file.write_text(" \n")
             with self.assertRaisesRegex(SystemExit, "empty"):
-                ler(vazio)
+                read(empty_file)
             with self.assertRaisesRegex(SystemExit, "open"):
-                ler(Path(pasta) / "nada.txt")
+                read(Path(folder) / "missing.txt")
 
 
 if __name__ == "__main__":

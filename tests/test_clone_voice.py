@@ -7,45 +7,45 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from clone_voice import problema_na_gravacao
-from voicestudio import montar_formulario
+from clone_voice import recording_problem
+from voicestudio import build_form
 
 
-class ClonarTest(unittest.TestCase):
+class CloneVoiceTest(unittest.TestCase):
     def setUp(self):
-        pasta = tempfile.TemporaryDirectory()
-        self.addCleanup(pasta.cleanup)
-        self.pasta = Path(pasta.name)
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
 
-    def gravacao(self, segundos):
-        caminho = self.pasta / "voz.wav"
-        with wave.open(str(caminho), "wb") as audio:
+    def recording(self, seconds):
+        path = self.folder / "voice.wav"
+        with wave.open(str(path), "wb") as audio:
             audio.setparams((1, 2, 8000, 0, "NONE", ""))
-            audio.writeframes(b"\0\0" * 8000 * segundos)
-        return caminho
+            audio.writeframes(b"\0\0" * 8000 * seconds)
+        return path
 
-    def test_aceita_duracao_boa(self):
-        self.assertIsNone(problema_na_gravacao(self.gravacao(15)))
+    def test_accepts_a_good_duration(self):
+        self.assertIsNone(recording_problem(self.recording(15)))
 
-    def test_recusa_curta_longa_e_inexistente(self):
-        self.assertIn("10 to 20", problema_na_gravacao(self.gravacao(2)))
-        self.assertIn("10 to 20", problema_na_gravacao(self.gravacao(30)))
-        self.assertIsNotNone(problema_na_gravacao(self.pasta / "nada.wav"))
+    def test_refuses_short_long_and_missing(self):
+        self.assertIn("10 to 20", recording_problem(self.recording(2)))
+        self.assertIn("10 to 20", recording_problem(self.recording(30)))
+        self.assertIsNotNone(recording_problem(self.folder / "missing.wav"))
 
-    def test_mede_m4a_com_o_ffprobe(self):
-        caminho = self.pasta / "voz.m4a"
-        caminho.write_bytes(b"x")
-        resposta = subprocess.CompletedProcess([], 0, stdout="45.2\n")
-        with mock.patch("clone_voice.subprocess.run", return_value=resposta):
-            self.assertIn("45s", problema_na_gravacao(caminho))
+    def test_measures_m4a_with_ffprobe(self):
+        path = self.folder / "voice.m4a"
+        path.write_bytes(b"x")
+        response = subprocess.CompletedProcess([], 0, stdout="45.2\n")
+        with mock.patch("clone_voice.subprocess.run", return_value=response):
+            self.assertIn("45s", recording_problem(path))
         with mock.patch("clone_voice.subprocess.run", side_effect=FileNotFoundError):
-            self.assertIsNone(problema_na_gravacao(caminho))
+            self.assertIsNone(recording_problem(path))
 
-    def test_formulario_leva_campos_e_audio(self):
-        corpo, cabecalhos = montar_formulario({"name": "My Voice"}, self.gravacao(10))
-        self.assertIn(b"My Voice", corpo)
-        self.assertIn(b'name="ref_audio"', corpo)
-        self.assertIn("boundary=", cabecalhos["Content-Type"])
+    def test_form_carries_fields_and_audio(self):
+        body, headers = build_form({"name": "My Voice"}, self.recording(10))
+        self.assertIn(b"My Voice", body)
+        self.assertIn(b'name="ref_audio"', body)
+        self.assertIn("boundary=", headers["Content-Type"])
 
 
 if __name__ == "__main__":

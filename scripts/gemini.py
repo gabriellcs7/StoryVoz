@@ -1,54 +1,54 @@
-"""O que a skill precisa para gerar voz com o Google Gemini."""
+"""What the skill needs to generate voices with Google Gemini."""
 import base64
 import json
 import urllib.request
 
 URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
-CHAVE = "GEMINI_API_KEY"
-# O "lite" tem uma cota própria: serve quando a do primeiro acaba.
-MODELOS = {"flash": "gemini-3.8-flash-tts", "lite": "gemini-3.8-flash-lite-tts"}
-VOZES = {
-    "Puck": ("masculina", "animada"),
-    "Charon": ("masculina", "informativa"),
-    "Achird": ("masculina", "amigável"),
-    "Iapetus": ("masculina", "clara"),
-    "Sulafat": ("feminina", "calorosa"),
-    "Kore": ("feminina", "firme"),
-    "Leda": ("feminina", "jovem"),
-    "Laomedeia": ("feminina", "animada"),
+KEY_VARIABLE = "GEMINI_API_KEY"
+# "lite" has its own quota: useful when the first one runs out.
+MODELS = {"flash": "gemini-3.8-flash-tts", "lite": "gemini-3.8-flash-lite-tts"}
+VOICES = {
+    "Puck": ("male", "cheerful"),
+    "Charon": ("male", "informative"),
+    "Achird": ("male", "friendly"),
+    "Iapetus": ("male", "clear"),
+    "Sulafat": ("female", "warm"),
+    "Kore": ("female", "firme"),
+    "Leda": ("female", "young"),
+    "Laomedeia": ("female", "cheerful"),
 }
-AVISO = ("The text goes to Google and uses one of the day's recordings. In the free tier, Google "
-         "uses the texts and audio to improve its products.")
+NOTICE = ("The text goes to Google and uses one of the day's recordings. In the free tier, Google "
+          "uses the texts and audio to improve its products.")
 
 
-def montar_pedido(texto, voz, chave, modelo="flash", estilo=None):
-    fala = {"type": "text", "text": texto}
-    if estilo:    # vai separado do texto, para não ser lido em voz alta
-        fala["annotations"] = [{"type": "speech_metadata", "style": estilo}]
-    corpo = {"model": MODELOS[modelo],
-             "input": [{"type": "user_input", "content": [fala]}],
-             "response_format": {"type": "audio"},
-             "generation_config": {"speech_config": [{"voice": voz}]}}
+def build_request(text, voice, key, model="flash", style=None):
+    speech = {"type": "text", "text": text}
+    if style:    # kept apart from the text, so it is not read aloud
+        speech["annotations"] = [{"type": "speech_metadata", "style": style}]
+    body = {"model": MODELS[model],
+            "input": [{"type": "user_input", "content": [speech]}],
+            "response_format": {"type": "audio"},
+            "generation_config": {"speech_config": [{"voice": voice}]}}
     return urllib.request.Request(
-        URL, json.dumps(corpo).encode(),
-        {"Content-Type": "application/json", "x-goog-api-key": chave}, method="POST")
+        URL, json.dumps(body).encode(),
+        {"Content-Type": "application/json", "x-goog-api-key": key}, method="POST")
 
 
-def extrair_audio(resposta):
-    """O áudio (WAV) vem em base64, no último bloco de áudio da resposta."""
-    blocos = [bloco for etapa in json.loads(resposta).get("steps", [])
-              for bloco in etapa.get("content") or []
-              if bloco.get("type") == "audio" and bloco.get("data")]
-    if not blocos:
+def extract_audio(response):
+    """The audio (WAV) comes as base64, in the last audio block of the response."""
+    blocks = [block for step in json.loads(response).get("steps", [])
+              for block in step.get("content") or []
+              if block.get("type") == "audio" and block.get("data")]
+    if not blocks:
         raise ValueError("Gemini answered without audio")
-    return base64.b64decode(blocos[-1]["data"])
+    return base64.b64decode(blocks[-1]["data"])
 
 
-def explicar_erro(codigo):
-    if codigo == 429:
+def explain_error(code):
+    if code == 429:
         return ("The free Gemini limit has run out for now. Try the other model with "
                 "--gemini-model lite, or wait until tomorrow.")
-    if codigo in (400, 401, 403):
-        return (f"Gemini refused the request (HTTP {codigo}). Check the key in {CHAVE} and the "
+    if code in (400, 401, 403):
+        return (f"Gemini refused the request (HTTP {code}). Check the key in {KEY_VARIABLE} and the "
                 "voice name.")
-    return f"Gemini could not generate the audio (HTTP {codigo}). Try again in a little while."
+    return f"Gemini could not generate the audio (HTTP {code}). Try again in a little while."

@@ -1,107 +1,116 @@
-"""Guarda as frases de uma narração, para refazer só as que precisarem."""
+"""Saves the phrases of a narration, to redo only the ones that need it."""
 import json
 import shutil
 from pathlib import Path
 
-INDICE = "narration.json"
-# Nomes usados até dezembro de 2026: as narrações antigas continuam abrindo.
-INDICE_ANTIGO = "narracao.json"
-RITMOS_ANTIGOS = {"lento": "slow", "rapido": "fast"}
+INDEX = "narration.json"
+# Portuguese names used until December 2026: old narrations still open.
+OLD_INDEX = "narracao.json"
+OLD_PACES = {"lento": "slow", "rapido": "fast"}
+OLD_KEYS = {"motor": "engine", "voz": "voice", "genero": "gender", "idioma": "language",
+            "ritmo": "pace", "amostra": "sample", "texto_amostra": "sample_text",
+            "completa": "complete", "frases": "phrases", "frase": "phrase", "falada": "spoken",
+            "versoes": "versions", "escolhida": "chosen", "semente": "seed", "arquivo": "file",
+            "problemas": "problems"}
 
 
-def pasta_de(narracao):
-    """A pasta de frases que acompanha uma narração (ou a própria pasta)."""
-    narracao = Path(narracao)
-    return narracao if narracao.is_dir() else narracao.with_name(f"{narracao.stem}-phrases")
+def folder_for(narration):
+    """The folder of phrases that goes with a narration (or the folder itself)."""
+    narration = Path(narration)
+    return narration if narration.is_dir() else narration.with_name(f"{narration.stem}-phrases")
 
 
-def abrir(narracao):
-    """Devolve a pasta e os dados guardados."""
-    pasta = pasta_de(narracao)
-    if not pasta.is_dir():
-        pasta = pasta.with_name(f"{Path(narracao).stem}-frases")
-    indice = pasta / INDICE
-    if not indice.is_file():
-        indice = pasta / INDICE_ANTIGO
-    dados = json.loads(indice.read_text(encoding="utf-8"))
-    dados["ritmo"] = RITMOS_ANTIGOS.get(dados.get("ritmo"), dados.get("ritmo", "normal"))
-    for frase in dados["frases"].values():
-        if "versoes" not in frase:    # narrações antigas guardavam só a escolhida
-            frase["versoes"] = [{"arquivo": frase["arquivo"], "problemas": frase["problemas"]}]
-            frase["escolhida"] = 1
-    return pasta, dados
+def translate_keys(data):
+    return {OLD_KEYS.get(key, key): value for key, value in data.items()}
 
 
-class Guardadas:
-    """Salva a cada frase pronta, para nada se perder se algo falhar no meio."""
-
-    def __init__(self, pasta, voz, genero, idioma, amostra=None, ritmo="normal",
-                 motor="voicestudio"):
-        self.pasta = Path(pasta)
-        self.pasta.mkdir(parents=True)
-        self.dados = {"motor": motor, "voz": voz, "genero": genero, "idioma": idioma, "ritmo": ritmo,
-                      "amostra": None, "texto_amostra": None, "completa": False, "frases": {}}
-        if amostra:
-            nome = f"sample{Path(amostra[0]).suffix}"
-            shutil.copyfile(amostra[0], self.pasta / nome)
-            self.dados.update(amostra=nome, texto_amostra=amostra[1])
-        self.salvar()
-
-    def salvar(self):
-        (self.pasta / INDICE).write_text(
-            json.dumps(self.dados, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    def guardar(self, numero, frase, falada, versoes, escolhida, semente, copiar=shutil.copyfile):
-        """`versoes` traz pares (arquivo, problemas); `escolhida` conta a partir de 1."""
-        guardadas = []
-        for vez, (arquivo, problemas) in enumerate(versoes, 1):
-            nome = f"{numero:02d}-{vez}.wav"
-            copiar(arquivo, self.pasta / nome)
-            guardadas.append({"arquivo": nome, "problemas": problemas})
-        self.dados["frases"][str(numero)] = {
-            "frase": frase, "falada": falada, "versoes": guardadas,
-            "escolhida": escolhida, "semente": semente}
-        self.salvar()
-
-    def concluir(self):
-        """Marca que o áudio final saiu; sem isso, dá para continuar de onde parou."""
-        self.dados["completa"] = True
-        self.salvar()
-
-    def arquivos(self):
-        """Os arquivos escolhidos, na ordem do roteiro."""
-        frases = self.dados["frases"]
-        return [self.pasta / f["versoes"][f["escolhida"] - 1]["arquivo"]
-                for _, f in sorted(frases.items(), key=lambda par: int(par[0]))]
+def open_saved(narration):
+    """Returns the folder and the saved data."""
+    folder = folder_for(narration)
+    if not folder.is_dir():
+        folder = folder.with_name(f"{Path(narration).stem}-frases")
+    index_path = folder / INDEX
+    if not index_path.is_file():
+        index_path = folder / OLD_INDEX
+    data = json.loads(index_path.read_text(encoding="utf-8"), object_hook=translate_keys)
+    data["pace"] = OLD_PACES.get(data.get("pace"), data.get("pace", "normal"))
+    for phrase in data["phrases"].values():
+        if "versions" not in phrase:    # old narrations kept only the chosen one
+            phrase["versions"] = [{"file": phrase["file"], "problems": phrase["problems"]}]
+            phrase["chosen"] = 1
+    return folder, data
 
 
-def escolher(frases, escolhas):
-    """Troca a versão usada em cada frase. `escolhas` traz textos como "2:3"."""
-    for escolha in escolhas:
-        numero, _, versao = escolha.partition(":")
-        if numero not in frases:
-            raise ValueError(f"there is no phrase {numero or '?'} in this narration")
-        total = len(frases[numero]["versoes"])
-        if not (versao.isdecimal() and 1 <= int(versao) <= total):
-            raise ValueError(f"phrase {numero} has {total} versions; use, for example, {numero}:1")
-        frases[numero]["escolhida"] = int(versao)
+class SavedPhrases:
+    """Saves after each finished phrase, so nothing is lost if something fails halfway."""
+
+    def __init__(self, folder, voice, gender, language, sample=None, pace="normal",
+                 engine="voicestudio"):
+        self.folder = Path(folder)
+        self.folder.mkdir(parents=True)
+        self.data = {"engine": engine, "voice": voice, "gender": gender, "language": language,
+                     "pace": pace, "sample": None, "sample_text": None, "complete": False, "phrases": {}}
+        if sample:
+            name = f"sample{Path(sample[0]).suffix}"
+            shutil.copyfile(sample[0], self.folder / name)
+            self.data.update(sample=name, sample_text=sample[1])
+        self.save()
+
+    def save(self):
+        (self.folder / INDEX).write_text(
+            json.dumps(self.data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def add_phrase(self, number, phrase, spoken, versions, chosen, seed, copy=shutil.copyfile):
+        """`versions` has pairs (file, problems); `chosen` counts from 1."""
+        saved = []
+        for option, (file, problems) in enumerate(versions, 1):
+            name = f"{number:02d}-{option}.wav"
+            copy(file, self.folder / name)
+            saved.append({"file": name, "problems": problems})
+        self.data["phrases"][str(number)] = {
+            "phrase": phrase, "spoken": spoken, "versions": saved,
+            "chosen": chosen, "seed": seed}
+        self.save()
+
+    def finish(self):
+        """Marks that the final audio was made; without it, you can continue where it stopped."""
+        self.data["complete"] = True
+        self.save()
+
+    def files(self):
+        """The chosen files, in script order."""
+        phrases = self.data["phrases"]
+        return [self.folder / f["versions"][f["chosen"] - 1]["file"]
+                for _, f in sorted(phrases.items(), key=lambda pair: int(pair[0]))]
 
 
-def separar(itens, guardadas, refazer=()):
-    """Divide os itens (número, frase, falada) entre reaproveitados e pendentes.
+def choose(phrases, choices):
+    """Changes the version used in each phrase. `choices` has texts like "2:3"."""
+    for choice in choices:
+        number, _, version = choice.partition(":")
+        if number not in phrases:
+            raise ValueError(f"there is no phrase {number or '?'} in this narration")
+        total = len(phrases[number]["versions"])
+        if not (version.isdecimal() and 1 <= int(version) <= total):
+            raise ValueError(f"phrase {number} has {total} versions; use, for example, {number}:1")
+        phrases[number]["chosen"] = int(version)
 
-    Uma frase só é reaproveitada se a fala não mudou, mesmo que tenha trocado de lugar.
-    Os pendentes levam a última semente usada, para a nova versão sair diferente.
+
+def split_reused(items, saved, redo=()):
+    """Splits the items (number, phrase, spoken) into reused and pending.
+
+    A phrase is only reused if its speech didn't change, even if it moved.
+    Pending ones carry the last seed used, so the new version comes out different.
     """
-    por_fala = {}
-    for dados in guardadas.values():
-        por_fala.setdefault(dados["falada"], []).append(dados)
-    prontos, pendentes = [], []
-    for item in itens:
-        iguais = por_fala.get(item[2])
-        dados = iguais.pop(0) if iguais else None
-        if dados and item[0] not in refazer:
-            prontos.append((item, dados))
+    by_speech = {}
+    for data in saved.values():
+        by_speech.setdefault(data["spoken"], []).append(data)
+    reused, pending = [], []
+    for item in items:
+        matches = by_speech.get(item[2])
+        data = matches.pop(0) if matches else None
+        if data and item[0] not in redo:
+            reused.append((item, data))
         else:
-            pendentes.append((item, dados["semente"] if dados else 0))
-    return prontos, pendentes
+            pending.append((item, data["seed"] if data else 0))
+    return reused, pending

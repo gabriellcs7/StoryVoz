@@ -6,100 +6,101 @@ import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from narrate import TEXTO_AMOSTRA, aparar, calcular_velocidade, dividir_frases, juntar, narrar_frases, nivelar, pedido_com_amostra
+from narrate import (SAMPLE_TEXT, compute_speed, join_clips, level, narrate_phrases,
+                     request_with_sample, split_phrases, trim)
 
 
-class NarrarTest(unittest.TestCase):
-    def test_pergunta_vai_com_a_resposta(self):
-        self.assertEqual(dividir_frases("Quer testar? Comente voz. Até logo."),
+class NarrateTest(unittest.TestCase):
+    def test_question_goes_with_its_answer(self):
+        self.assertEqual(split_phrases("Quer testar? Comente voz. Até logo."),
                          ["Quer testar? Comente voz.", "Até logo."])
 
-    def test_pontuacao_do_espanhol(self):
-        self.assertEqual(dividir_frases("Hola a todos. ¿Quieres probar? Comenta."),
+    def test_spanish_punctuation(self):
+        self.assertEqual(split_phrases("Hola a todos. ¿Quieres probar? Comenta."),
                          ["Hola a todos.", "¿Quieres probar? Comenta."])
 
-    def test_nao_corta_sigla(self):
-        self.assertEqual(dividir_frases("Qual voz de I.A. eu uso?"),
+    def test_does_not_split_acronyms(self):
+        self.assertEqual(split_phrases("Qual voz de I.A. eu uso?"),
                          ["Qual voz de I.A. eu uso?"])
 
-    def narrar(self, notas, minimo=2):
-        """Simula a narração: `notas` traz, por frase, a nota de cada versão."""
-        gravadas, prontas = [], []
+    def narrate_simulated(self, scores, minimum=2):
+        """Simulates the narration: `scores` has, for each phrase, the score of each version."""
+        recorded, done = [], []
 
-        def gravar(frase, vez):
-            gravadas.append((frase, vez))
-            return (frase, vez)
+        def record(phrase, attempt):
+            recorded.append((phrase, attempt))
+            return (phrase, attempt)
 
-        def avaliar(frase, arquivo):
-            nota = notas[frase][arquivo[1] - 1]
-            return nota, [] if nota >= 0.9 else ["defeito"]
+        def evaluate(phrase, file):
+            score = scores[phrase][file[1] - 1]
+            return score, [] if score >= 0.9 else ["defeito"]
 
-        narrar_frases(list(notas), gravar, avaliar, minimo, 4,
-                      lambda frase, versoes, escolhida: prontas.append(
-                          (frase, versoes[escolhida - 1][0], escolhida)))
-        return gravadas, prontas
+        narrate_phrases(list(scores), record, evaluate, minimum, 4,
+                        lambda phrase, versions, chosen: done.append(
+                          (phrase, versions[chosen - 1][0], chosen)))
+        return recorded, done
 
-    def test_escolhe_a_melhor_versao_na_ordem_das_frases(self):
-        gravadas, prontas = self.narrar({"a": [0.9, 1.0], "b": [1.0, 0.5]})
-        self.assertEqual(prontas, [("a", True, 2), ("b", True, 1)])
-        self.assertEqual(len(gravadas), 4)
+    def test_chooses_the_best_version_in_phrase_order(self):
+        recorded, done = self.narrate_simulated({"a": [0.9, 1.0], "b": [1.0, 0.5]})
+        self.assertEqual(done, [("a", True, 2), ("b", True, 1)])
+        self.assertEqual(len(recorded), 4)
 
-    def test_tenta_mais_vezes_so_quando_nada_passa(self):
-        gravadas, prontas = self.narrar({"a": [0.1, 0.2, 0.95, 1.0], "b": [0.1, 0.3, 0.2, 0.1]})
-        self.assertEqual(prontas, [("a", True, 3), ("b", False, 2)])
-        self.assertEqual(len([g for g in gravadas if g[0] == "a"]), 3)
-        self.assertEqual(len([g for g in gravadas if g[0] == "b"]), 4)
+    def test_tries_more_only_when_nothing_passes(self):
+        recorded, done = self.narrate_simulated({"a": [0.1, 0.2, 0.95, 1.0], "b": [0.1, 0.3, 0.2, 0.1]})
+        self.assertEqual(done, [("a", True, 3), ("b", False, 2)])
+        self.assertEqual(len([g for g in recorded if g[0] == "a"]), 3)
+        self.assertEqual(len([g for g in recorded if g[0] == "b"]), 4)
 
-    def test_modo_rapido_para_na_primeira_aprovada(self):
-        gravadas, prontas = self.narrar({"a": [0.95], "b": [0.1, 0.92]}, minimo=1)
-        self.assertEqual(prontas, [("a", True, 1), ("b", True, 2)])
-        self.assertEqual(len(gravadas), 3)
+    def test_quick_mode_stops_at_the_first_approved(self):
+        recorded, done = self.narrate_simulated({"a": [0.95], "b": [0.1, 0.92]}, minimum=1)
+        self.assertEqual(done, [("a", True, 1), ("b", True, 2)])
+        self.assertEqual(len(recorded), 3)
 
-    def test_falha_na_gravacao_nao_trava(self):
-        def falhar(frase, vez):
+    def test_recording_failure_does_not_hang(self):
+        def fail(phrase, attempt):
             raise ConnectionResetError
 
         with self.assertRaises(OSError):
-            narrar_frases(["a"], falhar, None, 2, 4, None)
+            narrate_phrases(["a"], fail, None, 2, 4, None)
 
-    def test_ritmo_muda_a_velocidade(self):
-        self.assertEqual(calcular_velocidade("Oi.", "normal"), 1.0)
-        self.assertLess(calcular_velocidade("Oi.", "slow"), 0.9)
-        self.assertGreater(calcular_velocidade("Oi.", "fast"), 1.1)
-        self.assertLess(calcular_velocidade("Oi?", "normal"), 1.0)
+    def test_pace_changes_the_speed(self):
+        self.assertEqual(compute_speed("Oi.", "normal"), 1.0)
+        self.assertLess(compute_speed("Oi.", "slow"), 0.9)
+        self.assertGreater(compute_speed("Oi.", "fast"), 1.1)
+        self.assertLess(compute_speed("Oi?", "normal"), 1.0)
 
-    def test_pedido_leva_a_amostra_da_voz(self):
-        with tempfile.TemporaryDirectory() as pasta:
-            amostra = Path(pasta) / "voz.wav"
-            amostra.write_bytes(b"RIFF-teste")
-            pedido = pedido_com_amostra("Olá", amostra, TEXTO_AMOSTRA["es"], "pt", 1)
-        self.assertEqual(pedido.full_url, "http://127.0.0.1:3900/generate")
-        self.assertIn(b"RIFF-teste", pedido.data)
-        self.assertIn(TEXTO_AMOSTRA["es"].encode(), pedido.data)
+    def test_request_carries_the_voice_sample(self):
+        with tempfile.TemporaryDirectory() as folder:
+            sample = Path(folder) / "voice.wav"
+            sample.write_bytes(b"RIFF-test")
+            request = request_with_sample("Olá", sample, SAMPLE_TEXT["es"], "pt", 1)
+        self.assertEqual(request.full_url, "http://127.0.0.1:3900/generate")
+        self.assertIn(b"RIFF-test", request.data)
+        self.assertIn(SAMPLE_TEXT["es"].encode(), request.data)
 
-    def test_ha_texto_de_amostra_nos_outros_idiomas(self):
-        self.assertEqual(set(TEXTO_AMOSTRA), {"en", "es", "fr", "it"})
+    def test_other_languages_have_a_sample_text(self):
+        self.assertEqual(set(SAMPLE_TEXT), {"en", "es", "fr", "it"})
 
-    def test_apara_o_silencio(self):
-        amostras = array.array("h", [0] * 100 + [9000] * 10 + [0] * 100)
-        self.assertEqual(len(aparar(amostras, 100, folga=0.05)), 19)
+    def test_trims_the_silence(self):
+        samples = array.array("h", [0] * 100 + [9000] * 10 + [0] * 100)
+        self.assertEqual(len(trim(samples, 100, padding=0.05)), 19)
 
-    def test_iguala_o_volume_sem_distorcer(self):
-        baixa = nivelar(array.array("h", [1000, -1000] * 50))
-        alta = nivelar(array.array("h", [9000, -9000] * 50))
-        self.assertEqual(max(baixa), max(alta))
-        com_pico = nivelar(array.array("h", [600] * 1000 + [30000]))
-        self.assertLessEqual(max(com_pico), 32000)
+    def test_evens_out_the_volume_without_distortion(self):
+        quiet_part = level(array.array("h", [1000, -1000] * 50))
+        loud_part = level(array.array("h", [9000, -9000] * 50))
+        self.assertEqual(max(quiet_part), max(loud_part))
+        with_peak = level(array.array("h", [600] * 1000 + [30000]))
+        self.assertLessEqual(max(with_peak), 32000)
 
-    def test_junta_com_pausa(self):
-        with tempfile.TemporaryDirectory() as pasta:
-            trecho = Path(pasta) / "a.wav"
-            with wave.open(str(trecho), "wb") as audio:
+    def test_joins_with_a_pause(self):
+        with tempfile.TemporaryDirectory() as folder:
+            clip = Path(folder) / "a.wav"
+            with wave.open(str(clip), "wb") as audio:
                 audio.setparams((1, 2, 1000, 0, "NONE", ""))
                 audio.writeframes(array.array("h", [9000] * 1000).tobytes())
-            destino = Path(pasta) / "b.wav"
-            juntar([trecho, trecho], destino, pausa=0.5)
-            with wave.open(str(destino)) as audio:
+            destination = Path(folder) / "b.wav"
+            join_clips([clip, clip], destination, pause=0.5)
+            with wave.open(str(destination)) as audio:
                 self.assertEqual(audio.getnframes(), 2500)
 
 

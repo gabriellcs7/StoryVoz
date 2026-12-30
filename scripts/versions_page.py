@@ -8,138 +8,138 @@ import sys
 
 import saved_phrases
 
-NOME = "choose.html"
+PAGE_NAME = "choose.html"
 
-ESTILO = """
-:root { color-scheme: light dark; --linha: #8886; --destaque: #0b6bcb; }
-@media (prefers-color-scheme: dark) { :root { --destaque: #7ab8ff; } }
+STYLE = """
+:root { color-scheme: light dark; --line: #8886; --accent: #0b6bcb; }
+@media (prefers-color-scheme: dark) { :root { --accent: #7ab8ff; } }
 body { font: 1rem/1.5 system-ui, sans-serif; max-width: 44rem; margin: 2rem auto 9rem; padding: 0 1rem; }
-fieldset { border: 1px solid var(--linha); border-radius: 8px; margin: 0 0 1rem; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 1rem; }
 legend { font-weight: 600; padding: 0 .4rem; }
 label { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; padding: .3rem 0; }
-label:has(:checked) span { color: var(--destaque); font-weight: 600; }
+label:has(:checked) span { color: var(--accent); font-weight: 600; }
 label audio { flex: 1 1 14rem; min-width: 0; height: 2.4rem; }
 small { flex-basis: 100%; padding-left: 1.7rem; }
-footer { position: fixed; inset: auto 0 0; background: Canvas; border-top: 1px solid var(--linha); padding: .8rem 1rem; }
+footer { position: fixed; inset: auto 0 0; background: Canvas; border-top: 1px solid var(--line); padding: .8rem 1rem; }
 footer div { max-width: 44rem; margin: auto; display: flex; flex-wrap: wrap; gap: .5rem; }
-#pedido { resize: none; flex: 1 1 100%; font: inherit; padding: .5rem; box-sizing: border-box; min-width: 0; }
+#request { resize: none; flex: 1 1 100%; font: inherit; padding: .5rem; box-sizing: border-box; min-width: 0; }
 button { font: inherit; padding: .5rem 1rem; }
 """
 
-# As falas da página, que o navegador monta conforme as escolhas.
-FALAS = ("version {v} for phrase {n}", "use ", "redo phrases ", "redo phrase ", ". Then, ",
-         "In the narration {nome}: {pedido}.", "No changes: the narration stays as it is.",
-         "Copied", "Copy request")
+# The texts of the page, which the browser assembles according to the choices.
+MESSAGES = ("version {v} for phrase {n}", "use ", "redo phrases ", "redo phrase ", ". Then, ",
+            "In the narration {name}: {request}.", "No changes: the narration stays as it is.",
+            "Copied", "Copy request")
 SCRIPT = """
-const frases = [...document.querySelectorAll('fieldset')];
-const pedido = document.getElementById('pedido');
-const tocar = document.getElementById('tocar');
-const marcada = f => f.querySelector('input:checked');
+const phrases = [...document.querySelectorAll('fieldset')];
+const request = document.getElementById('request');
+const play = document.getElementById('play');
+const selected = f => f.querySelector('input:checked');
 
-function atualizar() {
-  const trocas = frases.filter(f => marcada(f).value !== f.dataset.atual && marcada(f).value !== 'refazer')
-    .map(f => FALAS[0].replace('{v}', marcada(f).value).replace('{n}', f.dataset.numero));
-  const refazer = frases.filter(f => marcada(f).value === 'refazer').map(f => f.dataset.numero);
-  const partes = [];
-  if (trocas.length) partes.push(FALAS[1] + trocas.join('; '));
-  if (refazer.length) partes.push(FALAS[refazer.length > 1 ? 2 : 3] + refazer.join(', '));
-  pedido.value = partes.length
-    ? FALAS[5].replace('{pedido}', () => partes.join(FALAS[4])).replace('{nome}', () => document.body.dataset.narracao)
-    : FALAS[6];
+function update() {
+  const swaps = phrases.filter(f => selected(f).value !== f.dataset.current && selected(f).value !== 'redo')
+    .map(f => MESSAGES[0].replace('{v}', selected(f).value).replace('{n}', f.dataset.number));
+  const redo = phrases.filter(f => selected(f).value === 'redo').map(f => f.dataset.number);
+  const parts = [];
+  if (swaps.length) parts.push(MESSAGES[1] + swaps.join('; '));
+  if (redo.length) parts.push(MESSAGES[redo.length > 1 ? 2 : 3] + redo.join(', '));
+  request.value = parts.length
+    ? MESSAGES[5].replace('{request}', () => parts.join(MESSAGES[4])).replace('{name}', () => document.body.dataset.narration)
+    : MESSAGES[6];
 }
-document.addEventListener('change', atualizar);
+document.addEventListener('change', update);
 
-// Um áudio por vez.
+// One audio at a time.
 document.addEventListener('play', e => {
   document.querySelectorAll('audio').forEach(a => { if (a !== e.target) a.pause(); });
 }, true);
 
-let vez = 0;
-tocar.addEventListener('click', async () => {
-  const esta = ++vez;
-  for (const f of frases) {
-    const audio = marcada(f).closest('label').querySelector('audio');
+let run = 0;
+play.addEventListener('click', async () => {
+  const thisRun = ++run;
+  for (const f of phrases) {
+    const audio = selected(f).closest('label').querySelector('audio');
     if (!audio) continue;
     audio.currentTime = 0;
     try { await audio.play(); } catch { return; }
     f.scrollIntoView({block: 'nearest'});
-    await new Promise(fim => {
-      audio.addEventListener('ended', fim, {once: true});
-      audio.addEventListener('pause', () => { if (!audio.ended) vez++; fim(); }, {once: true});
+    await new Promise(done => {
+      audio.addEventListener('ended', done, {once: true});
+      audio.addEventListener('pause', () => { if (!audio.ended) run++; done(); }, {once: true});
     });
-    if (esta !== vez) return;
-    await new Promise(fim => setTimeout(fim, 250));
+    if (thisRun !== run) return;
+    await new Promise(done => setTimeout(done, 250));
   }
 });
 
-document.getElementById('copiar').addEventListener('click', async e => {
-  pedido.select();
-  try { await navigator.clipboard.writeText(pedido.value); } catch { document.execCommand('copy'); }
-  e.target.textContent = FALAS[7];
-  setTimeout(() => { e.target.textContent = FALAS[8]; }, 1500);
+document.getElementById('copy').addEventListener('click', async e => {
+  request.select();
+  try { await navigator.clipboard.writeText(request.value); } catch { document.execCommand('copy'); }
+  e.target.textContent = MESSAGES[7];
+  setTimeout(() => { e.target.textContent = MESSAGES[8]; }, 1500);
 });
-// O navegador pode restaurar as marcações ao recarregar; o pedido acompanha.
-addEventListener('pageshow', atualizar);
+// The browser may restore the selections on reload; the request follows them.
+addEventListener('pageshow', update);
 """
 
 
-def embutir(arquivo):
-    """O áudio vai dentro da página, que assim toca em qualquer navegador."""
-    mp3 = subprocess.run(["ffmpeg", "-v", "error", "-i", str(arquivo), "-b:a", "96k",
+def embed(file):
+    """The audio goes inside the page, so it plays in any browser."""
+    mp3 = subprocess.run(["ffmpeg", "-v", "error", "-i", str(file), "-b:a", "96k",
                           "-f", "mp3", "-"], capture_output=True, check=True).stdout
     return "data:audio/mpeg;base64," + base64.b64encode(mp3).decode()
 
 
-def opcoes(numero, frase, audio):
-    linhas = []
-    for vez, versao in enumerate(frase["versoes"], 1):
-        atual = vez == frase["escolhida"]
-        avisos = "; ".join(versao["problemas"])
-        linhas.append(
-            f'<label><input type="radio" name="f{numero}" value="{vez}"{" checked" if atual else ""}>'
-            f'<span>Version {vez}{" (in use)" if atual else ""}</span>'
-            f'<audio controls preload="none" src="{html.escape(audio(versao["arquivo"]))}"></audio>'
-            + (f"<small>Warning: {html.escape(avisos)}</small>" if avisos else "") + "</label>")
-    linhas.append(f'<label><input type="radio" name="f{numero}" value="refazer">'
-                  f"<span>None: record again</span></label>")
-    return "\n".join(linhas)
+def options(number, phrase, audio):
+    lines = []
+    for option, version in enumerate(phrase["versions"], 1):
+        current = option == phrase["chosen"]
+        warnings = "; ".join(version["problems"])
+        lines.append(
+            f'<label><input type="radio" name="f{number}" value="{option}"{" checked" if current else ""}>'
+            f'<span>Version {option}{" (in use)" if current else ""}</span>'
+            f'<audio controls preload="none" src="{html.escape(audio(version["file"]))}"></audio>'
+            + (f"<small>Warning: {html.escape(warnings)}</small>" if warnings else "") + "</label>")
+    lines.append(f'<label><input type="radio" name="f{number}" value="redo">'
+                 f"<span>None: record again</span></label>")
+    return "\n".join(lines)
 
 
-def montar_pagina(dados, narracao, audio):
-    """`audio` transforma o nome de um arquivo no endereço usado pela página."""
-    blocos = "\n".join(
-        f'<fieldset data-numero="{numero}" data-atual="{frase["escolhida"]}">'
-        f'<legend>{numero}. {html.escape(frase.get("frase") or frase["falada"])}</legend>\n'
-        f"{opcoes(numero, frase, audio)}\n</fieldset>"
-        for numero, frase in sorted(dados["frases"].items(), key=lambda par: int(par[0])))
+def build_page(data, narration, audio):
+    """`audio` turns a file name into the address used by the page."""
+    blocks = "\n".join(
+        f'<fieldset data-number="{number}" data-current="{phrase["chosen"]}">'
+        f'<legend>{number}. {html.escape(phrase.get("phrase") or phrase["spoken"])}</legend>\n'
+        f"{options(number, phrase, audio)}\n</fieldset>"
+        for number, phrase in sorted(data["phrases"].items(), key=lambda pair: int(pair[0])))
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StoryVoz: Choose the versions</title>
-<style>{ESTILO}</style>
+<style>{STYLE}</style>
 </head>
-<body data-narracao="{html.escape(narracao)}">
+<body data-narration="{html.escape(narration)}">
 <h1>Choose the versions</h1>
 <p>Listen and select the one that sounds best for each phrase. Then copy the request and paste it into the chat with the AI.</p>
-{blocos}
+{blocks}
 <footer><div>
-<textarea id="pedido" rows="2" readonly aria-label="Request to paste into the chat"></textarea>
-<button id="tocar" type="button">Play everything with these choices</button>
-<button id="copiar" type="button">Copy request</button>
+<textarea id="request" rows="2" readonly aria-label="Request to paste into the chat"></textarea>
+<button id="play" type="button">Play everything with these choices</button>
+<button id="copy" type="button">Copy request</button>
 </div></footer>
-<script>const FALAS = {json.dumps(FALAS)};{SCRIPT}</script>
+<script>const MESSAGES = {json.dumps(MESSAGES)};{SCRIPT}</script>
 </body>
 </html>
 """
 
 
-def salvar(pasta, dados, narracao):
-    destino = pasta / NOME
-    destino.write_text(montar_pagina(dados, narracao, lambda nome: embutir(pasta / nome)),
-                       encoding="utf-8")
-    return destino
+def save(folder, data, narration):
+    destination = folder / PAGE_NAME
+    destination.write_text(build_page(data, narration, lambda name: embed(folder / name)),
+                           encoding="utf-8")
+    return destination
 
 
 def main():
@@ -150,12 +150,12 @@ def main():
                         help="audio made by narrate.py, or the folder of phrases")
     args = parser.parse_args()
     try:
-        pasta, dados = saved_phrases.abrir(args.narration)
+        folder, data = saved_phrases.open_saved(args.narration)
     except (OSError, ValueError):
         sys.exit("The saved phrases for this narration were not found.")
-    nome = pasta.name.removesuffix("-phrases").removesuffix("-frases")
+    name = folder.name.removesuffix("-phrases").removesuffix("-frases")
     try:
-        print(f"Page saved to {salvar(pasta, dados, nome)}")
+        print(f"Page saved to {save(folder, data, name)}")
     except (OSError, subprocess.CalledProcessError):
         sys.exit("Could not build the page. Check that ffmpeg is installed.")
 

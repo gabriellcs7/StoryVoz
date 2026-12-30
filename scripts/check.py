@@ -1,21 +1,21 @@
-"""Mede os defeitos de uma narração a partir do que foi ouvido nela.
+"""Measures the defects of a narration based on what was heard in it.
 
-Cada palavra ouvida é uma tupla (texto, início, fim, confiança).
+Each word heard is a tuple (text, start, end, confidence).
 """
 import difflib
 import re
 import unicodedata
 
-PAUSA_NO_MEIO = 0.45    # segundos sem pontuação: travou
-PAUSA_LONGA = 0.9       # segundos, mesmo com pontuação: demorou
-RITMO_LENTO = 3.6       # sílabas por segundo de fala
-RITMO_RAPIDO = 7.0
-ERRO_TOLERADO = 0.08    # fração do texto que a transcrição pode errar
-CONFIANCA_MINIMA = 0.35
+MID_PAUSE = 0.45    # seconds without punctuation: it stuttered
+LONG_PAUSE = 0.9       # seconds, even with punctuation: it took too long
+SLOW_PACE = 3.6       # syllables per second of speech
+FAST_PACE = 7.0
+TOLERATED_ERROR = 0.08    # share of the text that the transcription may get wrong
+MIN_CONFIDENCE = 0.35
 
 
-# De 0 a 20: a transcrição costuma trocar esses números por algarismos.
-NUMEROS = {
+# From 0 to 20: the transcription often turns these numbers into digits.
+NUMBERS = {
     "pt": "zero um dois três quatro cinco seis sete oito nove dez onze doze treze quatorze "
           "quinze dezesseis dezessete dezoito dezenove vinte",
     "en": "zero one two three four five six seven eight nine ten eleven twelve thirteen "
@@ -27,100 +27,100 @@ NUMEROS = {
     "it": "zero uno due tre quattro cinque sei sette otto nove dieci undici dodici tredici "
           "quattordici quindici sedici diciassette diciotto diciannove venti",
 }
-DEZENAS = "vinte trinta quarenta cinquenta sessenta setenta oitenta noventa".split()
+PORTUGUESE_TENS = "vinte trinta quarenta cinquenta sessenta setenta oitenta noventa".split()
 
 
-def por_extenso(numero, idioma="pt"):
-    """Até 20 em todos os idiomas e até 99 em português; o resto fica em algarismos."""
-    n = int(numero)
-    nomes = NUMEROS[idioma].split()
+def spell_out(number, language="pt"):
+    """Up to 20 in every language and up to 99 in Portuguese; the rest stays in digits."""
+    n = int(number)
+    names = NUMBERS[language].split()
     if n <= 20:
-        return nomes[n]
-    if idioma == "pt" and n < 100:
-        return DEZENAS[n // 10 - 2] + (" e " + nomes[n % 10] if n % 10 else "")
-    return numero
+        return names[n]
+    if language == "pt" and n < 100:
+        return PORTUGUESE_TENS[n // 10 - 2] + (" e " + names[n % 10] if n % 10 else "")
+    return number
 
 
-def sem_acentos(texto):
-    texto = unicodedata.normalize("NFD", texto.lower())
-    return "".join(c for c in texto if unicodedata.category(c) != "Mn")
+def strip_accents(text):
+    text = unicodedata.normalize("NFD", text.lower())
+    return "".join(c for c in text if unicodedata.category(c) != "Mn")
 
 
-def numeros_por_extenso(texto, idioma):
-    return re.sub(r"\d+", lambda m: por_extenso(m.group(0), idioma), texto)
+def spell_out_numbers(text, language):
+    return re.sub(r"\d+", lambda m: spell_out(m.group(0), language), text)
 
 
-def som(texto, idioma="pt"):
-    """Só as letras, sem acentos nem repetições: aproxima grafias que soam igual."""
-    texto = numeros_por_extenso(texto, idioma)
-    letras = "".join(c for c in sem_acentos(texto) if c.isalnum())
-    return re.sub(r"(\D)\1", r"\1", letras)
+def sound(text, language="pt"):
+    """Only the letters, without accents or repetitions: matches spellings that sound alike."""
+    text = spell_out_numbers(text, language)
+    letters = "".join(c for c in strip_accents(text) if c.isalnum())
+    return re.sub(r"(\D)\1", r"\1", letters)
 
 
-def silabas(texto, idioma="pt"):
-    texto = sem_acentos(numeros_por_extenso(texto, idioma))
-    # Cada algarismo que sobrar (números grandes) vale cerca de duas sílabas.
-    return len(re.findall(r"[aeiouy]+", texto)) + 2 * len(re.findall(r"\d", texto))
+def syllables(text, language="pt"):
+    text = strip_accents(spell_out_numbers(text, language))
+    # Each remaining digit (large numbers) is worth about two syllables.
+    return len(re.findall(r"[aeiouy]+", text)) + 2 * len(re.findall(r"\d", text))
 
 
-def taxa_de_erro(esperado, ouvido, idioma="pt"):
-    a, b = som(esperado, idioma), som(ouvido, idioma)
+def error_rate(expected, heard, language="pt"):
+    a, b = sound(expected, language), sound(heard, language)
     return 1 - difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 
-def avaliar(texto, palavras, falado=None, idioma="pt"):
-    """Devolve (nota, problemas). Nota 0 é o melhor possível.
+def evaluate(text, words, spoken=None, language="pt"):
+    """Returns (score, problems). A score of 0 is the best possible.
 
-    `falado` é o texto com o dicionário de pronúncia aplicado; vale o mais
-    parecido com o que se ouviu, entre ele e o original.
+    `spoken` is the text with the pronunciation dictionary applied. Between it and the
+    original, the one closest to what was heard counts.
     """
-    if not palavras:
+    if not words:
         return -100.0, ["no speech was heard"]
-    problemas, nota = [], 0.0
+    problems, score = [], 0.0
 
-    ouvido = " ".join(p[0].strip() for p in palavras)
-    erro = min(taxa_de_erro(t, ouvido, idioma) for t in (texto, falado or texto))
-    if erro > ERRO_TOLERADO:
-        problemas.append(f'pronunciation: heard "{ouvido}"')
-    nota -= 14 * erro
+    heard = " ".join(p[0].strip() for p in words)
+    error = min(error_rate(t, heard, language) for t in (text, spoken or text))
+    if error > TOLERATED_ERROR:
+        problems.append(f'pronunciation: heard "{heard}"')
+    score -= 14 * error
 
-    # A transcrição põe "?" conforme a entonação e as palavras: é uma pista, não uma certeza.
-    perguntas, ouvidas = (len(re.findall(r"\?+", t)) for t in (texto, ouvido))
-    if ouvidas < perguntas:
-        problemas.append("question: it may sound like a statement")
-        nota -= 0.5
+    # The transcription adds "?" based on intonation and words: it is a hint, not a certainty.
+    questions, heard_questions = (len(re.findall(r"\?+", t)) for t in (text, heard))
+    if heard_questions < questions:
+        problems.append("question: it may sound like a statement")
+        score -= 0.5
 
-    pausado = 0.0
-    for atual, proxima in zip(palavras, palavras[1:]):
-        pausa = proxima[1] - atual[2]
-        if pausa < 0.12:
+    paused = 0.0
+    for current, following in zip(words, words[1:]):
+        pause = following[1] - current[2]
+        if pause < 0.12:
             continue
-        pausado += pausa
-        pontuada = atual[0].rstrip().endswith((".", ",", "!", "?", ":", ";", "…"))
-        limite = PAUSA_LONGA if pontuada else PAUSA_NO_MEIO
-        if pausa > limite:
-            tipo = "long pause" if pontuada else "stutter"
-            problemas.append(f'{tipo}: {pausa:.1f}s after "{atual[0].strip()}"')
-            nota -= 1 + (pausa - limite)
+        paused += pause
+        punctuated = current[0].rstrip().endswith((".", ",", "!", "?", ":", ";", "…"))
+        limit = LONG_PAUSE if punctuated else MID_PAUSE
+        if pause > limit:
+            kind = "long pause" if punctuated else "stutter"
+            problems.append(f'{kind}: {pause:.1f}s after "{current[0].strip()}"')
+            score -= 1 + (pause - limit)
 
-    tempo = max(0.2, palavras[-1][2] - palavras[0][1] - pausado)
-    quantas = silabas(texto, idioma)
-    ritmo = quantas / tempo
-    if quantas >= 6:    # em frases muito curtas a conta não é confiável
-        if ritmo < RITMO_LENTO:
-            problemas.append(f"dragging speech ({ritmo:.1f} syllables/s)")
-            nota -= RITMO_LENTO - ritmo
-        elif ritmo > RITMO_RAPIDO:
-            problemas.append(f"rushed speech ({ritmo:.1f} syllables/s)")
-            nota -= ritmo - RITMO_RAPIDO
+    speaking_time = max(0.2, words[-1][2] - words[0][1] - paused)
+    syllable_count = syllables(text, language)
+    pace = syllable_count / speaking_time
+    if syllable_count >= 6:    # the measure is not reliable for very short phrases
+        if pace < SLOW_PACE:
+            problems.append(f"dragging speech ({pace:.1f} syllables/s)")
+            score -= SLOW_PACE - pace
+        elif pace > FAST_PACE:
+            problems.append(f"rushed speech ({pace:.1f} syllables/s)")
+            score -= pace - FAST_PACE
 
-    # Se uma palavra do dicionário foi ouvida com a escrita certa, a pronúncia funcionou:
-    # nomes e termos estrangeiros costumam ter confiança baixa mesmo assim.
-    entendidas = ({som(p, idioma) for p in texto.split()}
-                  - {som(p, idioma) for p in (falado or texto).split()})
-    fracas = [p[0].strip() for p in palavras
-              if p[3] < CONFIANCA_MINIMA and som(p[0], idioma) not in entendidas]
-    if fracas:
-        problemas.append("unclear word: " + ", ".join(fracas))
-        nota -= 0.3 * len(fracas)
-    return round(nota, 2), problemas
+    # If a dictionary word was heard with its correct spelling, the pronunciation worked:
+    # names and foreign terms tend to have low confidence even so.
+    understood = ({sound(p, language) for p in text.split()}
+                  - {sound(p, language) for p in (spoken or text).split()})
+    unclear = [p[0].strip() for p in words
+               if p[3] < MIN_CONFIDENCE and sound(p[0], language) not in understood]
+    if unclear:
+        problems.append("unclear word: " + ", ".join(unclear))
+        score -= 0.3 * len(unclear)
+    return round(score, 2), problems

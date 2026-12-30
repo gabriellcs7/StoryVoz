@@ -18,56 +18,56 @@ import generate_audio
 
 
 class GeminiTest(unittest.TestCase):
-    def test_pedido(self):
-        pedido = gemini.montar_pedido("Oi.", "Puck", "segredo", "lite", "cheerful")
-        corpo = json.loads(pedido.data)
-        self.assertEqual(corpo["model"], "gemini-3.8-flash-lite-tts")
-        self.assertEqual(corpo["generation_config"]["speech_config"], [{"voice": "Puck"}])
-        fala = corpo["input"][0]["content"][0]
-        self.assertEqual((fala["text"], fala["annotations"][0]["style"]), ("Oi.", "cheerful"))
-        # A chave vai no cabeçalho: no endereço, ela poderia aparecer em registros.
-        self.assertNotIn("segredo", pedido.full_url + pedido.data.decode())
+    def test_request(self):
+        request = gemini.build_request("Oi.", "Puck", "secret", "lite", "cheerful")
+        body = json.loads(request.data)
+        self.assertEqual(body["model"], "gemini-3.8-flash-lite-tts")
+        self.assertEqual(body["generation_config"]["speech_config"], [{"voice": "Puck"}])
+        speech = body["input"][0]["content"][0]
+        self.assertEqual((speech["text"], speech["annotations"][0]["style"]), ("Oi.", "cheerful"))
+        # The key goes in the header: in the address, it could show up in logs.
+        self.assertNotIn("secret", request.full_url + request.data.decode())
 
-    def test_sem_estilo_nao_manda_instrucao(self):
-        corpo = json.loads(gemini.montar_pedido("Oi.", "Kore", "x").data)
-        self.assertNotIn("annotations", corpo["input"][0]["content"][0])
+    def test_without_style_sends_no_instruction(self):
+        body = json.loads(gemini.build_request("Oi.", "Kore", "x").data)
+        self.assertNotIn("annotations", body["input"][0]["content"][0])
 
-    def test_extrai_o_audio(self):
-        resposta = {"steps": [{"type": "user_input"}, {"type": "model_output", "content": [
+    def test_extracts_the_audio(self):
+        response = {"steps": [{"type": "user_input"}, {"type": "model_output", "content": [
             {"type": "audio", "data": base64.b64encode(b"RIFF").decode()}]}]}
-        self.assertEqual(gemini.extrair_audio(json.dumps(resposta)), b"RIFF")
+        self.assertEqual(gemini.extract_audio(json.dumps(response)), b"RIFF")
         with self.assertRaisesRegex(ValueError, "without audio"):
-            gemini.extrair_audio('{"steps": []}')
+            gemini.extract_audio('{"steps": []}')
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "precisa do ffmpeg")
-    def test_gera_do_pedido_ao_mp3(self):
-        som = io.BytesIO()
-        with wave.open(som, "wb") as arquivo:
-            arquivo.setparams((1, 2, 24000, 0, "NONE", ""))
-            arquivo.writeframes(b"".join(struct.pack("<h", int(6000 * math.sin(n / 9)))
-                                         for n in range(48000)))
-        resposta = json.dumps({"steps": [{"content": [
-            {"type": "audio", "data": base64.b64encode(som.getvalue()).decode()}]}]})
-        with tempfile.TemporaryDirectory() as pasta:
-            roteiro, saida = Path(pasta, "r.txt"), Path(pasta, "n.mp3")
-            roteiro.write_text("Olá.", encoding="utf-8")
-            argumentos = ["x", str(roteiro), "--tool", "gemini", "--voice", "Puck",
-                          "--output", str(saida), "--no-dictionary"]
+    def test_generates_from_request_to_mp3(self):
+        sound = io.BytesIO()
+        with wave.open(sound, "wb") as file:
+            file.setparams((1, 2, 24000, 0, "NONE", ""))
+            file.writeframes(b"".join(struct.pack("<h", int(6000 * math.sin(n / 9)))
+                                      for n in range(48000)))
+        response = json.dumps({"steps": [{"content": [
+            {"type": "audio", "data": base64.b64encode(sound.getvalue()).decode()}]}]})
+        with tempfile.TemporaryDirectory() as folder:
+            script_path, output = Path(folder, "r.txt"), Path(folder, "n.mp3")
+            script_path.write_text("Olá.", encoding="utf-8")
+            arguments = ["x", str(script_path), "--tool", "gemini", "--voice", "Puck",
+                         "--output", str(output), "--no-dictionary"]
             with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "x"}), \
                     mock.patch.object(sys, "stdout"), mock.patch.object(sys, "stderr"), \
-                    mock.patch("generate_audio.baixar", return_value=resposta) as baixar:
-                with mock.patch.object(sys, "argv", argumentos):
+                    mock.patch("generate_audio.download", return_value=response) as download:
+                with mock.patch.object(sys, "argv", arguments):
                     with self.assertRaisesRegex(SystemExit, "goes to Google"):
                         generate_audio.main()
-                baixar.assert_not_called()
-                with mock.patch.object(sys, "argv", argumentos + ["--confirm"]):
+                download.assert_not_called()
+                with mock.patch.object(sys, "argv", arguments + ["--confirm"]):
                     generate_audio.main()
-            self.assertGreater(saida.stat().st_size, 1000)
-            self.assertEqual(len(list(Path(pasta).iterdir())), 2)
+            self.assertGreater(output.stat().st_size, 1000)
+            self.assertEqual(len(list(Path(folder).iterdir())), 2)
 
-    def test_explica_o_limite_gratuito(self):
-        self.assertIn("lite", gemini.explicar_erro(429))
-        self.assertIn("key", gemini.explicar_erro(403))
+    def test_explains_the_free_limit(self):
+        self.assertIn("lite", gemini.explain_error(429))
+        self.assertIn("key", gemini.explain_error(403))
 
 
 if __name__ == "__main__":

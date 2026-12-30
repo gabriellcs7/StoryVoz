@@ -6,50 +6,50 @@ import re
 import subprocess
 import sys
 
-ALVO = -14.0
-REFORCO_MAXIMO = 3.0    # dB além do ganho simples; mais que isso achata a voz
+TARGET = -14.0
+MAX_BOOST = 3.0    # dB beyond the simple gain; more than this flattens the voice
 
 
-def ler_medidas(saida):
-    """Lê o bloco JSON que o filtro loudnorm do ffmpeg escreve no fim."""
-    blocos = re.findall(r"\{[^{}]*\}", saida)
-    if not blocos:
+def parse_loudness(output):
+    """Reads the JSON block that ffmpeg's loudnorm filter writes at the end."""
+    blocks = re.findall(r"\{[^{}]*\}", output)
+    if not blocks:
         raise ValueError("ffmpeg did not return the volume measurements")
-    volume = float(json.loads(blocos[-1])["input_i"])
+    volume = float(json.loads(blocks[-1])["input_i"])
     if volume == float("-inf"):
         raise ValueError("the audio is silent")
     return volume
 
 
-def montar_filtro(ganho):
-    """Aumenta o volume e segura só os picos, para não estourar."""
-    return (f"volume={ganho:.2f}dB,aresample=192000,"
+def build_filter(gain):
+    """Raises the volume and limits only the peaks, to avoid clipping."""
+    return (f"volume={gain:.2f}dB,aresample=192000,"
             "alimiter=limit=0.84:level=disabled,aresample=44100")
 
 
-def medir(entrada, filtro="anull"):
-    """Volume em LUFS que o áudio tem, ou teria depois do filtro."""
-    saida = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-nostats", "-i", str(entrada),
-         "-af", f"{filtro},loudnorm=print_format=json", "-f", "null", "-"],
+def measure(source, audio_filter="anull"):
+    """Volume in LUFS that the audio has, or would have after the filter."""
+    output = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostats", "-i", str(source),
+         "-af", f"{audio_filter},loudnorm=print_format=json", "-f", "null", "-"],
         capture_output=True, encoding="utf-8", errors="replace", check=True)
-    return ler_medidas(saida.stderr)
+    return parse_loudness(output.stderr)
 
 
-def ajustar(entrada, saida):
-    """Leva o áudio ao alvo. Devolve o volume de antes e o de depois, em LUFS."""
-    antes = medir(entrada)
-    ganho = simples = ALVO - antes
-    depois = medir(entrada, montar_filtro(ganho))
-    for _ in range(2):    # segurar os picos tira um pouco do volume; compensa
-        if abs(ALVO - depois) < 0.3:
+def adjust(source, output):
+    """Takes the audio to the target. Returns the volume before and after, in LUFS."""
+    before = measure(source)
+    gain = simple_gain = TARGET - before
+    after = measure(source, build_filter(gain))
+    for _ in range(2):    # limiting the peaks takes away some volume; this makes up for it
+        if abs(TARGET - after) < 0.3:
             break
-        ganho = min(ganho + ALVO - depois, simples + REFORCO_MAXIMO)
-        depois = medir(entrada, montar_filtro(ganho))
-    qualidade = [] if str(saida).lower().endswith(".wav") else ["-b:a", "192k"]
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(entrada),
-                    "-af", montar_filtro(ganho), *qualidade, str(saida)], check=True)
-    return antes, depois
+        gain = min(gain + TARGET - after, simple_gain + MAX_BOOST)
+        after = measure(source, build_filter(gain))
+    quality = [] if str(output).lower().endswith(".wav") else ["-b:a", "192k"]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(source),
+                    "-af", build_filter(gain), *quality, str(output)], check=True)
+    return before, after
 
 
 def main():
@@ -64,12 +64,12 @@ def main():
     if os.path.exists(args.output):
         sys.exit(f"{args.output} already exists. Choose another name in --output.")
     try:
-        antes, depois = ajustar(args.audio, args.output)
+        before, after = adjust(args.audio, args.output)
     except FileNotFoundError:
         sys.exit("ffmpeg not found.")
-    except (subprocess.CalledProcessError, ValueError) as erro:
-        sys.exit(f"Could not adjust the volume: {erro}")
-    print(f"Volume adjusted from {antes:.1f} to {depois:.1f} LUFS in {args.output}")
+    except (subprocess.CalledProcessError, ValueError) as error:
+        sys.exit(f"Could not adjust the volume: {error}")
+    print(f"Volume adjusted from {before:.1f} to {after:.1f} LUFS in {args.output}")
 
 
 if __name__ == "__main__":

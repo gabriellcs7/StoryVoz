@@ -14,73 +14,73 @@ FFMPEG = {
     "win32": "winget install Gyan.FFmpeg",
     "darwin": "brew install ffmpeg",
 }.get(sys.platform, "sudo apt install ffmpeg")
-VERSOES = "https://github.com/debpalash/VoiceStudio/releases"
-CHAVES = "https://elevenlabs.io/app/developers/api-keys"
-CHAVES_GOOGLE = "https://aistudio.google.com/apikey"
-ESPACO_VOICE_STUDIO = 10    # GB
-FECHADO = "installed, but closed. Open the program."
+RELEASES_URL = "https://github.com/debpalash/VoiceStudio/releases"
+ELEVENLABS_KEYS_URL = "https://elevenlabs.io/app/developers/api-keys"
+GOOGLE_KEYS_URL = "https://aistudio.google.com/apikey"
+VOICE_STUDIO_SPACE = 10    # GB
+CLOSED = "installed, but closed. Open the program."
 
 
-def pasta_do_voice_studio():
-    """Só dá para reconhecer a instalação comum do Windows."""
-    pasta = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "VoiceStudio"
-    return pasta if sys.platform == "win32" and pasta.is_dir() else None
+def voice_studio_folder():
+    """Only the usual Windows installation can be recognized."""
+    folder = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "VoiceStudio"
+    return folder if sys.platform == "win32" and folder.is_dir() else None
 
 
-def ver_ffmpeg():
+def check_ffmpeg():
     if shutil.which("ffmpeg") and shutil.which("ffprobe"):
         return True, "installed"
     return False, f"install it with: {FFMPEG}\nThen open a new conversation so it can be found."
 
 
-def ver_transcritor():
-    if not transcriber.instalado():
-        return False, f"install it with: {transcriber.INSTALAR}"
-    if not transcriber.modelo_guardado():
+def check_transcriber():
+    if not transcriber.is_installed():
+        return False, f"install it with: {transcriber.INSTALL}"
+    if not transcriber.model_is_saved():
         return False, ("the model (about 500 MB) is missing. With the person's approval, use "
                        "--download-model in the first narration.")
     return True, "installed, with the model"
 
 
-def ver_voice_studio():
-    if voicestudio.esta_aberto():
+def check_voice_studio():
+    if voicestudio.is_open():
         return True, "open"
-    if pasta_do_voice_studio():
-        return False, FECHADO
-    livre = shutil.disk_usage(Path.home()).free / 1e9
-    aviso = ("no response. If it is installed, open the program. If not, download it from "
-             f"{VERSOES}\n")
-    aviso += f"It can take up 5 to 10 GB; the disk has {livre:.0f} GB free."
-    if livre < ESPACO_VOICE_STUDIO:
-        aviso += " That is too little: free up space first."
-    return False, aviso
+    if voice_studio_folder():
+        return False, CLOSED
+    free_space = shutil.disk_usage(Path.home()).free / 1e9
+    warning = ("no response. If it is installed, open the program. If not, download it from "
+               f"{RELEASES_URL}\n")
+    warning += f"It can take up 5 to 10 GB; the disk has {free_space:.0f} GB free."
+    if free_space < VOICE_STUDIO_SPACE:
+        warning += " That is too little: free up space first."
+    return False, warning
 
 
-def ver_libra():
-    if libra.faltando():
-        livre = shutil.disk_usage(Path.home()).free / 1e9
-        return False, (f"1.7 GB still to download; the disk has {livre:.0f} GB free. With the "
+def check_libra():
+    if libra.missing_files():
+        free_space = shutil.disk_usage(Path.home()).free / 1e9
+        return False, (f"1.7 GB still to download; the disk has {free_space:.0f} GB free. With the "
                        "person's approval, run: python scripts/libra.py download")
     return True, "downloaded"
 
 
-def ver_chave(variavel, endereco):
-    # Só diz se existe: a chave nunca é mostrada.
-    if os.environ.get(variavel):
+def check_key(variable, url):
+    # Only says whether it exists: the key is never shown.
+    if os.environ.get(variable):
         return True, "key set (whether it is valid only shows when it is used)"
-    return False, (f"create a key at {endereco} and store it in the {variavel} environment "
+    return False, (f"create a key at {url} and store it in the {variable} environment "
                    "variable. Don't paste the key into the chat.")
 
 
-ITENS = {
-    "ffmpeg": ver_ffmpeg,
-    "Transcriber (faster-whisper)": ver_transcritor,
-    "Libra voices": ver_libra,
-    "Gemini key": lambda: ver_chave(gemini.CHAVE, CHAVES_GOOGLE),
-    "Voice Studio": ver_voice_studio,
-    "ElevenLabs key": lambda: ver_chave("ELEVENLABS_API_KEY", CHAVES),
+ITEMS = {
+    "ffmpeg": check_ffmpeg,
+    "Transcriber (faster-whisper)": check_transcriber,
+    "Libra voices": check_libra,
+    "Gemini key": lambda: check_key(gemini.KEY_VARIABLE, GOOGLE_KEYS_URL),
+    "Voice Studio": check_voice_studio,
+    "ElevenLabs key": lambda: check_key("ELEVENLABS_API_KEY", ELEVENLABS_KEYS_URL),
 }
-USOS = {
+USES = {
     "libra": ("Narrate with the Libra voices",
               ["ffmpeg", "Transcriber (faster-whisper)", "Libra voices"]),
     "gemini": ("Narrate with Google Gemini", ["ffmpeg", "Gemini key"]),
@@ -91,35 +91,35 @@ USOS = {
 }
 
 
-def montar_relatorio(usos, resultados):
-    """Devolve as linhas do relatório e se tudo o que foi pedido está pronto."""
-    linhas, tudo = [], True
-    for uso in usos:
-        titulo, itens = USOS[uso]
-        faltam = [item for item in itens if not resultados[item][0]]
-        tudo = tudo and not faltam
-        so_fechado = faltam and all(resultados[item][1] == FECHADO for item in faltam)
-        estado = "READY" if not faltam else "OPEN  " if so_fechado else "MISSING"
-        linhas.append(f"{estado}  {titulo}"
-                      + (f": {', '.join(faltam)}" if faltam else ""))
-    linhas.append("")
-    for item, (pronto, detalhe) in resultados.items():
-        linhas.append(f"[{'x' if pronto else ' '}] {item}: " + detalhe.replace("\n", "\n    "))
-    return linhas, tudo
+def build_report(uses, results):
+    """Returns the lines of the report and whether everything requested is ready."""
+    lines, all_ready = [], True
+    for use in uses:
+        title, items = USES[use]
+        missing = [item for item in items if not results[item][0]]
+        all_ready = all_ready and not missing
+        only_closed = missing and all(results[item][1] == CLOSED for item in missing)
+        status = "READY" if not missing else "OPEN  " if only_closed else "MISSING"
+        lines.append(f"{status}  {title}"
+                     + (f": {', '.join(missing)}" if missing else ""))
+    lines.append("")
+    for item, (ready, detail) in results.items():
+        lines.append(f"[{'x' if ready else ' '}] {item}: " + detail.replace("\n", "\n    "))
+    return lines, all_ready
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--for", dest="use", choices=USOS, help="checks only what this use needs")
+    parser.add_argument("--for", dest="use", choices=USES, help="checks only what this use needs")
     args = parser.parse_args()
-    usos = [args.use] if args.use else list(USOS)
-    precisos = {item for uso in usos for item in USOS[uso][1]}
-    resultados = {item: ver() for item, ver in ITENS.items() if item in precisos}
-    linhas, tudo = montar_relatorio(usos, resultados)
-    print("\n".join(linhas))
-    sys.exit(0 if tudo else 1)
+    uses = [args.use] if args.use else list(USES)
+    needed = {item for use in uses for item in USES[use][1]}
+    results = {item: check_item() for item, check_item in ITEMS.items() if item in needed}
+    lines, all_ready = build_report(uses, results)
+    print("\n".join(lines))
+    sys.exit(0 if all_ready else 1)
 
 
 if __name__ == "__main__":

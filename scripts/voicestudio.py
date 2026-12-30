@@ -1,37 +1,37 @@
-"""O que os scripts têm em comum ao usar o Voice Studio."""
+"""What the scripts have in common when using Voice Studio."""
 import sys
 import urllib.request
 import uuid
 
 BASE = "http://127.0.0.1:3900"
-SEM_RESPOSTA = "Voice Studio did not respond. Open the program and try again."
-PERGUNTA = (
+NO_RESPONSE = "Voice Studio did not respond. Open the program and try again."
+QUESTION = (
     "Do you really want to use Voice Studio? It can take up a lot of space on your computer (5 to "
     "10 GB), and it takes a little while to generate the voices."
 )
 
 
-def montar_formulario(campos, arquivo):
-    limite = uuid.uuid4().hex
-    partes = [
-        f'--{limite}\r\nContent-Disposition: form-data; name="{chave}"\r\n\r\n{valor}\r\n'.encode()
-        for chave, valor in campos.items()
+def build_form(fields, file):
+    boundary = uuid.uuid4().hex
+    parts = [
+        f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n'.encode()
+        for key, value in fields.items()
     ]
-    nome = "gravacao" + arquivo.suffix.lower()
-    partes.append(
-        f'--{limite}\r\nContent-Disposition: form-data; name="ref_audio"; filename="{nome}"\r\n'
+    name = "recording" + file.suffix.lower()
+    parts.append(
+        f'--{boundary}\r\nContent-Disposition: form-data; name="ref_audio"; filename="{name}"\r\n'
         "Content-Type: application/octet-stream\r\n\r\n".encode()
-        + arquivo.read_bytes() + b"\r\n"
+        + file.read_bytes() + b"\r\n"
     )
-    partes.append(f"--{limite}--\r\n".encode())
-    return b"".join(partes), {"Content-Type": f"multipart/form-data; boundary={limite}"}
+    parts.append(f"--{boundary}--\r\n".encode())
+    return b"".join(parts), {"Content-Type": f"multipart/form-data; boundary={boundary}"}
 
 
-def adicionar_confirmacao(parser, ajuda="the person has already said they want to use Voice Studio"):
-    parser.add_argument("--confirm", action="store_true", help=ajuda)
+def add_confirmation(parser, help_text="the person has already said they want to use Voice Studio"):
+    parser.add_argument("--confirm", action="store_true", help=help_text)
 
 
-def esta_aberto():
+def is_open():
     try:
         with urllib.request.urlopen(f"{BASE}/health", timeout=5):
             return True
@@ -39,7 +39,7 @@ def esta_aberto():
         return False
 
 
-def exigir_confirmacao(confirmado):
-    """Trava de segurança: a pergunta não pode ser pulada por esquecimento."""
-    if not confirmado:
-        sys.exit(f"{PERGUNTA}\nIf the person says yes, run it again with --confirm.")
+def require_confirmation(confirmed):
+    """Safety lock: the question can't be skipped by accident."""
+    if not confirmed:
+        sys.exit(f"{QUESTION}\nIf the person says yes, run it again with --confirm.")

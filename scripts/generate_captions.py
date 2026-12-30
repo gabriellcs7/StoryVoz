@@ -6,52 +6,52 @@ import sys
 
 import script
 import sync
-from estimate_duration import RITMOS, estimar
+from estimate_duration import PACES, estimate
 
 
-def dividir(texto, max_palavras=6):
-    """Blocos curtos, sem juntar frases diferentes."""
-    blocos = []
-    for frase in re.split(r"(?<=[.!?…])\s+", texto.strip()):
-        palavras = frase.split()
-        if not palavras:
+def split_blocks(text, max_words=6):
+    """Short blocks, without joining different phrases."""
+    blocks = []
+    for phrase in re.split(r"(?<=[.!?…])\s+", text.strip()):
+        words = phrase.split()
+        if not words:
             continue
-        # Blocos de tamanho parecido, para não sobrar uma palavra sozinha.
-        quantidade = -(-len(palavras) // max_palavras)
-        tamanho, sobra = divmod(len(palavras), quantidade)
-        inicio = 0
-        for i in range(quantidade):
-            fim = inicio + tamanho + (1 if i < sobra else 0)
-            blocos.append(" ".join(palavras[inicio:fim]))
-            inicio = fim
-    return blocos
+        # Blocks of similar size, so no word is left alone.
+        count = -(-len(words) // max_words)
+        size, remainder = divmod(len(words), count)
+        start = 0
+        for i in range(count):
+            end = start + size + (1 if i < remainder else 0)
+            blocks.append(" ".join(words[start:end]))
+            start = end
+    return blocks
 
 
-def formatar_tempo(segundos):
-    ms = round(segundos * 1000)
-    horas, ms = divmod(ms, 3_600_000)
-    minutos, ms = divmod(ms, 60_000)
-    segundos, ms = divmod(ms, 1000)
-    return f"{horas:02}:{minutos:02}:{segundos:02},{ms:03}"
+def format_time(seconds):
+    ms = round(seconds * 1000)
+    hours, ms = divmod(ms, 3_600_000)
+    minutes, ms = divmod(ms, 60_000)
+    seconds, ms = divmod(ms, 1000)
+    return f"{hours:02}:{minutes:02}:{seconds:02},{ms:03}"
 
 
-def gerar_srt(texto, duracao, max_palavras=6):
-    """Distribui a duração conforme a quantidade de palavras de cada bloco."""
-    blocos = dividir(texto, max_palavras)
-    total = sum(len(bloco.split()) for bloco in blocos)
-    partes, anteriores = [], 0
-    for numero, bloco in enumerate(blocos, 1):
-        inicio = duracao * anteriores / total
-        anteriores += len(bloco.split())
-        fim = duracao * anteriores / total
-        partes.append(f"{numero}\n{formatar_tempo(inicio)} --> {formatar_tempo(fim)}\n{bloco}\n")
-    return "\n".join(partes)
+def build_srt(text, duration, max_words=6):
+    """Spreads the duration according to the number of words in each block."""
+    blocks = split_blocks(text, max_words)
+    total = sum(len(block.split()) for block in blocks)
+    parts, words_before = [], 0
+    for number, block in enumerate(blocks, 1):
+        start = duration * words_before / total
+        words_before += len(block.split())
+        end = duration * words_before / total
+        parts.append(f"{number}\n{format_time(start)} --> {format_time(end)}\n{block}\n")
+    return "\n".join(parts)
 
 
-def srt_por_tempos(blocos, intervalos):
+def srt_from_times(blocks, intervals):
     return "\n".join(
-        f"{n}\n{formatar_tempo(inicio)} --> {formatar_tempo(fim)}\n{bloco}\n"
-        for n, (bloco, (inicio, fim)) in enumerate(zip(blocos, intervalos), 1)
+        f"{n}\n{format_time(start)} --> {format_time(end)}\n{block}\n"
+        for n, (block, (start, end)) in enumerate(zip(blocks, intervals), 1)
     )
 
 
@@ -62,32 +62,32 @@ def main():
     parser.add_argument("file", help="script as text (UTF-8)")
     parser.add_argument("--duration", type=float, help="audio duration in seconds")
     parser.add_argument("--audio", help="finished narration, to sync with (uses ffmpeg)")
-    parser.add_argument("--pace", choices=RITMOS, default="normal", help="used without --duration")
+    parser.add_argument("--pace", choices=PACES, default="normal", help="used without --duration")
     parser.add_argument("--max-words", type=int, default=6)
     parser.add_argument("--output", default="captions.srt")
     args = parser.parse_args()
     if args.max_words < 1 or (args.duration is not None and args.duration <= 0):
         parser.error("--max-words and --duration must be greater than zero")
 
-    texto = script.ler(args.file)
+    text = script.read(args.file)
     if args.audio:
         try:
-            duracao, pausas = sync.analisar(args.audio)
+            duration, pauses = sync.analyze(args.audio)
         except FileNotFoundError:
             sys.exit("ffmpeg not found. Install it or use --duration.")
         except (subprocess.CalledProcessError, ValueError):
             sys.exit("Could not read the audio.")
-        blocos = dividir(texto, args.max_words)
-        intervalos = sync.tempos(blocos, duracao, pausas)
-        if not intervalos:
+        blocks = split_blocks(text, args.max_words)
+        intervals = sync.times(blocks, duration, pauses)
+        if not intervals:
             sys.exit("No speech was found in the audio.")
-        with open(args.output, "w", encoding="utf-8") as arquivo:
-            arquivo.write(srt_por_tempos(blocos, intervalos))
+        with open(args.output, "w", encoding="utf-8") as file:
+            file.write(srt_from_times(blocks, intervals))
         print(f"Synced captions saved to {args.output}")
         return
-    duracao = args.duration or estimar(texto, args.pace)[1] or 1
-    with open(args.output, "w", encoding="utf-8") as arquivo:
-        arquivo.write(gerar_srt(texto, duracao, args.max_words))
+    duration = args.duration or estimate(text, args.pace)[1] or 1
+    with open(args.output, "w", encoding="utf-8") as file:
+        file.write(build_srt(text, duration, args.max_words))
     print(f"Captions saved to {args.output}")
 
 

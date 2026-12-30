@@ -10,53 +10,53 @@ from pathlib import Path
 
 import voicestudio
 
-PERFIS_URL = f"{voicestudio.BASE}/profiles"
-IDIOMAS = {"pt": "Portuguese", "en": "English", "es": "Spanish",
-           "fr": "French", "it": "Italian"}
-EXTENSOES = {".wav", ".mp3", ".m4a", ".flac", ".ogg"}
-TEXTO_LEITURA = (
+PROFILES_URL = f"{voicestudio.BASE}/profiles"
+LANGUAGES = {"pt": "Portuguese", "en": "English", "es": "Spanish",
+             "fr": "French", "it": "Italian"}
+EXTENSIONS = {".wav", ".mp3", ".m4a", ".flac", ".ogg"}
+READING_TEXT_PT = (
     "Oi, esta é a minha voz de verdade. Gosto de falar com calma e clareza. "
     "Hoje quero contar uma novidade: preparei um roteiro curto para o meu vídeo. "
     "Repare no ritmo, respire fundo e vamos gravar. "
     "Que bom ter você aqui até o final!"
 )
-READING_TEXT = (
+READING_TEXT_EN = (
     "Hi, this is my real voice. I like to speak calmly and clearly. "
     "Today I have some news: I wrote a short script for my video. "
     "Notice the rhythm, take a deep breath, and let's record. "
     "It's great to have you here until the end!"
 )
 
-TEXTOS = {"pt": TEXTO_LEITURA, "en": READING_TEXT}
+READING_TEXTS = {"pt": READING_TEXT_PT, "en": READING_TEXT_EN}
 
 
-def duracao(caminho):
-    """Segundos da gravação, ou None quando não dá para medir."""
-    if caminho.suffix.lower() == ".wav":
+def duration(path):
+    """Seconds of the recording, or None when it can't be measured."""
+    if path.suffix.lower() == ".wav":
         try:
-            with wave.open(str(caminho)) as audio:
+            with wave.open(str(path)) as audio:
                 return audio.getnframes() / audio.getframerate()
         except (wave.Error, EOFError):
             pass
-    try:    # m4a do Gravador de Som, mp3 e outros: só com o ffprobe instalado
-        saida = subprocess.run(
+    try:    # m4a from Sound Recorder, mp3 and others: only with ffprobe installed
+        output = subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-             "-of", "csv=p=0", str(caminho)], capture_output=True, text=True, check=True)
-        return float(saida.stdout)
+             "-of", "csv=p=0", str(path)], capture_output=True, text=True, check=True)
+        return float(output.stdout)
     except (OSError, subprocess.CalledProcessError, ValueError):
         return None
 
 
-def problema_na_gravacao(caminho):
-    """Devolve o que impede o uso da gravação, ou None."""
-    caminho = Path(caminho)
-    if not caminho.is_file():
+def recording_problem(path):
+    """Returns what prevents the use of the recording, or None."""
+    path = Path(path)
+    if not path.is_file():
         return "Recording not found."
-    if caminho.suffix.lower() not in EXTENSOES:
+    if path.suffix.lower() not in EXTENSIONS:
         return "Use a wav, mp3, m4a, flac or ogg file."
-    segundos = duracao(caminho)
-    if segundos is not None and not 5 <= segundos <= 20:
-        return f"The recording is {segundos:.0f}s long; record 10 to 20 seconds."
+    seconds = duration(path)
+    if seconds is not None and not 5 <= seconds <= 20:
+        return f"The recording is {seconds:.0f}s long; record 10 to 20 seconds."
     return None
 
 
@@ -68,37 +68,38 @@ def main():
     parser.add_argument("--name", default="My Voice")
     parser.add_argument("--text", default=None,
                         help="what is said in the recording (default: the text in the guide)")
-    parser.add_argument("--language", choices=IDIOMAS, default="pt")
+    parser.add_argument("--language", choices=LANGUAGES, default="pt")
     parser.add_argument("--authorized", action="store_true",
                         help="confirms that the voice is yours or that its owner authorized it")
-    voicestudio.adicionar_confirmacao(parser)
+    voicestudio.add_confirmation(parser)
     args = parser.parse_args()
-    voicestudio.exigir_confirmacao(args.confirm)
+    voicestudio.require_confirmation(args.confirm)
 
     if not args.authorized:
         sys.exit("Cloning requires authorization. Confirm whose voice it is and use --authorized.")
-    problema = problema_na_gravacao(args.recording)
-    if problema:
-        sys.exit(problema)
+    problem = recording_problem(args.recording)
+    if problem:
+        sys.exit(problem)
 
     try:
-        with urllib.request.urlopen(PERFIS_URL, timeout=30) as resposta:
-            nomes = {perfil["name"].lower() for perfil in json.load(resposta)}
-        if args.name.lower() in nomes:
+        with urllib.request.urlopen(PROFILES_URL, timeout=30) as response:
+            names = {profile["name"].lower() for profile in json.load(response)}
+        if args.name.lower() in names:
             sys.exit(f'A profile named "{args.name}" already exists. Choose another name with '
                      '--name.')
-        corpo, cabecalhos = voicestudio.montar_formulario(
-            {"name": args.name, "ref_text": args.text or TEXTOS.get(args.language, TEXTO_LEITURA),
-             "language": IDIOMAS[args.language]},
+        body, headers = voicestudio.build_form(
+            {"name": args.name,
+             "ref_text": args.text or READING_TEXTS.get(args.language, READING_TEXT_PT),
+             "language": LANGUAGES[args.language]},
             Path(args.recording),
         )
-        pedido = urllib.request.Request(PERFIS_URL, corpo, cabecalhos, method="POST")
-        with urllib.request.urlopen(pedido, timeout=300) as resposta:
-            resposta.read()
-    except urllib.error.HTTPError as erro:
-        sys.exit(f"Voice Studio refused the recording (HTTP {erro.code}).")
+        request = urllib.request.Request(PROFILES_URL, body, headers, method="POST")
+        with urllib.request.urlopen(request, timeout=300) as response:
+            response.read()
+    except urllib.error.HTTPError as error:
+        sys.exit(f"Voice Studio refused the recording (HTTP {error.code}).")
     except OSError:
-        sys.exit(voicestudio.SEM_RESPOSTA)
+        sys.exit(voicestudio.NO_RESPONSE)
 
     print(f'Profile "{args.name}" created. Use --voice "{args.name}" in narrate.py.')
 

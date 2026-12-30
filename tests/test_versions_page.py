@@ -3,32 +3,32 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from versions_page import montar_pagina
+from versions_page import build_page
 
-DADOS = {"frases": {
-    "10": {"frase": "Última.", "falada": "Última.", "escolhida": 1,
-           "versoes": [{"arquivo": "10-1.wav", "problemas": []}]},
-    "2": {"frase": "<b>Oi</b>", "falada": "Oi", "escolhida": 2,
-          "versoes": [{"arquivo": "02-1.wav", "problemas": ["fala arrastada"]},
-                      {"arquivo": "02-2.wav", "problemas": []}]},
+DATA = {"phrases": {
+    "10": {"phrase": "Última.", "spoken": "Última.", "chosen": 1,
+           "versions": [{"file": "10-1.wav", "problems": []}]},
+    "2": {"phrase": "<b>Oi</b>", "spoken": "Oi", "chosen": 2,
+          "versions": [{"file": "02-1.wav", "problems": ["dragging speech"]},
+                       {"file": "02-2.wav", "problems": []}]},
 }}
 
 
-class PaginaVersoesTest(unittest.TestCase):
+class VersionsPageTest(unittest.TestCase):
     def setUp(self):
-        self.pagina = montar_pagina(DADOS, 'meu "vídeo"', lambda nome: f"som/{nome}")
+        self.page = build_page(DATA, 'my "video"', lambda name: f"sound/{name}")
 
-    def test_marca_a_versao_em_uso(self):
-        self.assertIn('name="f2" value="2" checked', self.pagina)
-        self.assertNotIn('name="f2" value="1" checked', self.pagina)
+    def test_marks_the_version_in_use(self):
+        self.assertIn('name="f2" value="2" checked', self.page)
+        self.assertNotIn('name="f2" value="1" checked', self.page)
 
-    def test_segue_a_ordem_do_roteiro(self):
-        self.assertLess(self.pagina.index("som/02-1.wav"), self.pagina.index("10-1.wav"))
+    def test_follows_the_script_order(self):
+        self.assertLess(self.page.index("sound/02-1.wav"), self.page.index("10-1.wav"))
 
-    def test_mostra_avisos_e_escapa_o_texto(self):
-        self.assertIn("Warning: fala arrastada", self.pagina)
-        self.assertIn("&lt;b&gt;Oi", self.pagina)
-        self.assertIn("meu &quot;vídeo&quot;", self.pagina)
+    def test_shows_warnings_and_escapes_the_text(self):
+        self.assertIn("Warning: dragging speech", self.page)
+        self.assertIn("&lt;b&gt;Oi", self.page)
+        self.assertIn("my &quot;video&quot;", self.page)
 
 
 if __name__ == "__main__":

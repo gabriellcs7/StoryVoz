@@ -8,44 +8,44 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import check_setup
 
 
-class VerificarTest(unittest.TestCase):
-    def test_todo_uso_tem_itens_conhecidos(self):
-        for _, itens in check_setup.USOS.values():
-            self.assertLessEqual(set(itens), set(check_setup.ITENS))
+class CheckSetupTest(unittest.TestCase):
+    def test_every_use_has_known_items(self):
+        for _, items in check_setup.USES.values():
+            self.assertLessEqual(set(items), set(check_setup.ITEMS))
 
-    def test_relatorio_diz_o_que_falta(self):
-        linhas, tudo = check_setup.montar_relatorio(
+    def test_report_says_what_is_missing(self):
+        lines, all_ready = check_setup.build_report(
             ["captions"], {"ffmpeg": (False, "install it with: x")})
-        self.assertFalse(tudo)
-        self.assertIn("MISSING  Captions synced with the audio: ffmpeg", linhas)
-        self.assertIn("[ ] ffmpeg: install it with: x", linhas)
-        self.assertTrue(check_setup.montar_relatorio(["captions"], {"ffmpeg": (True, "ok")})[1])
+        self.assertFalse(all_ready)
+        self.assertIn("MISSING  Captions synced with the audio: ffmpeg", lines)
+        self.assertIn("[ ] ffmpeg: install it with: x", lines)
+        self.assertTrue(check_setup.build_report(["captions"], {"ffmpeg": (True, "ok")})[1])
 
-    def test_programa_fechado_nao_aparece_como_falta(self):
-        resultados = {"ffmpeg": (True, "ok"), "Transcriber (faster-whisper)": (True, "ok"),
-                      "Voice Studio": (False, check_setup.FECHADO)}
-        linhas, tudo = check_setup.montar_relatorio(["voicestudio"], resultados)
-        self.assertFalse(tudo)
-        self.assertTrue(linhas[0].startswith("OPEN"))
-        resultados["ffmpeg"] = (False, "instale")
-        self.assertTrue(check_setup.montar_relatorio(["voicestudio"], resultados)[0][0]
+    def test_closed_program_is_not_reported_as_missing(self):
+        results = {"ffmpeg": (True, "ok"), "Transcriber (faster-whisper)": (True, "ok"),
+                   "Voice Studio": (False, check_setup.CLOSED)}
+        lines, all_ready = check_setup.build_report(["voicestudio"], results)
+        self.assertFalse(all_ready)
+        self.assertTrue(lines[0].startswith("OPEN"))
+        results["ffmpeg"] = (False, "instale")
+        self.assertTrue(check_setup.build_report(["voicestudio"], results)[0][0]
                         .startswith("MISSING"))
 
-    def test_nunca_mostra_a_chave(self):
-        with mock.patch.dict(os.environ, {"ELEVENLABS_API_KEY": "segredo-123"}):
-            pronto, detalhe = check_setup.ver_chave("ELEVENLABS_API_KEY", "x")
-        self.assertTrue(pronto)
-        self.assertNotIn("segredo", detalhe)
+    def test_never_shows_the_key(self):
+        with mock.patch.dict(os.environ, {"ELEVENLABS_API_KEY": "secret-123"}):
+            ready, detail = check_setup.check_key("ELEVENLABS_API_KEY", "x")
+        self.assertTrue(ready)
+        self.assertNotIn("secret", detail)
 
-    def test_diferencia_fechado_de_nao_instalado(self):
-        with mock.patch("check_setup.voicestudio.esta_aberto", return_value=False):
-            with mock.patch("check_setup.pasta_do_voice_studio", return_value=Path(".")):
-                self.assertIn("closed", check_setup.ver_voice_studio()[1])
-            with mock.patch("check_setup.pasta_do_voice_studio", return_value=None), \
+    def test_tells_closed_from_not_installed(self):
+        with mock.patch("check_setup.voicestudio.is_open", return_value=False):
+            with mock.patch("check_setup.voice_studio_folder", return_value=Path(".")):
+                self.assertIn("closed", check_setup.check_voice_studio()[1])
+            with mock.patch("check_setup.voice_studio_folder", return_value=None), \
                     mock.patch("check_setup.shutil.disk_usage", return_value=mock.Mock(free=3e9)):
-                aviso = check_setup.ver_voice_studio()[1]
-        self.assertIn("5 to 10 GB", aviso)
-        self.assertIn("free up space", aviso)
+                warning = check_setup.check_voice_studio()[1]
+        self.assertIn("5 to 10 GB", warning)
+        self.assertIn("free up space", warning)
 
 
 if __name__ == "__main__":

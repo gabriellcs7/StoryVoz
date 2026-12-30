@@ -1,26 +1,26 @@
-"""Lista as vozes que vêm com a skill."""
+"""Lists the voices that come with the skill."""
 import json
 import sys
 from pathlib import Path
 
-PASTA = Path(__file__).resolve().parents[1] / "voices"
-PRIMEIRA = "young-female"
+FOLDER = Path(__file__).resolve().parents[1] / "voices"
+FIRST = "young-female"
 
 
-def carregar():
-    return json.loads((PASTA / "voices.json").read_text(encoding="utf-8"))
+def load():
+    return json.loads((FOLDER / "voices.json").read_text(encoding="utf-8"))
 
 
-def amostra(nome):
-    """O áudio da voz e o texto falado nele."""
-    voz = carregar()[nome]
-    return PASTA / voz["file"], voz["text"]
+def sample(name):
+    """The audio of the voice and the text spoken in it."""
+    voice = load()[name]
+    return FOLDER / voice["file"], voice["text"]
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    for nome, voz in carregar().items():
-        print(f"{nome} ({voz['tone']}): {PASTA / voz['file']}")
+    for name, voice in load().items():
+        print(f"{name} ({voice['tone']}): {FOLDER / voice['file']}")
 
 
 if __name__ == "__main__":

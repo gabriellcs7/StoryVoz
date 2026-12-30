@@ -1,56 +1,56 @@
-"""Leitura do roteiro, com mensagens claras quando algo dá errado."""
+"""Reads the script, with clear messages when something goes wrong."""
 import re
 import sys
 
-MARCA = re.compile(r"\[(?:(\d+):)?(\d+):(\d{2}(?:[.,]\d+)?)\]\s*")
+TIME_MARK = re.compile(r"\[(?:(\d+):)?(\d+):(\d{2}(?:[.,]\d+)?)\]\s*")
 
 
-def decodificar(bruto):
-    """Aceita UTF-8 e também o que o Bloco de Notas e o PowerShell podem salvar."""
-    if bruto.startswith((b"\xff\xfe", b"\xfe\xff")):
-        return bruto.decode("utf-16")
+def decode(raw):
+    """Accepts UTF-8 and also what Notepad and PowerShell may save."""
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16")
     try:
-        return bruto.decode("utf-8-sig")
+        return raw.decode("utf-8-sig")
     except UnicodeDecodeError:
-        return bruto.decode("cp1252", errors="replace")
+        return raw.decode("cp1252", errors="replace")
 
 
-def separar_tempos(texto):
-    """Tira marcas como [0:03] do começo das linhas. Devolve (texto, segundos).
+def split_times(text):
+    """Removes marks like [0:03] from the start of the lines. Returns (text, seconds).
 
-    Sem marcas, os segundos vêm como None. Com elas, cada linha é a fala de uma cena.
+    Without marks, the seconds are None. With them, each line is the speech of a scene.
     """
-    linhas = [linha.strip() for linha in texto.splitlines() if linha.strip()]
-    marcas = [MARCA.match(linha) for linha in linhas]
-    if not any(marcas):
-        return texto, None
-    tempos, falas = [], []
-    for numero, (linha, marca) in enumerate(zip(linhas, marcas), 1):
-        fala = linha[marca.end():] if marca else ""
-        if not fala:
-            raise ValueError(f"line {numero} needs a time and some speech, like: [0:03] Hello.")
-        horas, minutos, segundos = marca.groups()
-        tempo = int(horas or 0) * 3600 + int(minutos) * 60 + float(segundos.replace(",", "."))
-        if tempos and tempo <= tempos[-1]:
-            raise ValueError(f"the time of line {numero} must come after the previous one")
-        tempos.append(tempo)
-        falas.append(fala)
-    return "\n".join(falas), tempos
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    marks = [TIME_MARK.match(line) for line in lines]
+    if not any(marks):
+        return text, None
+    times, speeches = [], []
+    for number, (line, mark) in enumerate(zip(lines, marks), 1):
+        speech = line[mark.end():] if mark else ""
+        if not speech:
+            raise ValueError(f"line {number} needs a time and some speech, like: [0:03] Hello.")
+        hours, minutes, seconds = mark.groups()
+        time = int(hours or 0) * 3600 + int(minutes) * 60 + float(seconds.replace(",", "."))
+        if times and time <= times[-1]:
+            raise ValueError(f"the time of line {number} must come after the previous one")
+        times.append(time)
+        speeches.append(speech)
+    return "\n".join(speeches), times
 
 
-def ler_com_tempos(caminho):
+def read_with_times(path):
     try:
-        with open(caminho, "rb") as arquivo:
-            texto = decodificar(arquivo.read()).strip()
+        with open(path, "rb") as file:
+            text = decode(file.read()).strip()
     except OSError:
-        sys.exit(f"Could not open the file {caminho}.")
-    if not texto:
+        sys.exit(f"Could not open the file {path}.")
+    if not text:
         sys.exit("The script is empty.")
     try:
-        return separar_tempos(texto)
-    except ValueError as erro:
-        sys.exit(f"In the script, {erro}.")
+        return split_times(text)
+    except ValueError as error:
+        sys.exit(f"In the script, {error}.")
 
 
-def ler(caminho):
-    return ler_com_tempos(caminho)[0]
+def read(path):
+    return read_with_times(path)[0]

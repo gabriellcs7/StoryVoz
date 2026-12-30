@@ -5,83 +5,83 @@ import re
 import sys
 from pathlib import Path
 
-# Fica na pasta da pessoa, fora da skill e fora do repositório.
-CAMINHO = Path.home() / ".storyvoz" / "pronunciation.json"
-# Em português, várias vozes da Libra dizem "skill" como "que eu"; assim, todas acertam.
+# Kept in the person's folder, outside the skill and the repository.
+PATH = Path.home() / ".storyvoz" / "pronunciation.json"
+# In Portuguese, several Libra voices say "skill" like "que eu"; this way they all get it right.
 LIBRA = {"skill": "isquíl", "skills": "isquíls"}
 
 
-def carregar(caminho=CAMINHO):
-    antigo = Path(caminho).with_name("pronuncia.json")    # nome usado até dezembro de 2026
-    if antigo.exists() and not Path(caminho).exists():
-        caminho = antigo
+def load(path=PATH):
+    old_path = Path(path).with_name("pronuncia.json")    # name used until December 2026
+    if old_path.exists() and not Path(path).exists():
+        path = old_path
     try:
-        with open(caminho, encoding="utf-8-sig") as arquivo:
-            dados = json.load(arquivo)
+        with open(path, encoding="utf-8-sig") as file:
+            data = json.load(file)
     except FileNotFoundError:
         return {}
-    if not isinstance(dados, dict):
+    if not isinstance(data, dict):
         raise ValueError("the dictionary must be a JSON object")
-    return dados
+    return data
 
 
-def para_libra(dicionario, idioma):
-    """Soma as correções da Libra; o que a pessoa ensinou vale mais."""
-    if idioma != "pt":
-        return dicionario
-    ensinadas = {escrita.lower() for escrita in dicionario}
-    return {**{e: fala for e, fala in LIBRA.items() if e not in ensinadas}, **dicionario}
+def for_libra(dictionary, language):
+    """Adds the Libra corrections; what the person taught takes priority."""
+    if language != "pt":
+        return dictionary
+    taught = {written.lower() for written in dictionary}
+    return {**{e: spoken for e, spoken in LIBRA.items() if e not in taught}, **dictionary}
 
 
-def salvar(dicionario, caminho=CAMINHO):
-    caminho = Path(caminho)
-    caminho.parent.mkdir(parents=True, exist_ok=True)
-    with open(caminho, "w", encoding="utf-8") as arquivo:
-        json.dump(dicionario, arquivo, ensure_ascii=False, indent=2)
+def save(dictionary, path=PATH):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as file:
+        json.dump(dictionary, file, ensure_ascii=False, indent=2)
 
 
-def aplicar(texto, dicionario):
-    """Troca palavras inteiras, sem diferenciar maiúsculas, em uma só passada."""
-    if not dicionario:
-        return texto
-    formas = {escrita.lower(): fala for escrita, fala in dicionario.items()}
-    # As maiores primeiro, para "Story Voz" valer antes de "Voz".
-    opcoes = "|".join(re.escape(e) for e in sorted(formas, key=len, reverse=True))
-    padrao = re.compile(rf"(?<!\w)(?:{opcoes})(?!\w)", re.IGNORECASE)
-    return padrao.sub(lambda m: formas.get(m.group(0).lower(), m.group(0)), texto)
+def apply(text, dictionary):
+    """Replaces whole words, ignoring case, in a single pass."""
+    if not dictionary:
+        return text
+    spoken_forms = {written.lower(): spoken for written, spoken in dictionary.items()}
+    # Longest first, so "Story Voz" comes before "Voz".
+    options = "|".join(re.escape(e) for e in sorted(spoken_forms, key=len, reverse=True))
+    pattern = re.compile(rf"(?<!\w)(?:{options})(?!\w)", re.IGNORECASE)
+    return pattern.sub(lambda m: spoken_forms.get(m.group(0).lower(), m.group(0)), text)
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
-    acoes = parser.add_subparsers(dest="action", required=True)
-    adicionar = acoes.add_parser("add", help="teaches a pronunciation")
-    adicionar.add_argument("written")
-    adicionar.add_argument("spoken")
-    remover = acoes.add_parser("remove")
-    remover.add_argument("written")
-    acoes.add_parser("list")
+    actions = parser.add_subparsers(dest="action", required=True)
+    add_action = actions.add_parser("add", help="teaches a pronunciation")
+    add_action.add_argument("written")
+    add_action.add_argument("spoken")
+    remove_action = actions.add_parser("remove")
+    remove_action.add_argument("written")
+    actions.add_parser("list")
     args = parser.parse_args()
 
-    dicionario = carregar()
+    dictionary = load()
     if args.action == "list":
-        for escrita, fala in dicionario.items():
-            print(f"{escrita} -> {fala}")
-        if not dicionario:
+        for written, spoken in dictionary.items():
+            print(f"{written} -> {spoken}")
+        if not dictionary:
             print("The dictionary is empty.")
         return
-    escrita = args.written.strip()
-    if not escrita:
+    written = args.written.strip()
+    if not written:
         sys.exit("Give the word.")
-    anterior = [e for e in dicionario if e.lower() == escrita.lower()]
-    for e in anterior:
-        del dicionario[e]
+    previous = [e for e in dictionary if e.lower() == written.lower()]
+    for e in previous:
+        del dictionary[e]
     if args.action == "add":
-        dicionario[escrita] = args.spoken
-    elif not anterior:
-        sys.exit(f'"{escrita}" is not in the dictionary.')
-    salvar(dicionario)
+        dictionary[written] = args.spoken
+    elif not previous:
+        sys.exit(f'"{written}" is not in the dictionary.')
+    save(dictionary)
     print("Dictionary updated.")
 
 

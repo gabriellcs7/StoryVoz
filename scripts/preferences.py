@@ -4,9 +4,9 @@ import json
 import sys
 from pathlib import Path
 
-# Fica na pasta da pessoa, fora da skill e fora do repositório.
-CAMINHO = Path.home() / ".storyvoz" / "preferences.json"
-CAMPOS = {
+# Kept in the person's folder, outside the skill and the repository.
+PATH = Path.home() / ".storyvoz" / "preferences.json"
+FIELDS = {
     "tool": "libra, gemini, voicestudio or elevenlabs",
     "voice": "young-female, omar, Puck, a profile name or a voice ID",
     "language": "pt, en, es, fr or it",
@@ -17,82 +17,82 @@ CAMPOS = {
     "audience": "who the videos are for",
     "commercial": "yes or no",
 }
-OPCOES = {
+OPTIONS = {
     "tool": ("libra", "gemini", "voicestudio", "elevenlabs"),
     "language": ("pt", "en", "es", "fr", "it"),
     "pace": ("slow", "normal", "fast"),
     "commercial": ("yes", "no"),
 }
-# Como as escolhas eram guardadas até dezembro de 2026.
-ANTIGAS = {"ferramenta": "tool", "voz": "voice", "idioma": "language", "plataforma": "platform",
-           "duracao": "duration", "tom": "tone", "ritmo": "pace", "publico": "audience",
-           "comercial": "commercial", "lento": "slow", "rapido": "fast", "sim": "yes", "não": "no",
-           "feminina-jovem": "young-female", "feminina-aguda": "bright-female",
-           "masculina-jovem": "young-male", "masculina-adulta": "adult-male"}
+# How the choices were saved until December 2026, in Portuguese.
+OLD_NAMES = {"ferramenta": "tool", "voz": "voice", "idioma": "language", "plataforma": "platform",
+             "duracao": "duration", "tom": "tone", "ritmo": "pace", "publico": "audience",
+             "comercial": "commercial", "lento": "slow", "rapido": "fast", "sim": "yes", "não": "no",
+             "feminina-jovem": "young-female", "feminina-aguda": "bright-female",
+             "masculina-jovem": "young-male", "masculina-adulta": "adult-male"}
 
 
-def carregar(caminho=CAMINHO):
-    antigo = Path(caminho).with_name("preferencias.json")
-    if antigo.exists() and not Path(caminho).exists():
-        return {ANTIGAS.get(campo, campo): ANTIGAS.get(valor, valor)
-                for campo, valor in carregar(antigo).items()}
+def load(path=PATH):
+    old_path = Path(path).with_name("preferencias.json")
+    if old_path.exists() and not Path(path).exists():
+        return {OLD_NAMES.get(field, field): OLD_NAMES.get(value, value)
+                for field, value in load(old_path).items()}
     try:
-        dados = json.loads(Path(caminho).read_text(encoding="utf-8-sig"))
+        data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     except FileNotFoundError:
         return {}
-    if not isinstance(dados, dict):
+    if not isinstance(data, dict):
         raise ValueError("the file must be a JSON object")
-    return dados
+    return data
 
 
-def salvar(dados, caminho=CAMINHO):
-    caminho = Path(caminho)
-    caminho.parent.mkdir(parents=True, exist_ok=True)
-    caminho.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+def save(data, path=PATH):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def interpretar(item):
-    """Transforma "campo=valor" em par, recusando o que a skill não usa."""
-    campo, igual, valor = item.partition("=")
-    campo, valor = campo.strip().lower(), valor.strip()
-    if campo not in CAMPOS or not igual or not valor:
+def parse(item):
+    """Turns "field=value" into a pair, refusing what the skill doesn't use."""
+    field, equals, value = item.partition("=")
+    field, value = field.strip().lower(), value.strip()
+    if field not in FIELDS or not equals or not value:
         raise ValueError(f'"{item}" is not valid. Use field=value, with one of these fields: '
-                         + ", ".join(CAMPOS))
-    if campo in OPCOES:
-        valor = valor.lower()
-        if valor not in OPCOES[campo]:
-            raise ValueError(f"{campo} accepts: {CAMPOS[campo]}")
-    if campo == "duration" and not (valor.isdecimal() and int(valor) > 0):
+                         + ", ".join(FIELDS))
+    if field in OPTIONS:
+        value = value.lower()
+        if value not in OPTIONS[field]:
+            raise ValueError(f"{field} accepts: {FIELDS[field]}")
+    if field == "duration" and not (value.isdecimal() and int(value) > 0):
         raise ValueError("duration must be a number of seconds")
-    return campo, valor
+    return field, value
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
-    acoes = parser.add_subparsers(dest="action", required=True)
-    acoes.add_parser("show")
-    guardar = acoes.add_parser("save", help="fields: " + ", ".join(CAMPOS))
-    guardar.add_argument("items", nargs="+", metavar="field=value")
-    esquecer = acoes.add_parser("forget", help="deletes the given fields, or everything")
-    esquecer.add_argument("fields", nargs="*")
+    actions = parser.add_subparsers(dest="action", required=True)
+    actions.add_parser("show")
+    add_phrase = actions.add_parser("save", help="fields: " + ", ".join(FIELDS))
+    add_phrase.add_argument("items", nargs="+", metavar="field=value")
+    forget_action = actions.add_parser("forget", help="deletes the given fields, or everything")
+    forget_action.add_argument("fields", nargs="*")
     args = parser.parse_args()
 
     try:
-        dados = carregar()
+        data = load()
         if args.action == "save":
-            dados.update(interpretar(item) for item in args.items)
-            salvar(dados)
+            data.update(parse(item) for item in args.items)
+            save(data)
         elif args.action == "forget":
-            for campo in args.fields or list(dados):
-                dados.pop(campo, None)
-            salvar(dados)
-    except (OSError, ValueError) as erro:
-        sys.exit(f"Could not use the preferences: {erro}")
-    for campo, valor in dados.items():
-        print(f"{campo}: {valor}")
-    if not dados:
+            for field in args.fields or list(data):
+                data.pop(field, None)
+            save(data)
+    except (OSError, ValueError) as error:
+        sys.exit(f"Could not use the preferences: {error}")
+    for field, value in data.items():
+        print(f"{field}: {value}")
+    if not data:
         print("No preferences saved.")
 
 

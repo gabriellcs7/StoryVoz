@@ -8,77 +8,77 @@ import unittest
 import wave
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "scripts"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 import place_on_video as cv
 import saved_phrases
 
-TAXA = 24000
+RATE = 24000
 
 
-def tom(caminho, segundos, frequencia=440, volume=8000):
-    amostras = array.array("h", (int(volume * math.sin(2 * math.pi * frequencia * n / TAXA))
-                                 for n in range(int(segundos * TAXA))))
-    with wave.open(str(caminho), "wb") as audio:
-        audio.setparams((1, 2, TAXA, 0, "NONE", ""))
-        audio.writeframes(amostras.tobytes())
+def tone(path, seconds, frequency=440, volume=8000):
+    samples = array.array("h", (int(volume * math.sin(2 * math.pi * frequency * n / RATE))
+                                for n in range(int(seconds * RATE))))
+    with wave.open(str(path), "wb") as audio:
+        audio.setparams((1, 2, RATE, 0, "NONE", ""))
+        audio.writeframes(samples.tobytes())
 
 
-class ColocarTest(unittest.TestCase):
+class PlaceOnVideoTest(unittest.TestCase):
     def setUp(self):
-        temporaria = tempfile.TemporaryDirectory()
-        self.addCleanup(temporaria.cleanup)
-        self.pasta = Path(temporaria.name)
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.folder = Path(temporary.name)
 
-    def test_acha_falas_que_nao_cabem(self):
-        sobras = cv.achar_sobras([0, 2, 5], [2, 3.5, 1], 5.5)
-        self.assertEqual(sobras, [(2, 0.5, 3), (3, 0.5, 0.5)])
+    def test_finds_lines_that_do_not_fit(self):
+        overflows = cv.find_overflows([0, 2, 5], [2, 3.5, 1], 5.5)
+        self.assertEqual(overflows, [(2, 0.5, 3), (3, 0.5, 0.5)])
 
-    def test_cada_fala_entra_no_tempo_exato(self):
-        fala, trilha = self.pasta / "fala.wav", self.pasta / "trilha.wav"
-        tom(fala, 0.5)
-        cv.montar_trilha([fala, fala], [0.25, 2], 3, trilha)
-        amostras, taxa = cv.ler_wav(trilha)
-        self.assertEqual(len(amostras), 3 * taxa)
-        fortes = [n / taxa for n, valor in enumerate(amostras) if abs(valor) > 500]
-        self.assertAlmostEqual(fortes[0], 0.25, delta=0.002)
-        self.assertAlmostEqual(min(t for t in fortes if t > 1), 2, delta=0.002)
-        self.assertAlmostEqual(fortes[-1], 2.5, delta=0.002)
+    def test_each_line_starts_at_its_exact_time(self):
+        speech, track = self.folder / "speech.wav", self.folder / "track.wav"
+        tone(speech, 0.5)
+        cv.build_track([speech, speech], [0.25, 2], 3, track)
+        samples, rate = cv.read_wav(track)
+        self.assertEqual(len(samples), 3 * rate)
+        loud = [n / rate for n, value in enumerate(samples) if abs(value) > 500]
+        self.assertAlmostEqual(loud[0], 0.25, delta=0.002)
+        self.assertAlmostEqual(min(t for t in loud if t > 1), 2, delta=0.002)
+        self.assertAlmostEqual(loud[-1], 2.5, delta=0.002)
 
-    def montar(self, som, tempos="[0:00.5] Oi.\n[0:02] Tchau.\n"):
-        video, texto = self.pasta / "v.mp4", self.pasta / "r.txt"
-        entrada = ["-f", "lavfi", "-i", "sine=200:d=4"] if som else []
+    def build_items(self, sound, times="[0:00.5] Oi.\n[0:02] Tchau.\n"):
+        video, text = self.folder / "v.mp4", self.folder / "r.txt"
+        source = ["-f", "lavfi", "-i", "sine=200:d=4"] if sound else []
         subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=blue:s=64x64:d=4:r=10",
-                        *entrada, "-pix_fmt", "yuv420p", str(video)], check=True)
-        texto.write_text(tempos, encoding="utf-8")
-        tom(self.pasta / "fala.wav", 0.8)
-        guardadas = saved_phrases.Guardadas(self.pasta / "n-phrases", "x", "male", "pt")
-        for numero, frase in enumerate(("Oi.", "Tchau."), 1):
-            guardadas.guardar(numero, frase, frase, [(self.pasta / "fala.wav", [])], 1, 1)
+                        *source, "-pix_fmt", "yuv420p", str(video)], check=True)
+        text.write_text(times, encoding="utf-8")
+        tone(self.folder / "speech.wav", 0.8)
+        saved = saved_phrases.SavedPhrases(self.folder / "n-phrases", "x", "male", "pt")
+        for number, phrase in enumerate(("Oi.", "Tchau."), 1):
+            saved.add_phrase(number, phrase, phrase, [(self.folder / "speech.wav", [])], 1, 1)
         return subprocess.run(
-            [sys.executable, str(RAIZ / "scripts/place_on_video.py"), str(video), str(texto),
-             str(self.pasta / "n.mp3"), "--output", str(self.pasta / "novo.mp4"),
-             "--captions", str(self.pasta / "l.srt")],
+            [sys.executable, str(ROOT / "scripts/place_on_video.py"), str(video), str(text),
+             str(self.folder / "n.mp3"), "--output", str(self.folder / "new.mp4"),
+             "--captions", str(self.folder / "l.srt")],
             capture_output=True, text=True, encoding="utf-8")
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "precisa do ffmpeg")
-    def test_cria_o_video_com_e_sem_som_original(self):
-        for som in (True, False):
-            with self.subTest(som=som):
+    def test_creates_the_video_with_and_without_original_sound(self):
+        for sound in (True, False):
+            with self.subTest(sound=sound):
                 self.setUp()
-                resultado = self.montar(som)
-                self.assertEqual(resultado.returncode, 0, resultado.stderr)
-                duracao, tem_som = cv.examinar(self.pasta / "novo.mp4")
-                self.assertAlmostEqual(duracao, 4, delta=0.1)
-                self.assertTrue(tem_som)
-                self.assertIn("00:00:02,", (self.pasta / "l.srt").read_text(encoding="utf-8"))
+                result = self.build_items(sound)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                duration, has_sound = cv.inspect_video(self.folder / "new.mp4")
+                self.assertAlmostEqual(duration, 4, delta=0.1)
+                self.assertTrue(has_sound)
+                self.assertIn("00:00:02,", (self.folder / "l.srt").read_text(encoding="utf-8"))
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "precisa do ffmpeg")
-    def test_nao_cria_o_video_se_a_fala_nao_cabe(self):
-        resultado = self.montar(False, "[0:00.5] Oi.\n[0:01] Tchau.\n")
-        self.assertEqual(resultado.returncode, 1)
-        self.assertIn("1. 0.3s too long: Oi.", resultado.stdout)
-        self.assertFalse((self.pasta / "novo.mp4").exists())
+    def test_does_not_create_the_video_if_a_line_does_not_fit(self):
+        result = self.build_items(False, "[0:00.5] Oi.\n[0:01] Tchau.\n")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("1. 0.3s too long: Oi.", result.stdout)
+        self.assertFalse((self.folder / "new.mp4").exists())
 
 
 if __name__ == "__main__":

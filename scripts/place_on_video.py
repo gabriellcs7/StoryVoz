@@ -16,95 +16,95 @@ import generate_captions
 import script
 import sync
 import volume
-from narrate import nivelar
+from narrate import level
 
-REDUCAO = 12    # dB a menos no som original durante a fala
-RAMPA = 0.25    # segundos para baixar e para voltar
-FORMATOS = (".mp4", ".mov", ".mkv")
+REDUCTION = 12    # dB taken from the original sound during speech
+RAMP = 0.25    # seconds to go down and to come back
+FORMATS = (".mp4", ".mov", ".mkv")
 
 
-def ler_wav(arquivo):
-    with wave.open(str(arquivo)) as audio:
+def read_wav(file):
+    with wave.open(str(file)) as audio:
         return array.array("h", audio.readframes(audio.getnframes())), audio.getframerate()
 
 
-def duracao_wav(arquivo):
-    with wave.open(str(arquivo)) as audio:
+def wav_duration(file):
+    with wave.open(str(file)) as audio:
         return audio.getnframes() / audio.getframerate()
 
 
-def examinar(video):
-    """Devolve a duração, em segundos, e se o vídeo tem som."""
-    saida = subprocess.run(
+def inspect_video(video):
+    """Returns the duration, in seconds, and whether the video has sound."""
+    output = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type",
          "-of", "default=nw=1", str(video)],
         capture_output=True, encoding="utf-8", errors="replace", check=True).stdout
-    dados = saida.split()
-    if "codec_type=video" not in dados:
+    data = output.split()
+    if "codec_type=video" not in data:
         raise ValueError("the file has no picture")
-    duracao = [d.partition("=")[2] for d in dados if d.startswith("duration=")]
-    return float(duracao[0]), "codec_type=audio" in dados
+    duration = [d.partition("=")[2] for d in data if d.startswith("duration=")]
+    return float(duration[0]), "codec_type=audio" in data
 
 
-def achar_sobras(tempos, duracoes, total):
-    """Falas que não cabem: (número, segundos que passam, segundos da cena)."""
-    sobras = []
-    for numero, (inicio, fim, fala) in enumerate(
-            zip(tempos, tempos[1:] + [total], duracoes), 1):
-        if fala > fim - inicio:
-            sobras.append((numero, fala - (fim - inicio), max(0.0, fim - inicio)))
-    return sobras
+def find_overflows(times, durations, total):
+    """Lines that don't fit: (number, seconds over, seconds of the scene)."""
+    overflows = []
+    for number, (start, end, speech) in enumerate(
+            zip(times, times[1:] + [total], durations), 1):
+        if speech > end - start:
+            overflows.append((number, speech - (end - start), max(0.0, end - start)))
+    return overflows
 
 
-def montar_trilha(arquivos, tempos, total, destino):
-    """Um áudio do tamanho do vídeo, com cada fala no seu tempo."""
-    trilha = taxa = None
-    for arquivo, tempo in zip(arquivos, tempos):
-        fala, taxa_da_fala = ler_wav(arquivo)
-        if trilha is None:
-            taxa = taxa_da_fala
-            trilha = array.array("h", bytes(2 * round(total * taxa)))
-        if taxa_da_fala != taxa:
+def build_track(files, times, total, destination):
+    """An audio track as long as the video, with each line at its time."""
+    track = rate = None
+    for file, time in zip(files, times):
+        speech, speech_rate = read_wav(file)
+        if track is None:
+            rate = speech_rate
+            track = array.array("h", bytes(2 * round(total * rate)))
+        if speech_rate != rate:
             raise ValueError("the clips have different sample rates")
-        inicio = round(tempo * taxa)
-        fala = nivelar(fala)[:len(trilha) - inicio]
-        trilha[inicio:inicio + len(fala)] = fala
-    with wave.open(str(destino), "wb") as audio:
-        audio.setparams((1, 2, taxa, 0, "NONE", ""))
-        audio.writeframes(trilha.tobytes())
+        start = round(time * rate)
+        speech = level(speech)[:len(track) - start]
+        track[start:start + len(speech)] = speech
+    with wave.open(str(destination), "wb") as audio:
+        audio.setparams((1, 2, rate, 0, "NONE", ""))
+        audio.writeframes(track.tobytes())
 
 
-def filtro_do_original(intervalos):
-    """Baixa o som original durante as falas, com uma rampa nas pontas."""
-    falando = "+".join(f"clip(min((t-{a:.2f})/{RAMPA}+1,({b:.2f}-t)/{RAMPA}+1),0,1)"
-                       for a, b in intervalos)
-    return f"volume='pow(10,-{REDUCAO}/20*min(1,{falando}))':eval=frame"
+def original_sound_filter(intervals):
+    """Lowers the original sound during the lines, with a ramp at each end."""
+    speaking = "+".join(f"clip(min((t-{a:.2f})/{RAMP}+1,({b:.2f}-t)/{RAMP}+1),0,1)"
+                        for a, b in intervals)
+    return f"volume='pow(10,-{REDUCTION}/20*min(1,{speaking}))':eval=frame"
 
 
-def misturar(video, voz, intervalos, destino):
-    comum = "aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo"
+def mix_audio(video, voice, intervals, destination):
+    common = "aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo"
     subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-i", str(voz), "-i", str(video), "-filter_complex",
-         f"[0:a]{comum}[v];[1:a:0]{comum},{filtro_do_original(intervalos)}[o];"
+        ["ffmpeg", "-v", "error", "-y", "-i", str(voice), "-i", str(video), "-filter_complex",
+         f"[0:a]{common}[v];[1:a:0]{common},{original_sound_filter(intervals)}[o];"
          "[v][o]amix=inputs=2:duration=first:normalize=0[m]",
-         "-map", "[m]", "-c:a", "pcm_f32le", str(destino)], check=True)
+         "-map", "[m]", "-c:a", "pcm_f32le", str(destination)], check=True)
 
 
-def gravar_video(video, audio, destino):
+def write_video(video, audio, destination):
     subprocess.run(
         ["ffmpeg", "-v", "error", "-n", "-i", str(video), "-i", str(audio), "-map", "0:v:0",
          "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-         "-movflags", "+faststart", str(destino)], check=True)
+         "-movflags", "+faststart", str(destination)], check=True)
 
 
-def legendar(frases, arquivos, tempos, max_palavras=6):
-    blocos, intervalos = [], []
-    for frase, arquivo, tempo in zip(frases, arquivos, tempos):
-        partes = generate_captions.dividir(frase, max_palavras)
-        for bloco, (a, b) in zip(partes, sync.tempos(partes, *sync.analisar(arquivo))):
-            blocos.append(bloco)
-            intervalos.append((tempo + a, tempo + b))
-    return generate_captions.srt_por_tempos(blocos, intervalos)
+def build_captions(phrases, files, times, max_words=6):
+    blocks, intervals = [], []
+    for phrase, file, time in zip(phrases, files, times):
+        parts = generate_captions.split_blocks(phrase, max_words)
+        for block, (a, b) in zip(parts, sync.times(parts, *sync.analyze(file))):
+            blocks.append(block)
+            intervals.append((time + a, time + b))
+    return generate_captions.srt_from_times(blocks, intervals)
 
 
 def main():
@@ -119,60 +119,60 @@ def main():
     parser.add_argument("--mute-original", action="store_true", help="keeps only the voice")
     parser.add_argument("--captions", metavar="FILE", help="also saves .srt captions")
     args = parser.parse_args()
-    if Path(args.output).suffix.lower() not in FORMATOS:
-        parser.error("--output must end in " + ", ".join(FORMATOS))
+    if Path(args.output).suffix.lower() not in FORMATS:
+        parser.error("--output must end in " + ", ".join(FORMATS))
     if not Path(args.video).is_file():
         sys.exit("Video not found.")
-    for caminho in filter(None, (args.output, args.captions)):
-        if Path(caminho).exists():
-            sys.exit(f"{caminho} already exists. Choose another name.")
+    for path in filter(None, (args.output, args.captions)):
+        if Path(path).exists():
+            sys.exit(f"{path} already exists. Choose another name.")
 
-    texto, tempos = script.ler_com_tempos(args.script)
-    if not tempos:
+    text, times = script.read_with_times(args.script)
+    if not times:
         sys.exit("Each line of the script needs its time at the start, like: [0:03] Hello.")
-    frases = texto.splitlines()
+    phrases = text.splitlines()
     try:
-        pasta, dados = saved_phrases.abrir(args.narration)
+        folder, data = saved_phrases.open_saved(args.narration)
     except (OSError, ValueError):
         sys.exit("The saved phrases for this narration were not found.")
-    guardadas = [f for _, f in sorted(dados["frases"].items(), key=lambda par: int(par[0]))]
-    if [f["frase"] for f in guardadas] != frases:
+    saved = [f for _, f in sorted(data["phrases"].items(), key=lambda pair: int(pair[0]))]
+    if [f["phrase"] for f in saved] != phrases:
         sys.exit("The script text changed after the narration. Record again with narrate.py "
                  "--reuse. Changing only the times doesn't require this.")
-    arquivos = [pasta / f["versoes"][f["escolhida"] - 1]["arquivo"] for f in guardadas]
+    files = [folder / f["versions"][f["chosen"] - 1]["file"] for f in saved]
 
     try:
-        total, tem_som = examinar(args.video)
-        duracoes = [duracao_wav(arquivo) for arquivo in arquivos]
-        sobras = achar_sobras(tempos, duracoes, total)
-        if sobras:
+        total, has_sound = inspect_video(args.video)
+        durations = [wav_duration(file) for file in files]
+        overflows = find_overflows(times, durations, total)
+        if overflows:
             print("The video was not created, because these lines don't fit their scenes:")
-            for numero, passa, cena in sobras:
-                print(f"{numero}. {passa:.1f}s too long: {frases[numero - 1]}")
-                cabem = [f"{numero}:{v}" for v, versao in enumerate(guardadas[numero - 1]["versoes"], 1)
-                         if duracao_wav(pasta / versao["arquivo"]) <= cena]
-                if cabem:
-                    print(f"   fits with --choose {cabem[0]} in narrate.py")
+            for number, excess, scene in overflows:
+                print(f"{number}. {excess:.1f}s too long: {phrases[number - 1]}")
+                fitting = [f"{number}:{v}" for v, version in enumerate(saved[number - 1]["versions"], 1)
+                           if wav_duration(folder / version["file"]) <= scene]
+                if fitting:
+                    print(f"   fits with --choose {fitting[0]} in narrate.py")
             sys.exit("Shorten these lines, change the times or record with --pace fast.")
-        intervalos = [(t, t + d) for t, d in zip(tempos, duracoes)]
-        with tempfile.TemporaryDirectory() as temporaria:
-            bruta, voz, mistura, final = (Path(temporaria, f"{nome}.wav")
-                                          for nome in ("bruta", "voz", "mistura", "final"))
-            montar_trilha(arquivos, tempos, total, bruta)
-            volume.ajustar(bruta, voz)
-            if tem_som and not args.mute_original:
-                misturar(args.video, voz, intervalos, mistura)
-                volume.ajustar(mistura, final)
+        intervals = [(t, t + d) for t, d in zip(times, durations)]
+        with tempfile.TemporaryDirectory() as temporary:
+            raw_track, voice, mix, final = (Path(temporary, f"{name}.wav")
+                                            for name in ("raw", "voice", "mix", "final"))
+            build_track(files, times, total, raw_track)
+            volume.adjust(raw_track, voice)
+            if has_sound and not args.mute_original:
+                mix_audio(args.video, voice, intervals, mix)
+                volume.adjust(mix, final)
             else:
-                final = voz
-            gravar_video(args.video, final, args.output)
+                final = voice
+            write_video(args.video, final, args.output)
         if args.captions:
-            Path(args.captions).write_text(legendar(frases, arquivos, tempos), encoding="utf-8")
+            Path(args.captions).write_text(build_captions(phrases, files, times), encoding="utf-8")
             print(f"Captions saved to {args.captions}")
     except FileNotFoundError:
         sys.exit("ffmpeg not found.")
-    except (OSError, ValueError, subprocess.CalledProcessError) as erro:
-        sys.exit(f"Could not build the video: {erro}")
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(f"Could not build the video: {error}")
     print(f"Narrated video saved to {args.output}")
 
 
