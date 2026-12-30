@@ -1,6 +1,6 @@
 # Cloning your own voice in Voice Studio
 
-The question in step 4 of [SKILL.md](../SKILL.md) comes first. Then follow [clonagem.md](clonagem.md): confirm that the voice belongs to the person or that its owner gave authorization. Explain that the default model is **non-commercial**, even with their own voice.
+The question in step 4 of [SKILL.md](../SKILL.md) comes first. Then follow [voice-cloning.md](voice-cloning.md): confirm that the voice belongs to the person or that its owner gave authorization. Explain that the default model is **non-commercial**, even with their own voice.
 
 ## 1. Teach how to record
 

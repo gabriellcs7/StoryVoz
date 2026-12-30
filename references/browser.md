@@ -12,7 +12,7 @@ Offer the paths and point out the one that suits the video:
 
 1. **Install StoryVoz on the computer:** it unlocks the free Libra voices, the check and synced captions. The steps are at https://github.com/gabriellcs7/StoryVoz/blob/main/INSTALL.md
 2. **Google AI Studio:** the person pastes the script at https://aistudio.google.com/generate-speech and downloads the audio. Suggest a voice from [gemini.md](gemini.md) and a tone instruction. First explain what that guide says about the use of the texts and commercial use.
-3. **ElevenLabs website:** the person searches at https://elevenlabs.io/app/voice-library. Give the filters to use and the notes in [recomendacao.md](recomendacao.md). Don't make up voice names.
+3. **ElevenLabs website:** the person searches at https://elevenlabs.io/app/voice-library. Give the filters to use and the notes in [recommending-voices.md](recommending-voices.md). Don't make up voice names.
 4. **Record with their own voice,** without AI.
 
 Deliver the narration text in a separate block, ready to copy, with only what should be spoken.

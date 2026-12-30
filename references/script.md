@@ -1,10 +1,10 @@
 # How to prepare a script for narration
 
-- Put the hook in the first sentence, with three options for the person to choose from ([ganchos.md](ganchos.md)).
+- Put the hook in the first sentence, with three options for the person to choose from ([hooks.md](hooks.md)).
 - Use short sentences, with one idea each.
 - Mark pauses with periods and commas.
 - Write numbers out in words and avoid abbreviations.
-- Keep names and acronyms spelled correctly, because of the captions. If the voice gets one wrong, use the [pronunciation dictionary](pronuncia.md).
+- Keep names and acronyms spelled correctly, because of the captions. If the voice gets one wrong, use the [pronunciation dictionary](pronunciation.md).
 - Read the estimated duration and cut whatever goes past the length of the video.
 
 Show the adapted text next to the original, and don't make up information.

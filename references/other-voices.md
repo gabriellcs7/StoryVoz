@@ -26,4 +26,4 @@ Ask the person to listen to `opcao-1`, `opcao-2` and `opcao-3`. If they don't li
 
 The whole narration imitates the chosen option. Keep both sample files: they can be used for the next videos.
 
-If the person already has a voice profile in the program, use `--voz "profile name"` instead of the sample. Only accept as a sample a voice created here, the person's own, or one whose owner gave authorization ([clonagem.md](clonagem.md)).
+If the person already has a voice profile in the program, use `--voz "profile name"` instead of the sample. Only accept as a sample a voice created here, the person's own, or one whose owner gave authorization ([voice-cloning.md](voice-cloning.md)).

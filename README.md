@@ -266,22 +266,22 @@ StoryVoz/
 │   ├── video-cafeteria-libra.md # Worked example: finished video narrated with Libra
 │   └── voz-propria.md          # Worked example: cloning your own voice
 ├── references/                 # 17 focused guides read on demand by the AI assistant
-│   ├── clonagem.md             # Voice cloning consent policy
-│   ├── clonar-minha-voz.md     # Recording & cloning workflow
-│   ├── conferencia.md          # Verification, picking takes & retakes
+│   ├── voice-cloning.md             # Voice cloning consent policy
+│   ├── clone-my-voice.md     # Recording & cloning workflow
+│   ├── checked-narration.md          # Verification, picking takes & retakes
 │   ├── elevenlabs.md           # Searching, comparing & generating with ElevenLabs
-│   ├── ganchos.md              # Opening hook patterns
+│   ├── hooks.md              # Opening hook patterns
 │   ├── gemini.md               # Google Gemini setup, limits & voices
 │   ├── libra.md                # Libra-TTS setup, voices & caveats
-│   ├── navegador.md            # Browser / mobile fallback workflow
-│   ├── outras-vozes.md         # Describing custom voices in Voice Studio
-│   ├── plataformas.md          # Tone & pacing by platform
-│   ├── preferencias.md         # Local preference persistence rules
-│   ├── pronuncia.md            # Custom pronunciation dictionary guide
-│   ├── recomendacao.md         # How to present voice recommendations
-│   ├── roteiro.md              # Writing & adapting scripts for speech
-│   ├── varios-roteiros.md      # Batch narration workflow
-│   ├── video-pronto.md         # Adding a voiceover to a finished video
+│   ├── browser.md            # Browser / mobile fallback workflow
+│   ├── other-voices.md         # Describing custom voices in Voice Studio
+│   ├── platforms.md          # Tone & pacing by platform
+│   ├── preferences.md         # Local preference persistence rules
+│   ├── pronunciation.md            # Custom pronunciation dictionary guide
+│   ├── recommending-voices.md         # How to present voice recommendations
+│   ├── script.md              # Writing & adapting scripts for speech
+│   ├── multiple-scripts.md      # Batch narration workflow
+│   ├── finished-video.md         # Adding a voiceover to a finished video
 │   └── voicestudio.md          # Voice Studio install, licensing & troubleshooting
 ├── scripts/                    # 25 Python scripts (mostly stdlib; audio tools use ffmpeg/faster-whisper)
 │   ├── buscar_vozes.py         # ElevenLabs voice library search

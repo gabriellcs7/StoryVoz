@@ -10,7 +10,7 @@ The scripts run from the skill folder. The key comes from the `ELEVENLABS_API_KE
 - If nothing comes back, repeat with `--local ""`.
 - If there is no key or the search fails, point to the [voice library](https://elevenlabs.io/app/voice-library) with the filters to use. Don't make up voices.
 
-Present the result as in [recomendacao.md](recomendacao.md).
+Present the result as in [recommending-voices.md](recommending-voices.md).
 
 ## Listen side by side
 
@@ -28,4 +28,4 @@ To set the audio to the volume used on social media (needs `ffmpeg`):
 
     python scripts/volume.py narracao.mp3 --saida narracao-volume.mp3
 
-To measure defects in finished audio, without spending anything else, use `narrar_conferido.py --so-conferir`, explained in [conferencia.md](conferencia.md).
+To measure defects in finished audio, without spending anything else, use `narrar_conferido.py --so-conferir`, explained in [checked-narration.md](checked-narration.md).

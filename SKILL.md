@@ -15,14 +15,14 @@ Reply in the language the person writes in, in plain words. The questions, warni
 - **Only clone a voice with authorization** from its owner. Don't help imitate someone else.
 - **Before Voice Studio, ask the question in step 4.** Always, even if the person already asked for that tool or it is in their preferences.
 - **Save files outside the skill folder:** drafts in the temporary folder, and the result where the person chooses.
-- **No access to the person's computer** (AI in a browser or on a phone): do steps 1 and 2, then follow [references/navegador.md](references/navegador.md) instead of the others.
-- **Finished video without narration:** also follow [references/video-pronto.md](references/video-pronto.md), which places each line on its scene.
+- **No access to the person's computer** (AI in a browser or on a phone): do steps 1 and 2, then follow [references/browser.md](references/browser.md) instead of the others.
+- **Finished video without narration:** also follow [references/finished-video.md](references/finished-video.md), which places each line on its scene.
 - **Blocked command:** some AI programs block the internet, Voice Studio (`127.0.0.1`) or the `.storyvoz` folder. Ask for the person's authorization and run it again before concluding that something is missing.
 - Run the commands from the skill folder, with full paths in place of `roteiro.txt` (the script) and the other names. If `python` doesn't exist, use `python3`.
 
 ## 1. Understand the video
 
-First look at what is already saved, as explained in [references/preferencias.md](references/preferencias.md):
+First look at what is already saved, as explained in [references/preferences.md](references/preferences.md):
 
     python scripts/preferencias.py mostrar
 
@@ -36,13 +36,13 @@ Ask everything at once, and only what you don't know yet:
 
 ## 2. Prepare the script
 
-Adapt the text for speech, or write it from the topic, with [references/roteiro.md](references/roteiro.md), and choose the pace and type of voice with [references/plataformas.md](references/plataformas.md). Check the duration:
+Adapt the text for speech, or write it from the topic, with [references/script.md](references/script.md), and choose the pace and type of voice with [references/platforms.md](references/platforms.md). Check the duration:
 
     python scripts/estimar_duracao.py roteiro.txt --ritmo normal --meta 30
 
 The paces are `lento`, `normal` and `rapido`. `--meta` is the desired duration in seconds: adjust and run it again until it fits. It is an estimate, less accurate outside Portuguese.
 
-Offer **three hook options** for the opening, following [references/ganchos.md](references/ganchos.md). Skip this if the person says the text is final.
+Offer **three hook options** for the opening, following [references/hooks.md](references/hooks.md). Skip this if the person says the text is final.
 
 Ask for approval of the text before generating any audio. The hook choice and the approval can go in the same message.
 
@@ -102,23 +102,23 @@ If something is missing, explain in plain language what it is and how to install
 Read [references/voicestudio.md](references/voicestudio.md): installation, license and troubleshooting. Use the voice chosen in step 3:
 
 - **Default voice:** `--padrao` with `feminina-jovem` (young female), `feminina-aguda` (higher-pitched female), `masculina-jovem` (young male) or `masculina-adulta` (adult male).
-- **A voice described by the person:** follow [references/outras-vozes.md](references/outras-vozes.md).
-- **Their own voice:** follow [references/clonar-minha-voz.md](references/clonar-minha-voz.md).
+- **A voice described by the person:** follow [references/other-voices.md](references/other-voices.md).
+- **Their own voice:** follow [references/clone-my-voice.md](references/clone-my-voice.md).
 
 With the program open, generate the checked narration:
 
     python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao feminina-jovem --idioma en --saida narracao.mp3
 
-The script records each phrase at least 3 times, measures defects and joins the best versions. See [references/conferencia.md](references/conferencia.md) to understand the result and what to install. If the pace is not normal, set `--ritmo`.
+The script records each phrase at least 3 times, measures defects and joins the best versions. See [references/checked-narration.md](references/checked-narration.md) to understand the result and what to install. If the pace is not normal, set `--ritmo`.
 
-**More than one script:** follow [references/varios-roteiros.md](references/varios-roteiros.md), which narrates them all in sequence.
+**More than one script:** follow [references/multiple-scripts.md](references/multiple-scripts.md), which narrates them all in sequence.
 
 ## 6. Deliver
 
 - Show the file, say which phrases were marked **CHECK** and ask the person to listen.
 - **Choosing by ear** (Libra and Voice Studio): offer the `escolher.html` page, inside the `narracao-frases` folder. The person listens to the versions of each phrase and swaps any of them, without recording again.
-- **No version was good:** redo only that phrase, with `--aproveitar` and `--refazer`, as in [references/conferencia.md](references/conferencia.md).
-- **Mispronounced word:** teach the pronunciation with [references/pronuncia.md](references/pronuncia.md) and use `--aproveitar`: only the phrases with that word are recorded again.
+- **No version was good:** redo only that phrase, with `--aproveitar` and `--refazer`, as in [references/checked-narration.md](references/checked-narration.md).
+- **Mispronounced word:** teach the pronunciation with [references/pronunciation.md](references/pronunciation.md) and use `--aproveitar`: only the phrases with that word are recorded again.
 - **Captions**, if the person wants them, made from the final audio:
 
       python scripts/gerar_legendas.py roteiro.txt --audio narracao.mp3 --saida legendas.srt

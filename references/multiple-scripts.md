@@ -21,7 +21,7 @@ It accepts the same voice options as `narrar_conferido.py`: `--libra`, `--padrao
 - After each narration, the script works out how much is left.
 - If one script fails, the others continue.
 - **If something stops halfway, run the same command.** It skips what is done and continues from the last recorded phrase.
-- If a script changes after being narrated, use `--aproveitar`, as in [conferencia.md](conferencia.md). The queue doesn't record existing audio again.
+- If a script changes after being narrated, use `--aproveitar`, as in [checked-narration.md](checked-narration.md). The queue doesn't record existing audio again.
 
 ## Deliver
 

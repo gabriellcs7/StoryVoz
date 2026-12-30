@@ -39,7 +39,7 @@ Choose the voice as in step 3 of [SKILL.md](../SKILL.md). It works with Libra an
 - The original is not changed. Its sound gets lower during the lines; to remove it, use `--sem-som-original`.
 - **If a line doesn't fit,** the video is not created, and the script says which one and by how much. Sometimes another recorded version fits, and it points out which.
 - To change only the times, edit the script and run this step again, without recording anything.
-- To change a line, use `--aproveitar`, as in [conferencia.md](conferencia.md).
+- To change a line, use `--aproveitar`, as in [checked-narration.md](checked-narration.md).
 - `--legendas` is optional. If the video already has the text on the screen, it may not be needed.
 
 Ask the person to watch the whole result before publishing.

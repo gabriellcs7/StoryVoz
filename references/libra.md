@@ -25,8 +25,8 @@ If the internet drops, run it again: it continues where it stopped. Everything s
 
     python scripts/narrar_conferido.py roteiro.txt --libra omar --idioma en --saida narracao.mp3
 
-Don't use `--confirmar`, which is only for Voice Studio. The check, the page to choose versions and redoing a single phrase work as in [conferencia.md](conferencia.md).
+Don't use `--confirmar`, which is only for Voice Studio. The check, the page to choose versions and redoing a single phrase work as in [checked-narration.md](checked-narration.md).
 
 - **Time:** on an ordinary laptop, without using the graphics card, a 20-second video takes a few minutes. Say so first. For drafts, use `--rapido`.
-- **English words** in the middle of Portuguese are the weak point. "Skill" is already corrected automatically. For others, teach the pronunciation in [pronuncia.md](pronuncia.md).
+- **English words** in the middle of Portuguese are the weak point. "Skill" is already corrected automatically. For others, teach the pronunciation in [pronunciation.md](pronunciation.md).
 - **Long pauses** appear sometimes, more often in `omar` and `bob`. The check points them out, and another version of the phrase can be chosen.

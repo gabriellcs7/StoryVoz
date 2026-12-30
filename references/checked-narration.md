@@ -6,7 +6,7 @@ Use it whenever you deliver a narration made with Libra or Voice Studio. With Vo
 
 With Libra, replace `--confirmar --padrao feminina-jovem` with `--libra omar`. It doesn't need the `--confirmar` in the examples below.
 
-Replace `--padrao` with `--voz "My Voice"` for a profile, or with `--amostra` and `--texto-amostra` for a voice chosen in [outras-vozes.md](outras-vozes.md).
+Replace `--padrao` with `--voz "My Voice"` for a profile, or with `--amostra` and `--texto-amostra` for a voice chosen in [other-voices.md](other-voices.md).
 
 ## What it does
 
@@ -46,7 +46,7 @@ Make the captions again afterwards, because the times change.
 
 ## Afterwards
 
-- Lines marked **CHECK** still have a measured defect. Show them to the person. For pronunciation, use the dictionary ([pronuncia.md](pronuncia.md)) or rewrite the phrase, and redo only that phrase.
+- Lines marked **CHECK** still have a measured defect. Show them to the person. For pronunciation, use the dictionary ([pronunciation.md](pronunciation.md)) or rewrite the phrase, and redo only that phrase.
 - **The check doesn't guarantee a perfect narration.** The transcription also makes mistakes and doesn't judge whether the voice sounds natural. Always ask the person to listen.
 - **"Question: it may sound like a statement"** is a hint, taken from the punctuation the transcription heard. If the versions stay like that, reword the phrase so the words make the question clear, such as "Do you want more?" instead of "Want more?".
 - The pace limits were tuned for Portuguese. In other languages, treat the warnings about dragging or rushed speech as a hint.

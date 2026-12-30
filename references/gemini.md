@@ -45,4 +45,4 @@ Measure the result, without spending anything else:
 
     python scripts/narrar_conferido.py roteiro.txt --idioma en --so-conferir narracao.mp3
 
-If something comes out wrong, adjust the text or the [pronunciation](pronuncia.md) and ask before using another recording.
+If something comes out wrong, adjust the text or the [pronunciation](pronunciation.md) and ask before using another recording.
