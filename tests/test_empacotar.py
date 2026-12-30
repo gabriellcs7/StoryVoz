@@ -22,7 +22,7 @@ class EmpacotarTest(unittest.TestCase):
 
     def test_so_leva_texto_e_codigo(self):
         arquivos = [a for a in self.skill.rglob("*") if a.is_file()]
-        self.assertEqual({a.suffix for a in arquivos}, {".md", ".py", ".txt"})
+        self.assertEqual({a.suffix for a in arquivos}, {".json", ".md", ".py", ".txt"})
         self.assertLess(sum(a.stat().st_size for a in arquivos), 500_000)
 
     def test_links_da_skill_estao_no_pacote(self):

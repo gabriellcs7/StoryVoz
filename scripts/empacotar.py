@@ -8,7 +8,8 @@ import zipfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-SCRIPTS = ("conferir.py", "estimar_duracao.py", "gerar_legendas.py", "roteiro.py", "sincronizar.py")
+SCRIPTS = ("conferir.py", "en.json", "estimar_duracao.py", "gerar_legendas.py", "lingua.py",
+           "roteiro.py", "sincronizar.py")
 
 
 def conteudo():
