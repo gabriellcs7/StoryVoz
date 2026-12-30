@@ -1,6 +1,6 @@
 ---
 name: storyvoz
-description: Cria a narração de um vídeo com voz de IA, do roteiro ao áudio pronto. Ajusta o roteiro, ajuda a escolher a voz (Libra, Google Gemini, Voice Studio ou ElevenLabs), clona a própria voz da pessoa, confere a narração e faz as legendas. Use quando a pessoa pedir voz, narrador, narração, legenda da narração ou clonagem da própria voz para Reels, Shorts, TikTok, YouTube ou outro vídeo.
+description: Cria a narração de um vídeo com voz de IA, do roteiro ao áudio pronto. Ajusta o roteiro, ajuda a escolher a voz (Libra, Google Gemini, Voice Studio ou ElevenLabs), clona a própria voz da pessoa, confere a narração, coloca a voz em um vídeo pronto e faz as legendas. Use quando a pessoa pedir voz, narrador, narração, legenda da narração, narrar um vídeo pronto ou clonagem da própria voz para Reels, Shorts, TikTok, YouTube ou outro vídeo.
 ---
 
 # StoryVoz
@@ -14,6 +14,7 @@ Converse em português do Brasil, em linguagem simples, a não ser que a pessoa 
 - **Antes do Voice Studio, faça a pergunta do passo 4.** Sempre, mesmo que a pessoa já tenha pedido essa ferramenta ou que ela esteja nas preferências.
 - **Salve os arquivos fora da pasta da skill:** rascunhos na pasta temporária, e o resultado onde a pessoa escolher.
 - **Sem acesso ao computador da pessoa** (IA no navegador ou no celular): faça os passos 1 e 2 e siga [references/navegador.md](references/navegador.md) no lugar dos outros.
+- **Vídeo já pronto, sem narração:** siga também [references/video-pronto.md](references/video-pronto.md), que põe cada fala no tempo da cena.
 - **Comando bloqueado:** alguns programas de IA barram a internet, o Voice Studio (`127.0.0.1`) ou a pasta `.storyvoz`. Peça a autorização da pessoa e rode de novo, antes de concluir que falta algo.
 - Rode os comandos a partir da pasta da skill, com o caminho completo dos arquivos no lugar de `roteiro.txt` e dos outros nomes. Se `python` não existir, use `python3`.
 

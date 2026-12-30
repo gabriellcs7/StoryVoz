@@ -26,7 +26,8 @@ Supported narration languages: **Portuguese**, **English**, **Spanish**, **Frenc
 - **Commercial-safe local voices (Libra):** Includes 8 voices (4 female, 4 male) from [Libra-TTS](references/libra.md) that run locally with no API key, no daily cap, and an Apache 2.0 license. Samples in Portuguese and English are included in [`vozes/libra/`](vozes/libra).
 - **Google Gemini voices:** Supports cloud TTS via Google's Gemini API, with a limited free tier and tone/pacing instructions.
 - **ElevenLabs voice discovery:** Searches ElevenLabs voices by language, accent, and gender, and generates a side-by-side HTML comparison page (`vozes.html`) to listen before spending credits.
-- **Quality-checked narration:** With Libra or Voice Studio, generates multiple takes per sentence (3 by default, up to 6 if none pass), transcribes them with `faster-whisper`, checks for pronunciation mismatches, mid-sentence stutters, long pauses, unclear words, and pacing issues, then stitches the best takes together.
+- **Quality-checked narration:** With Libra or Voice Studio, generates multiple takes per sentence (3 by default, up to 6 if none pass), transcribes them with `faster-whisper`, checks for pronunciation mismatches, mid-sentence stutters, long pauses, unclear words, questions that sound like statements, and pacing issues, then stitches the best takes together.
+- **Voiceover for a finished video:** Reads scene times such as `[0:03]` from the script, records one line per scene, warns when a line doesn't fit, lowers the original sound while the voice speaks, and saves a new video without re-encoding the picture (`colocar_no_video.py`). It doesn't cut footage or add music.
 - **Pick by ear:** Generates an interactive `escolher.html` page inside the `narracao-frases` folder so you can audition every take of each sentence and swap favorites without regenerating audio.
 - **Single-sentence retakes:** Re-records only specific sentences (`--refazer`) or any line whose text or pronunciation changed (`--aproveitar`), preserving the rest of the narration.
 - **Your own voice (with consent):** Walks you through recording a 10–20 second sample, creates a local Voice Studio profile only after explicit authorization, and narrates with it.
@@ -224,6 +225,9 @@ python scripts/narrar_conferido.py script.txt --so-conferir narration.mp3
 # Normalize volume to -14 LUFS
 python scripts/volume.py narration.mp3 --saida narration-leveled.mp3
 
+# Put a narration on a finished video (script lines start with a time, like "[0:03] Hello.")
+python scripts/colocar_no_video.py video.mp4 script.txt narration.mp3 --saida video-narrated.mp4 --legendas captions.srt
+
 # Generate .srt subtitles (synced to audio, or estimated with --duracao)
 python scripts/gerar_legendas.py script.txt --audio narration.mp3 --saida captions.srt
 python scripts/gerar_legendas.py script.txt --duracao 30 --saida captions.srt
@@ -256,7 +260,7 @@ StoryVoz/
 ├── exemplos/
 │   ├── reels-cafeteria.md      # Worked example: commercial coffee shop Reel
 │   └── voz-propria.md          # Worked example: cloning your own voice
-├── references/                 # 16 focused guides read on demand by the AI assistant
+├── references/                 # 17 focused guides read on demand by the AI assistant
 │   ├── clonagem.md             # Voice cloning consent policy
 │   ├── clonar-minha-voz.md     # Recording & cloning workflow
 │   ├── conferencia.md          # Verification, picking takes & retakes
@@ -272,10 +276,12 @@ StoryVoz/
 │   ├── recomendacao.md         # How to present voice recommendations
 │   ├── roteiro.md              # Writing & adapting scripts for speech
 │   ├── varios-roteiros.md      # Batch narration workflow
+│   ├── video-pronto.md         # Adding a voiceover to a finished video
 │   └── voicestudio.md          # Voice Studio install, licensing & troubleshooting
-├── scripts/                    # 23 Python scripts (mostly stdlib; audio tools use ffmpeg/faster-whisper)
+├── scripts/                    # 24 Python scripts (mostly stdlib; audio tools use ffmpeg/faster-whisper)
 │   ├── buscar_vozes.py         # ElevenLabs voice library search
 │   ├── clonar_voz.py           # Create Voice Studio voice clone profile
+│   ├── colocar_no_video.py     # Place each recorded line at its scene time in a video
 │   ├── conferir.py             # Detect pronunciation, stutter, pause & pacing defects
 │   ├── empacotar.py            # Build lightweight browser-safe storyvoz.zip
 │   ├── estimar_duracao.py      # Estimate narration length from script & pace
@@ -297,7 +303,7 @@ StoryVoz/
 │   ├── voicestudio.py          # Local Voice Studio API client (port 3900)
 │   ├── volume.py               # ffmpeg -14 LUFS loudness normalization
 │   └── vozes_prontas.py        # List bundled reference voices
-├── tests/                      # 23 unittest modules (119 tests)
+├── tests/                      # unittest modules
 ├── vozes/
 │   ├── LEIA-ME.md              # Guide & licensing note for bundled voices
 │   ├── vozes.json              # Metadata for the 4 bundled voices
@@ -329,7 +335,7 @@ StoryVoz cannot hear audio the way a human does. Automated verification catches 
 
 ## Testing & CI
 
-Run the full unit test suite (119 tests, Python 3.10+):
+Run the full unit test suite (Python 3.10+):
 
 ```bash
 python -m unittest discover -s tests
