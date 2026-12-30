@@ -278,5 +278,6 @@
  ". Depois, ": ". Then, ",
  "Na narração {nome}: {pedido}.": "In the narration {nome}: {pedido}.",
  "Nenhuma mudança: a narração fica como está.": "No changes: the narration stays as it is.",
- "Copiado": "Copied"
+ "Copiado": "Copied",
+ "campos: ": "fields: "
 }

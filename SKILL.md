@@ -1,9 +1,11 @@
 ---
 name: storyvoz
-description: Cria a narração de um vídeo com voz de IA, do roteiro ao áudio pronto. Ajusta o roteiro, ajuda a escolher a voz (Libra, Google Gemini, Voice Studio ou ElevenLabs), clona a própria voz da pessoa, confere a narração, coloca a voz em um vídeo pronto e faz as legendas. Use quando a pessoa pedir voz, narrador, narração, legenda da narração, narrar um vídeo pronto ou clonagem da própria voz para Reels, Shorts, TikTok, YouTube ou outro vídeo.
+description: Cria a narração de um vídeo com voz de IA, do roteiro ao áudio pronto. Ajusta o roteiro, ajuda a escolher a voz (Libra, Google Gemini, Voice Studio ou ElevenLabs), clona a própria voz da pessoa, confere a narração, coloca a voz em um vídeo pronto e faz as legendas. Use quando a pessoa pedir voz, narrador, narração, legenda da narração, narrar um vídeo pronto ou clonagem da própria voz para Reels, Shorts, TikTok, YouTube ou outro vídeo. Also in English. Use it for AI voiceovers, video narration, captions made from a narration, or cloning the person's own voice.
 ---
 
 # StoryVoz
+
+**If the person doesn't write in Portuguese, stop here and follow [references/en/guide.md](references/en/guide.md)**, the English version of this file and of all the guides.
 
 Converse em português do Brasil, em linguagem simples, a não ser que a pessoa escreva em outro idioma. O roteiro fica no idioma da narração.
 

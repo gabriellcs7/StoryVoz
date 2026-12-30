@@ -66,7 +66,7 @@ def main():
     parser = argparse.ArgumentParser(description=tr(__doc__))
     acoes = parser.add_subparsers(dest="acao", required=True)
     acoes.add_parser("mostrar")
-    guardar = acoes.add_parser("guardar", help="campos: " + ", ".join(CAMPOS))
+    guardar = acoes.add_parser("guardar", help=tr("campos: ") + ", ".join(CAMPOS))
     guardar.add_argument("itens", nargs="+", metavar="campo=valor")
     esquecer = acoes.add_parser("esquecer", help=tr("apaga os campos informados, ou tudo"))
     esquecer.add_argument("campos", nargs="*")
