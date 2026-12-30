@@ -24,6 +24,16 @@ class SkillTest(unittest.TestCase):
             for destino in re.findall(r"\]\((?!http)([^)#]+)", guia.read_text(encoding="utf-8")):
                 self.assertTrue((guia.parent / destino).exists(), f"{guia.name}: {destino}")
 
+    def test_comandos_citados_existem(self):
+        scripts = {a.name: a.read_text(encoding="utf-8") for a in (RAIZ / "scripts").glob("*.py")}
+        opcoes = set(re.findall(r'"(--[a-z-]+)"', "\n".join(scripts.values())))
+        for guia in GUIAS + [RAIZ / "README.md", *(RAIZ / "examples").glob("*.md")]:
+            texto = guia.read_text(encoding="utf-8")
+            with self.subTest(guia.name):
+                self.assertLessEqual(set(re.findall(r"scripts/(\w+\.py)", texto)), set(scripts))
+                citadas = set(re.findall(r"(?<![\w-])--[a-z]+(?:-[a-z]+)*", texto))
+                self.assertLessEqual(citadas, opcoes)
+
     def test_instrucoes_servem_para_qualquer_ia(self):
         for arquivo in GUIAS + sorted((RAIZ / "scripts").glob("*.py")):
             self.assertNotIn("claude", arquivo.read_text(encoding="utf-8").lower(), arquivo.name)
