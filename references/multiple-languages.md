@@ -12,6 +12,10 @@ Start from the approved script, with the times, as in [finished-video.md](finish
 - Keep brand names. Look for hard words in each language with [pronunciation.md](pronunciation.md), and teach them with `--language`.
 - Don't make up information that isn't in the original.
 
+Check each version before showing it, and shorten the lines marked `TOO LONG`:
+
+    python scripts/estimate_duration.py translations/es.txt --language es
+
 Show all the versions side by side and ask for approval. Suggest that someone who speaks each language read it: you may miss something that sounds odd.
 
 **Text on the screen isn't translated:** the picture stays the same. Say so if there is any.
@@ -22,7 +26,7 @@ Libra's voices speak all five languages, so the same voice can be in every versi
 
     python scripts/narrate_batch.py translations --each-language --video video.mp4 --folder videos --libra omar
 
-- Before recording, it stops if a version has a missing scene or a line that clearly doesn't fit.
+- Before recording, it stops if a version has a missing scene or a line well over its time. One that is only a little over is recorded, and may not fit.
 - For each language it saves the video (`en.mp4`), the captions (`en.srt`) and the audio (`en.mp3`), with the page to choose versions in `en-phrases`.
 - `--mute-original` removes the sound of the original video. Use it if someone already speaks in it.
 - Without `--video`, it only records the audio of each language.
