@@ -19,6 +19,7 @@ The script stays in the language of the narration.
 - **Save files outside the skill folder:** drafts in the temporary folder, and the result where the person chooses.
 - **No access to the person's computer** (AI in a browser or on a phone): do steps 1 and 2, then follow [references/browser.md](references/browser.md) instead of the others.
 - **Finished video without narration:** also follow [references/finished-video.md](references/finished-video.md), which places each line on its scene.
+- **More than one language:** follow [references/multiple-languages.md](references/multiple-languages.md), which narrates the same video in each one.
 - **Blocked command:** some AI programs block the internet, Voice Studio (`127.0.0.1`) or the `.storyvoz` folder. Ask for the person's authorization and run it again before concluding that something is missing.
 - Run the commands from the skill folder, with full paths in place of `script.txt` (the script) and the other names. If `python` doesn't exist, use `python3`.
 

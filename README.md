@@ -28,6 +28,7 @@ Supported narration languages: **Portuguese**, **English**, **Spanish**, **Frenc
 - **ElevenLabs voice discovery:** Searches ElevenLabs voices by language, accent, and gender, and generates a side-by-side HTML comparison page (`voices.html`) to listen before spending credits.
 - **Quality-checked narration:** With Libra or Voice Studio, generates multiple takes per sentence (3 by default, up to 6 if none pass), transcribes them with `faster-whisper`, checks for pronunciation mismatches, mid-sentence stutters, long pauses, unclear words, questions that sound like statements, and pacing issues, then stitches the best takes together.
 - **Voiceover for a finished video:** Reads scene times such as `[0:03]` from the script, records one line per scene, warns when a line doesn't fit, lowers the original sound while the voice speaks, and saves a new video without re-encoding the picture (`place_on_video.py`). It doesn't cut footage or add music.
+- **One video, several languages:** Takes one translated script per language (`en.txt`, `es.txt`…) and produces a narrated video, captions, and audio for each one, with the same voice (`narrate_batch.py --each-language --video`).
 - **Pick by ear:** Generates an interactive `choose.html` page inside the `narration-phrases` folder so you can audition every take of each sentence and swap favorites without regenerating audio.
 - **Single-sentence retakes:** Re-records only specific sentences (`--redo`) or any line whose text or pronunciation changed (`--reuse`), preserving the rest of the narration.
 - **Your own voice (with consent):** Walks you through recording a 10–20 second sample, creates a local Voice Studio profile only after explicit authorization, and narrates with it.
@@ -239,11 +240,15 @@ python scripts/clone_voice.py "recording.wav" --name "My Voice" --language en --
 # Narrate a batch folder of .txt scripts sequentially (Libra or Voice Studio)
 python scripts/narrate_batch.py scripts_folder --folder narrations --libra omar --language en
 
+# Narrate the same video in several languages (translations/en.txt, translations/es.txt...)
+python scripts/narrate_batch.py translations --each-language --video video.mp4 --folder videos --libra omar
+
 # Find words the voice may mispronounce, before recording
 python scripts/hard_words.py script.txt --language en
 
 # Manage pronunciation dictionary (~/.storyvoz/pronunciation.json)
 python scripts/pronunciation.py add "Story Voz" "Stóri Vóz"
+python scripts/pronunciation.py add "easter egg" "íster ég" --language pt
 python scripts/pronunciation.py list
 python scripts/pronunciation.py remove "Story Voz"
 
@@ -266,7 +271,7 @@ StoryVoz/
 │   ├── cafe-video-libra.md    # Worked example: finished video narrated with Libra
 │   ├── curiosity-gemini.md    # Worked example: Short narrated with Google Gemini
 │   └── own-voice.md           # Worked example: cloning your own voice
-├── references/                 # 17 focused guides read on demand by the AI assistant
+├── references/                 # 18 focused guides read on demand by the AI assistant
 │   ├── browser.md             # Browser / mobile fallback workflow
 │   ├── checked-narration.md   # Verification, picking takes & retakes
 │   ├── clone-my-voice.md      # Recording & cloning workflow
@@ -275,6 +280,7 @@ StoryVoz/
 │   ├── gemini.md              # Google Gemini setup, limits & voices
 │   ├── hooks.md               # Opening hook patterns
 │   ├── libra.md               # Libra-TTS setup, voices & caveats
+│   ├── multiple-languages.md  # The same video in several languages
 │   ├── multiple-scripts.md    # Batch narration workflow
 │   ├── other-voices.md        # Describing custom voices in Voice Studio
 │   ├── platforms.md           # Tone & pacing by platform

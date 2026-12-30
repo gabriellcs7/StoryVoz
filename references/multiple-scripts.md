@@ -23,6 +23,8 @@ It accepts the same voice options as `narrate.py`: `--libra`, `--preset`, `--voi
 - **If something stops halfway, run the same command.** It skips what is done and continues from the last recorded phrase.
 - If a script changes after being narrated, use `--reuse`, as in [checked-narration.md](checked-narration.md). The queue doesn't record existing audio again.
 
+For the same video in several languages, follow [multiple-languages.md](multiple-languages.md).
+
 ## Deliver
 
 Show the list in the summary and point out the narrations with phrases to **CHECK**. Each one has its own page to choose versions, in the `name-phrases` folder.
