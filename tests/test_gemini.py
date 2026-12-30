@@ -14,7 +14,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import gemini
-import gerar_audio
+import generate_audio
 
 
 class GeminiTest(unittest.TestCase):
@@ -55,13 +55,13 @@ class GeminiTest(unittest.TestCase):
                           "--saida", str(saida), "--sem-dicionario"]
             with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "x"}), \
                     mock.patch.object(sys, "stdout"), mock.patch.object(sys, "stderr"), \
-                    mock.patch("gerar_audio.baixar", return_value=resposta) as baixar:
+                    mock.patch("generate_audio.baixar", return_value=resposta) as baixar:
                 with mock.patch.object(sys, "argv", argumentos):
                     with self.assertRaisesRegex(SystemExit, "vai para o Google"):
-                        gerar_audio.main()
+                        generate_audio.main()
                 baixar.assert_not_called()
                 with mock.patch.object(sys, "argv", argumentos + ["--confirmar"]):
-                    gerar_audio.main()
+                    generate_audio.main()
             self.assertGreater(saida.stat().st_size, 1000)
             self.assertEqual(len(list(Path(pasta).iterdir())), 2)
 

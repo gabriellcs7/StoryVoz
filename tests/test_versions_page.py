@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from pagina_versoes import montar_pagina
+from versions_page import montar_pagina
 
 DADOS = {"frases": {
     "10": {"frase": "Última.", "falada": "Última.", "escolhida": 1,

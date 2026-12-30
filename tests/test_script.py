@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from roteiro import decodificar, ler, separar_tempos
+from script import decodificar, ler, separar_tempos
 
 
 class RoteiroTest(unittest.TestCase):

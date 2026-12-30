@@ -5,45 +5,45 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import verificar
+import check_setup
 
 
 class VerificarTest(unittest.TestCase):
     def test_todo_uso_tem_itens_conhecidos(self):
-        for _, itens in verificar.USOS.values():
-            self.assertLessEqual(set(itens), set(verificar.ITENS))
+        for _, itens in check_setup.USOS.values():
+            self.assertLessEqual(set(itens), set(check_setup.ITENS))
 
     def test_relatorio_diz_o_que_falta(self):
-        linhas, tudo = verificar.montar_relatorio(
+        linhas, tudo = check_setup.montar_relatorio(
             ["legendas"], {"ffmpeg": (False, "instale com: x")})
         self.assertFalse(tudo)
         self.assertIn("FALTA   Legendas sincronizadas com o áudio: ffmpeg", linhas)
         self.assertIn("[ ] ffmpeg: instale com: x", linhas)
-        self.assertTrue(verificar.montar_relatorio(["legendas"], {"ffmpeg": (True, "ok")})[1])
+        self.assertTrue(check_setup.montar_relatorio(["legendas"], {"ffmpeg": (True, "ok")})[1])
 
     def test_programa_fechado_nao_aparece_como_falta(self):
         resultados = {"ffmpeg": (True, "ok"), "Transcritor (faster-whisper)": (True, "ok"),
-                      "Voice Studio": (False, verificar.FECHADO)}
-        linhas, tudo = verificar.montar_relatorio(["voicestudio"], resultados)
+                      "Voice Studio": (False, check_setup.FECHADO)}
+        linhas, tudo = check_setup.montar_relatorio(["voicestudio"], resultados)
         self.assertFalse(tudo)
         self.assertTrue(linhas[0].startswith("ABRIR"))
         resultados["ffmpeg"] = (False, "instale")
-        self.assertTrue(verificar.montar_relatorio(["voicestudio"], resultados)[0][0]
+        self.assertTrue(check_setup.montar_relatorio(["voicestudio"], resultados)[0][0]
                         .startswith("FALTA"))
 
     def test_nunca_mostra_a_chave(self):
         with mock.patch.dict(os.environ, {"ELEVENLABS_API_KEY": "segredo-123"}):
-            pronto, detalhe = verificar.ver_chave("ELEVENLABS_API_KEY", "x")
+            pronto, detalhe = check_setup.ver_chave("ELEVENLABS_API_KEY", "x")
         self.assertTrue(pronto)
         self.assertNotIn("segredo", detalhe)
 
     def test_diferencia_fechado_de_nao_instalado(self):
-        with mock.patch("verificar.voicestudio.esta_aberto", return_value=False):
-            with mock.patch("verificar.pasta_do_voice_studio", return_value=Path(".")):
-                self.assertIn("fechado", verificar.ver_voice_studio()[1])
-            with mock.patch("verificar.pasta_do_voice_studio", return_value=None), \
-                    mock.patch("verificar.shutil.disk_usage", return_value=mock.Mock(free=3e9)):
-                aviso = verificar.ver_voice_studio()[1]
+        with mock.patch("check_setup.voicestudio.esta_aberto", return_value=False):
+            with mock.patch("check_setup.pasta_do_voice_studio", return_value=Path(".")):
+                self.assertIn("fechado", check_setup.ver_voice_studio()[1])
+            with mock.patch("check_setup.pasta_do_voice_studio", return_value=None), \
+                    mock.patch("check_setup.shutil.disk_usage", return_value=mock.Mock(free=3e9)):
+                aviso = check_setup.ver_voice_studio()[1]
         self.assertIn("5 a 10 GB", aviso)
         self.assertIn("libere espaço", aviso)
 

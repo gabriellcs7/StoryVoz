@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from conferir import NUMEROS, avaliar, silabas, som
+from check import NUMEROS, avaliar, silabas, som
 
 TEXTO = "O rato roeu a roupa."
 

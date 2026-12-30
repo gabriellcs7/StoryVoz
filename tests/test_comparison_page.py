@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from pagina_comparativa import montar_pagina
+from comparison_page import montar_pagina
 
 
 class PaginaTest(unittest.TestCase):

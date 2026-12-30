@@ -6,10 +6,10 @@ import sys
 import time
 from pathlib import Path
 
-import frases_guardadas
+import saved_phrases
 import libra
-import narrar_conferido
-import roteiro
+import narrate
+import script
 import voicestudio
 from lingua import tr
 
@@ -30,14 +30,14 @@ def listar_roteiros(caminhos):
 
 def separar_parcial(saida):
     """Se a narração parou no meio, devolve a pasta com as frases que já ficaram prontas."""
-    frases = frases_guardadas.pasta_de(saida)
+    frases = saved_phrases.pasta_de(saida)
     parcial = saida.with_name(f"{saida.stem}-parcial")
-    if (frases / frases_guardadas.INDICE).is_file():
+    if (frases / saved_phrases.INDICE).is_file():
         # A pasta nova já traz tudo o que havia na parcial anterior.
-        if (parcial / frases_guardadas.INDICE).is_file():
+        if (parcial / saved_phrases.INDICE).is_file():
             shutil.rmtree(parcial)
         frases.rename(parcial)
-    return parcial if (parcial / frases_guardadas.INDICE).is_file() else None
+    return parcial if (parcial / saved_phrases.INDICE).is_file() else None
 
 
 def opcoes_de_voz(args):
@@ -49,7 +49,7 @@ def opcoes_de_voz(args):
 
 
 def montar_comando(arquivo, saida, args, parcial):
-    comando = [sys.executable, narrar_conferido.__file__, str(arquivo), "--saida", str(saida)]
+    comando = [sys.executable, narrate.__file__, str(arquivo), "--saida", str(saida)]
     if args.confirmar:
         comando.append("--confirmar")
     if args.rapido:
@@ -68,10 +68,10 @@ def main():
     parser = argparse.ArgumentParser(description=tr(__doc__))
     parser.add_argument("roteiros", nargs="+", help=tr("arquivos .txt, ou uma pasta com eles"))
     parser.add_argument("--pasta", required=True, help=tr("onde salvar as narrações"))
-    narrar_conferido.adicionar_opcoes_de_gravacao(parser)
+    narrate.adicionar_opcoes_de_gravacao(parser)
     voicestudio.adicionar_confirmacao(parser)
     args = parser.parse_args()
-    narrar_conferido.conferir_amostra(parser, args)
+    narrate.conferir_amostra(parser, args)
     if not args.libra:
         voicestudio.exigir_confirmacao(args.confirmar)
     elif libra.faltando():
@@ -81,7 +81,7 @@ def main():
     except ValueError as erro:
         sys.exit(tr("Não dá para começar: {erro}.", erro=erro))
     # Lê todos antes, para um arquivo com problema não aparecer só no fim da fila.
-    tamanhos = {arquivo: len(roteiro.ler(arquivo)) for arquivo in roteiros}
+    tamanhos = {arquivo: len(script.ler(arquivo)) for arquivo in roteiros}
     pasta = Path(args.pasta)
     pasta.mkdir(parents=True, exist_ok=True)
 

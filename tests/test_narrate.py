@@ -6,7 +6,7 @@ import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from narrar_conferido import TEXTO_AMOSTRA, aparar, calcular_velocidade, dividir_frases, juntar, narrar_frases, nivelar, pedido_com_amostra
+from narrate import TEXTO_AMOSTRA, aparar, calcular_velocidade, dividir_frases, juntar, narrar_frases, nivelar, pedido_com_amostra
 
 
 class NarrarTest(unittest.TestCase):

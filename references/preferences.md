@@ -2,9 +2,9 @@
 
 They keep what repeats from one video to the next, in `.storyvoz/preferencias.json`, in the person's folder on their computer. Nothing goes to the internet.
 
-    python scripts/preferencias.py mostrar
-    python scripts/preferencias.py guardar voz=nina tom=cheerful plataforma=Reels duracao=30
-    python scripts/preferencias.py esquecer tom
+    python scripts/preferences.py mostrar
+    python scripts/preferences.py guardar voz=nina tom=cheerful plataforma=Reels duracao=30
+    python scripts/preferences.py esquecer tom
 
 `mostrar` shows them, `guardar` saves and `esquecer` deletes. `esquecer` without any field deletes everything.
 

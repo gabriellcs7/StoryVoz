@@ -4,9 +4,9 @@ import re
 import subprocess
 import sys
 
-import roteiro
-import sincronizar
-from estimar_duracao import RITMOS, estimar
+import script
+import sync
+from estimate_duration import RITMOS, estimar
 from lingua import tr
 
 
@@ -70,16 +70,16 @@ def main():
     if args.max_palavras < 1 or (args.duracao is not None and args.duracao <= 0):
         parser.error(tr("--max-palavras e --duracao devem ser maiores que zero"))
 
-    texto = roteiro.ler(args.arquivo)
+    texto = script.ler(args.arquivo)
     if args.audio:
         try:
-            duracao, pausas = sincronizar.analisar(args.audio)
+            duracao, pausas = sync.analisar(args.audio)
         except FileNotFoundError:
             sys.exit(tr("Não encontrei o ffmpeg. Instale-o ou use --duracao."))
         except (subprocess.CalledProcessError, ValueError):
             sys.exit(tr("Não consegui ler o áudio."))
         blocos = dividir(texto, args.max_palavras)
-        intervalos = sincronizar.tempos(blocos, duracao, pausas)
+        intervalos = sync.tempos(blocos, duracao, pausas)
         if not intervalos:
             sys.exit(tr("Não encontrei fala no áudio."))
         with open(args.saida, "w", encoding="utf-8") as arquivo:

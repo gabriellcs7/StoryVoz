@@ -7,7 +7,7 @@ from pathlib import Path
 
 import gemini
 import libra
-import transcritor
+import transcriber
 import voicestudio
 from lingua import tr
 
@@ -36,9 +36,9 @@ def ver_ffmpeg():
 
 
 def ver_transcritor():
-    if not transcritor.instalado():
-        return False, tr("instale com: {instalar}", instalar=transcritor.INSTALAR)
-    if not transcritor.modelo_guardado():
+    if not transcriber.instalado():
+        return False, tr("instale com: {instalar}", instalar=transcriber.INSTALAR)
+    if not transcriber.modelo_guardado():
         return False, (tr("falta o modelo de cerca de 500 MB. Com o aval da pessoa, use "
                           "--baixar-modelo na primeira narração."))
     return True, tr("instalado, com o modelo")

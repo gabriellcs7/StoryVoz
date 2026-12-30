@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from gerar_legendas import dividir, formatar_tempo, gerar_srt
+from generate_captions import dividir, formatar_tempo, gerar_srt
 
 
 class LegendasTest(unittest.TestCase):

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from frases_guardadas import Guardadas, abrir, escolher, pasta_de, separar
+from saved_phrases import Guardadas, abrir, escolher, pasta_de, separar
 
 
 class FrasesGuardadasTest(unittest.TestCase):

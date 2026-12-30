@@ -14,7 +14,7 @@
 .DS_Store
 Thumbs.db
 
-# Pacote gerado pelo empacotar.py
+# Pacote gerado pelo build_package.py
 storyvoz.zip
 
 # Python

@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from sincronizar import ler_pausas, tempos, trechos_de_fala
+from sync import ler_pausas, tempos, trechos_de_fala
 
 
 class SincronizarTest(unittest.TestCase):

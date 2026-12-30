@@ -21,4 +21,4 @@ The recommended one is 1, because it matches the cheerful tone and what the vide
 
 **If they choose Libra:** `nina`, warm. See the recording in [cafe-video-libra.md](cafe-video-libra.md).
 
-**If they choose ElevenLabs:** check the plan's license and search with `python scripts/buscar_vozes.py --idioma en --genero female --idade young`.
+**If they choose ElevenLabs:** check the plan's license and search with `python scripts/search_voices.py --idioma en --genero female --idade young`.

@@ -19,14 +19,14 @@ It shows the expected path. It was not recorded, because Gemini needs each perso
 
 **Check that everything is ready:**
 
-    python scripts/verificar.py --para gemini
+    python scripts/check_setup.py --para gemini
 
 **Record,** after a yes:
 
-    python scripts/gerar_audio.py roteiro.txt --ferramenta gemini --voz Puck --estilo "curious and upbeat" --confirmar --saida narracao.mp3
+    python scripts/generate_audio.py roteiro.txt --ferramenta gemini --voz Puck --estilo "curious and upbeat" --confirmar --saida narracao.mp3
 
 **Check the audio,** without using another recording:
 
-    python scripts/narrar_conferido.py roteiro.txt --idioma en --so-conferir narracao.mp3
+    python scripts/narrate.py roteiro.txt --idioma en --so-conferir narracao.mp3
 
 **Deliver:** show the audio, mention any defects found, and ask the person to listen. Each new recording uses the daily limit: ask before redoing it.

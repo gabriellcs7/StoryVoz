@@ -100,7 +100,7 @@ def main():
     except OSError:
         sys.exit(voicestudio.SEM_RESPOSTA)
 
-    print(tr('Perfil "{nome}" criado. Use --voz "{nome}" em narrar_conferido.py.', nome=args.nome))
+    print(tr('Perfil "{nome}" criado. Use --voz "{nome}" em narrate.py.', nome=args.nome))
 
 
 if __name__ == "__main__":

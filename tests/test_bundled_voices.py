@@ -4,7 +4,7 @@ import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from vozes_prontas import PRIMEIRA, amostra, carregar
+from bundled_voices import PRIMEIRA, amostra, carregar
 
 
 class VozesProntasTest(unittest.TestCase):

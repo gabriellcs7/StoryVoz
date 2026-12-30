@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from clonar_voz import problema_na_gravacao
+from clone_voice import problema_na_gravacao
 from voicestudio import montar_formulario
 
 
@@ -36,9 +36,9 @@ class ClonarTest(unittest.TestCase):
         caminho = self.pasta / "voz.m4a"
         caminho.write_bytes(b"x")
         resposta = subprocess.CompletedProcess([], 0, stdout="45.2\n")
-        with mock.patch("clonar_voz.subprocess.run", return_value=resposta):
+        with mock.patch("clone_voice.subprocess.run", return_value=resposta):
             self.assertIn("45s", problema_na_gravacao(caminho))
-        with mock.patch("clonar_voz.subprocess.run", side_effect=FileNotFoundError):
+        with mock.patch("clone_voice.subprocess.run", side_effect=FileNotFoundError):
             self.assertIsNone(problema_na_gravacao(caminho))
 
     def test_formulario_leva_campos_e_audio(self):

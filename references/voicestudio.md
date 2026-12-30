@@ -28,7 +28,7 @@ The scripts talk to the open program, on the same computer (port 3900).
 
 ## Default voices
 
-They come with the skill, in the [vozes](../voices/README.md) folder, and were chosen by ear, in Portuguese, by the skill's author. `narrar_conferido.py` uses their audio as a reference in every phrase, so the timbre doesn't change in the middle of the narration.
+They come with the skill, in the [vozes](../voices/README.md) folder, and were chosen by ear, in Portuguese, by the skill's author. `narrate.py` uses their audio as a reference in every phrase, so the timbre doesn't change in the middle of the narration.
 
 They speak Portuguese. In another language, the script first records a sample in that language, to avoid carrying the accent over: the timbre changes and **has not been through a listening test**. Ask the person to listen carefully.
 

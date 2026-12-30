@@ -10,8 +10,8 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
-import colocar_no_video as cv
-import frases_guardadas
+import place_on_video as cv
+import saved_phrases
 
 TAXA = 24000
 
@@ -52,11 +52,11 @@ class ColocarTest(unittest.TestCase):
                         *entrada, "-pix_fmt", "yuv420p", str(video)], check=True)
         texto.write_text(tempos, encoding="utf-8")
         tom(self.pasta / "fala.wav", 0.8)
-        guardadas = frases_guardadas.Guardadas(self.pasta / "n-frases", "x", "male", "pt")
+        guardadas = saved_phrases.Guardadas(self.pasta / "n-frases", "x", "male", "pt")
         for numero, frase in enumerate(("Oi.", "Tchau."), 1):
             guardadas.guardar(numero, frase, frase, [(self.pasta / "fala.wav", [])], 1, 1)
         return subprocess.run(
-            [sys.executable, str(RAIZ / "scripts/colocar_no_video.py"), str(video), str(texto),
+            [sys.executable, str(RAIZ / "scripts/place_on_video.py"), str(video), str(texto),
              str(self.pasta / "n.mp3"), "--saida", str(self.pasta / "novo.mp4"),
              "--legendas", str(self.pasta / "l.srt")],
             capture_output=True, text=True, encoding="utf-8")

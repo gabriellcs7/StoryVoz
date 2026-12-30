@@ -6,8 +6,8 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import narrar_varios
-from frases_guardadas import INDICE
+import narrate_batch
+from saved_phrases import INDICE
 
 
 class NarrarVariosTest(unittest.TestCase):
@@ -25,30 +25,30 @@ class NarrarVariosTest(unittest.TestCase):
     def test_lista_a_pasta_em_ordem(self):
         for nome in ("2-fim.txt", "1-inicio.txt", "foto.png"):
             self.criar(nome)
-        nomes = [r.name for r in narrar_varios.listar_roteiros([self.pasta])]
+        nomes = [r.name for r in narrate_batch.listar_roteiros([self.pasta])]
         self.assertEqual(nomes, ["1-inicio.txt", "2-fim.txt"])
 
     def test_recusa_nomes_repetidos_e_pasta_vazia(self):
         with self.assertRaisesRegex(ValueError, "nenhum"):
-            narrar_varios.listar_roteiros([self.pasta])
+            narrate_batch.listar_roteiros([self.pasta])
         with self.assertRaisesRegex(ValueError, "mesmo nome"):
-            narrar_varios.listar_roteiros([self.criar("a/x.txt"), self.criar("b/x.txt")])
+            narrate_batch.listar_roteiros([self.criar("a/x.txt"), self.criar("b/x.txt")])
 
     def test_guarda_o_que_ficou_pela_metade(self):
         saida = self.pasta / "x.mp3"
-        self.assertIsNone(narrar_varios.separar_parcial(saida))
+        self.assertIsNone(narrate_batch.separar_parcial(saida))
         self.criar(f"x-parcial/{INDICE}", "velha")
         self.criar(f"x-frases/{INDICE}", "nova")
-        parcial = narrar_varios.separar_parcial(saida)
+        parcial = narrate_batch.separar_parcial(saida)
         self.assertEqual((parcial / INDICE).read_text(), "nova")
         self.assertFalse((self.pasta / "x-frases").exists())
 
     def test_ao_continuar_nao_manda_a_voz_de_novo(self):
         args = argparse.Namespace(voz="Minha Voz", tentativas=3, padrao=None, libra=None, confirmar=True, idioma="en", ritmo=None,
                                   amostra=None, texto_amostra=None, rapido=True)
-        comando = narrar_varios.montar_comando("r.txt", "r.mp3", args, None)
+        comando = narrate_batch.montar_comando("r.txt", "r.mp3", args, None)
         self.assertEqual(comando[-6:], ["--voz", "Minha Voz", "--tentativas", "3", "--idioma", "en"])
-        comando = narrar_varios.montar_comando("r.txt", "r.mp3", args, "r-parcial")
+        comando = narrate_batch.montar_comando("r.txt", "r.mp3", args, "r-parcial")
         self.assertNotIn("--voz", comando)
         self.assertEqual(comando[-3:], ["--rapido", "--aproveitar", "r-parcial"])
 
@@ -56,20 +56,20 @@ class NarrarVariosTest(unittest.TestCase):
         args = argparse.Namespace(voz="default", tentativas=3, padrao=None, libra="omar",
                                   confirmar=False, idioma=None, ritmo=None, amostra=None,
                                   texto_amostra=None, rapido=False)
-        comando = narrar_varios.montar_comando("r.txt", "r.mp3", args, None)
+        comando = narrate_batch.montar_comando("r.txt", "r.mp3", args, None)
         self.assertNotIn("--confirmar", comando)
         self.assertEqual(comando[-2:], ["--libra", "omar"])
 
     def rodar(self, resultado):
         """Roda a fila com o gravador simulado; `resultado` recebe o comando."""
-        argumentos = ["narrar_varios.py", str(self.pasta), "--pasta", str(self.pasta / "sai"),
+        argumentos = ["narrate_batch.py", str(self.pasta), "--pasta", str(self.pasta / "sai"),
                       "--confirmar"]
         with mock.patch.object(sys, "argv", argumentos), \
                 mock.patch.object(sys, "stdout"), mock.patch.object(sys, "stderr"), \
-                mock.patch("narrar_varios.voicestudio.esta_aberto", return_value=True), \
-                mock.patch("narrar_varios.subprocess.run", side_effect=resultado) as gravador:
+                mock.patch("narrate_batch.voicestudio.esta_aberto", return_value=True), \
+                mock.patch("narrate_batch.subprocess.run", side_effect=resultado) as gravador:
             try:
-                narrar_varios.main()
+                narrate_batch.main()
             except SystemExit as fim:
                 return gravador.call_count, fim.code
         return gravador.call_count, None

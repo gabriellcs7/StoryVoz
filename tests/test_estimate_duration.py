@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from estimar_duracao import ajuste_para_meta, contar, estimar, estimar_fala
+from estimate_duration import ajuste_para_meta, contar, estimar, estimar_fala
 
 
 class EstimarTest(unittest.TestCase):

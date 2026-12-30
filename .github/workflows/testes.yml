@@ -32,7 +32,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/empacotar.py storyvoz.zip
+      - run: python3 scripts/build_package.py storyvoz.zip
       - run: |
           gh release view navegador || gh release create navegador \
             --title "StoryVoz para navegador" \

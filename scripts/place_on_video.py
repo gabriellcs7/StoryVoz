@@ -11,12 +11,12 @@ import tempfile
 import wave
 from pathlib import Path
 
-import frases_guardadas
-import gerar_legendas
-import roteiro
-import sincronizar
+import saved_phrases
+import generate_captions
+import script
+import sync
 import volume
-from narrar_conferido import nivelar
+from narrate import nivelar
 from lingua import tr
 
 REDUCAO = 12    # dB a menos no som original durante a fala
@@ -101,11 +101,11 @@ def gravar_video(video, audio, destino):
 def legendar(frases, arquivos, tempos, max_palavras=6):
     blocos, intervalos = [], []
     for frase, arquivo, tempo in zip(frases, arquivos, tempos):
-        partes = gerar_legendas.dividir(frase, max_palavras)
-        for bloco, (a, b) in zip(partes, sincronizar.tempos(partes, *sincronizar.analisar(arquivo))):
+        partes = generate_captions.dividir(frase, max_palavras)
+        for bloco, (a, b) in zip(partes, sync.tempos(partes, *sync.analisar(arquivo))):
             blocos.append(bloco)
             intervalos.append((tempo + a, tempo + b))
-    return gerar_legendas.srt_por_tempos(blocos, intervalos)
+    return generate_captions.srt_por_tempos(blocos, intervalos)
 
 
 def main():
@@ -115,7 +115,7 @@ def main():
     parser.add_argument("video")
     parser.add_argument("roteiro", help=tr("texto com o tempo de cada fala: [0:03] Olá."))
     parser.add_argument("narracao",
-                        help=tr("narração feita com esse roteiro no narrar_conferido.py"))
+                        help=tr("narração feita com esse roteiro no narrate.py"))
     parser.add_argument("--saida", required=True, help=tr("vídeo novo; o original não muda"))
     parser.add_argument("--sem-som-original", action="store_true", help=tr("deixa só a voz"))
     parser.add_argument("--legendas", metavar="ARQUIVO", help=tr("salva também as legendas .srt"))
@@ -128,19 +128,19 @@ def main():
         if Path(caminho).exists():
             sys.exit(tr("{caminho} já existe. Escolha outro nome.", caminho=caminho))
 
-    texto, tempos = roteiro.ler_com_tempos(args.roteiro)
+    texto, tempos = script.ler_com_tempos(args.roteiro)
     if not tempos:
         sys.exit(tr("O roteiro precisa do tempo de cada fala no começo da linha, como: [0:03] "
                     "Olá."))
     frases = texto.splitlines()
     try:
-        pasta, dados = frases_guardadas.abrir(args.narracao)
+        pasta, dados = saved_phrases.abrir(args.narracao)
     except (OSError, ValueError):
         sys.exit(tr("Não encontrei as frases guardadas dessa narração."))
     guardadas = [f for _, f in sorted(dados["frases"].items(), key=lambda par: int(par[0]))]
     if [f["frase"] for f in guardadas] != frases:
         sys.exit(tr("O texto do roteiro mudou depois da narração. Grave de novo com "
-                    "narrar_conferido.py --aproveitar. Mudar só os tempos não precisa disso."))
+                    "narrate.py --aproveitar. Mudar só os tempos não precisa disso."))
     arquivos = [pasta / f["versoes"][f["escolhida"] - 1]["arquivo"] for f in guardadas]
 
     try:
@@ -155,7 +155,7 @@ def main():
                 cabem = [f"{numero}:{v}" for v, versao in enumerate(guardadas[numero - 1]["versoes"], 1)
                          if duracao_wav(pasta / versao["arquivo"]) <= cena]
                 if cabem:
-                    print(tr("   cabe com --escolher {v1} no narrar_conferido.py", v1=cabem[0]))
+                    print(tr("   cabe com --escolher {v1} no narrate.py", v1=cabem[0]))
             sys.exit(tr("Encurte essas frases, mude os tempos ou grave com --ritmo rapido."))
         intervalos = [(t, t + d) for t, d in zip(tempos, duracoes)]
         with tempfile.TemporaryDirectory() as temporaria:

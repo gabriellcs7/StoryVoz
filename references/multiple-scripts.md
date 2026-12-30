@@ -12,11 +12,11 @@ For when the person wants to narrate a series of videos with the same voice.
 
 ## Narrate
 
-    python scripts/narrar_varios.py scripts-folder --pasta narracoes --confirmar --padrao young-female --idioma en
+    python scripts/narrate_batch.py scripts-folder --pasta narracoes --confirmar --padrao young-female --idioma en
 
 With Libra, replace `--confirmar --padrao young-female` with `--libra omar`. Gemini can't be used in the queue, because of the daily limit.
 
-It accepts the same voice options as `narrar_conferido.py`: `--libra`, `--padrao`, `--voz`, `--idioma`, `--ritmo`, `--amostra` with `--texto-amostra`, `--tentativas` and `--rapido`. Run it in the background, if you can.
+It accepts the same voice options as `narrate.py`: `--libra`, `--padrao`, `--voz`, `--idioma`, `--ritmo`, `--amostra` with `--texto-amostra`, `--tentativas` and `--rapido`. Run it in the background, if you can.
 
 - After each narration, the script works out how much is left.
 - If one script fails, the others continue.

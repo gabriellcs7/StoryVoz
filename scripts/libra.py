@@ -14,7 +14,7 @@ import urllib.request
 import wave
 from pathlib import Path
 
-import estimar_duracao
+import estimate_duration
 from lingua import atual, tr
 
 VOZES = Path(__file__).resolve().parents[1] / "voices" / "libra"
@@ -86,7 +86,7 @@ def baixar():
 
 
 def velocidade(ritmo):
-    return round(estimar_duracao.RITMOS[ritmo] / estimar_duracao.RITMOS["normal"], 2)
+    return round(estimate_duration.RITMOS[ritmo] / estimate_duration.RITMOS["normal"], 2)
 
 
 def carregar_narrador():

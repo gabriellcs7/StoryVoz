@@ -20,7 +20,7 @@ One line per scene, with the time in brackets. It can have tenths, and everythin
 
 Start each line a little after the scene appears, and use what is already written on the screen. See whether it fits:
 
-    python scripts/estimar_duracao.py roteiro.txt
+    python scripts/estimate_duration.py roteiro.txt
 
 Shorten the lines marked **TOO LONG**. The last one isn't measured, because it depends on the length of the video: check it yourself. Then ask for approval of the text.
 
@@ -28,13 +28,13 @@ Shorten the lines marked **TOO LONG**. The last one isn't measured, because it d
 
 Choose the voice as in step 3 of [SKILL.md](../SKILL.md). It works with Libra and Voice Studio, which record one line at a time:
 
-    python scripts/narrar_conferido.py roteiro.txt --libra nina --idioma en --saida narracao.mp3
+    python scripts/narrate.py roteiro.txt --libra nina --idioma en --saida narracao.mp3
 
 `narracao.mp3` is only for listening: the times are applied in the next step. Gemini and ElevenLabs record the whole text at once, so they can't be used here. With them, deliver the audio for the person to place in their editor.
 
 ## 4. Put it on the video
 
-    python scripts/colocar_no_video.py video.mp4 roteiro.txt narracao.mp3 --saida video-narrado.mp4 --legendas legendas.srt
+    python scripts/place_on_video.py video.mp4 roteiro.txt narracao.mp3 --saida video-narrado.mp4 --legendas legendas.srt
 
 - The original is not changed. Its sound gets lower during the lines; to remove it, use `--sem-som-original`.
 - **If a line doesn't fit,** the video is not created, and the script says which one and by how much. Sometimes another recorded version fits, and it points out which.

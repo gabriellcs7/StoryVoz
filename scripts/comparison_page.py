@@ -48,7 +48,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=tr(__doc__))
-    parser.add_argument("arquivo", help=tr("JSON salvo por buscar_vozes.py --saida"))
+    parser.add_argument("arquivo", help=tr("JSON salvo por search_voices.py --saida"))
     parser.add_argument("--saida", default="vozes.html")
     args = parser.parse_args()
 

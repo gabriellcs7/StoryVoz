@@ -18,7 +18,7 @@ Ask for the path of the recorded file.
 
 With Voice Studio open:
 
-    python scripts/clonar_voz.py "RECORDING_PATH" --nome "My Voice" --idioma en --autorizado --confirmar
+    python scripts/clone_voice.py "RECORDING_PATH" --nome "My Voice" --idioma en --autorizado --confirmar
 
 Only use `--autorizado` after the person confirms. If they said a different text, put exactly what was said in `--texto`. For another language, translate the text above, have the person read it, and put it in `--texto`. For Portuguese, `--texto` isn't needed if they read this one:
 
@@ -28,7 +28,7 @@ Only use `--autorizado` after the person confirms. If they said a different text
 
 ## 3. Generate with the cloned voice
 
-    python scripts/narrar_conferido.py roteiro.txt --confirmar --voz "My Voice" --idioma en --saida narracao.mp3
+    python scripts/narrate.py roteiro.txt --confirmar --voz "My Voice" --idioma en --saida narracao.mp3
 
 Ask the person to listen. If it doesn't sound like them, record again in a quieter place and create another profile.
 

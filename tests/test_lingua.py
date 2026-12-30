@@ -11,9 +11,9 @@ from unittest import mock
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
-import estimar_duracao
+import estimate_duration
 import lingua
-import pagina_versoes
+import versions_page
 
 INGLES = json.loads(lingua.TRADUCOES.read_text(encoding="utf-8"))
 
@@ -29,7 +29,7 @@ def mensagens():
                     yield texto.value
                 elif getattr(texto, "id", "") == "__doc__":
                     yield ast.get_docstring(arvore, clean=False)
-    yield from pagina_versoes.FALAS
+    yield from versions_page.FALAS
     for catalogo in ("voices/voices.json", "voices/libra/voices.json"):
         for voz in json.loads((RAIZ / catalogo).read_text(encoding="utf-8")).values():
             yield voz["tone"]
@@ -65,11 +65,11 @@ class LinguaTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as pasta:
             roteiro = Path(pasta, "script.txt")
             roteiro.write_text("one two three", encoding="utf-8")
-            saida = rodar(estimar_duracao.__file__, roteiro, STORYVOZ_LANG="en").stdout
+            saida = rodar(estimate_duration.__file__, roteiro, STORYVOZ_LANG="en").stdout
         self.assertIn("3 words, about 1 second", saida)
 
     def test_pagina_em_ingles(self):
-        codigo = ("import sys; sys.path.insert(0, sys.argv[1]); import pagina_versoes as p; "
+        codigo = ("import sys; sys.path.insert(0, sys.argv[1]); import versions_page as p; "
                   "print(p.montar_pagina({'frases': {'1': {'escolhida': 1, 'frase': 'Hi', "
                   "'versoes': [{'arquivo': 'a.wav', 'problemas': []}]}}}, 'x.mp3', str))")
         pagina = rodar("-c", codigo, RAIZ / "scripts", STORYVOZ_LANG="en", PYTHONUTF8="1").stdout

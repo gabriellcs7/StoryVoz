@@ -27,11 +27,11 @@ Supported narration languages: **Portuguese**, **English**, **Spanish**, **Frenc
 - **Google Gemini voices:** Supports cloud TTS via Google's Gemini API, with a limited free tier and tone/pacing instructions.
 - **ElevenLabs voice discovery:** Searches ElevenLabs voices by language, accent, and gender, and generates a side-by-side HTML comparison page (`vozes.html`) to listen before spending credits.
 - **Quality-checked narration:** With Libra or Voice Studio, generates multiple takes per sentence (3 by default, up to 6 if none pass), transcribes them with `faster-whisper`, checks for pronunciation mismatches, mid-sentence stutters, long pauses, unclear words, questions that sound like statements, and pacing issues, then stitches the best takes together.
-- **Voiceover for a finished video:** Reads scene times such as `[0:03]` from the script, records one line per scene, warns when a line doesn't fit, lowers the original sound while the voice speaks, and saves a new video without re-encoding the picture (`colocar_no_video.py`). It doesn't cut footage or add music.
+- **Voiceover for a finished video:** Reads scene times such as `[0:03]` from the script, records one line per scene, warns when a line doesn't fit, lowers the original sound while the voice speaks, and saves a new video without re-encoding the picture (`place_on_video.py`). It doesn't cut footage or add music.
 - **Pick by ear:** Generates an interactive `escolher.html` page inside the `narracao-frases` folder so you can audition every take of each sentence and swap favorites without regenerating audio.
 - **Single-sentence retakes:** Re-records only specific sentences (`--refazer`) or any line whose text or pronunciation changed (`--aproveitar`), preserving the rest of the narration.
 - **Your own voice (with consent):** Walks you through recording a 10–20 second sample, creates a local Voice Studio profile only after explicit authorization, and narrates with it.
-- **Batch series narration:** Processes a folder of `.txt` scripts sequentially (`narrar_varios.py`), estimates remaining time, skips failures without stopping the queue, and resumes from where it left off if interrupted.
+- **Batch series narration:** Processes a folder of `.txt` scripts sequentially (`narrate_batch.py`), estimates remaining time, skips failures without stopping the queue, and resumes from where it left off if interrupted.
 - **Loudness normalization:** Levels final audio near **-14 LUFS** (the common social media target) using `ffmpeg` with peak limiting.
 - **Pronunciation dictionary:** Stores custom spoken forms for names, acronyms, and loanwords in `~/.storyvoz/pronuncia.json` while keeping the script and subtitles spelled correctly.
 - **Local preferences:** Optionally remembers your preferred voice, tone, platform, duration, language, and commercial flag in `~/.storyvoz/preferencias.json` — strictly on your computer.
@@ -47,7 +47,7 @@ When triggered (for example: *"help me make a voiceover for my Reel"*), the assi
 2. **Prepare the script** — Adapts the copy for speech, estimates duration against the target, proposes three hook options, and asks for approval before generating any audio.
 3. **Choose a voice** — Lists bundled and Libra voices with audio previews, presents eligible options (filtering out non-commercial tools for commercial videos), and waits for your choice.
 4. **Confirm Voice Studio (when selected)** — Always asks for explicit confirmation before installing, opening, cloning, or generating with Voice Studio, explaining its 5–10 GB footprint and generation time.
-5. **Generate & verify** — Runs `verificar.py` to confirm prerequisites, then generates multi-take narration with Libra or Voice Studio (or single-take narration with Gemini/ElevenLabs).
+5. **Generate & verify** — Runs `check_setup.py` to confirm prerequisites, then generates multi-take narration with Libra or Voice Studio (or single-take narration with Gemini/ElevenLabs).
 6. **Deliver & refine** — Reports any sentences flagged `CHECK` (`CONFERIR`), points you to `escolher.html` to audition takes, handles targeted retakes or pronunciation fixes, creates `.srt` subtitles if requested, and offers to save preferences.
 
 See the worked examples: a [café Reel script](examples/cafe-reel.md), a [finished video narrated with Libra](examples/cafe-video-libra.md), a [Short with Google Gemini](examples/curiosity-gemini.md), and [your own voice](examples/own-voice.md).
@@ -160,12 +160,12 @@ See [`INSTALL.md`](INSTALL.md) for full per-tool instructions and troubleshootin
 Run the built-in diagnostic script from the skill folder to see what's ready and what's missing:
 
 ```bash
-python scripts/verificar.py
+python scripts/check_setup.py
 # Or check a specific backend:
-python scripts/verificar.py --para libra
-python scripts/verificar.py --para gemini
-python scripts/verificar.py --para voicestudio
-python scripts/verificar.py --para elevenlabs
+python scripts/check_setup.py --para libra
+python scripts/check_setup.py --para gemini
+python scripts/check_setup.py --para voicestudio
+python scripts/check_setup.py --para elevenlabs
 ```
 
 | Goal | What to install / configure |
@@ -191,65 +191,65 @@ Run commands from the StoryVoz folder (use `python3` if `python` isn't available
 python scripts/lingua.py en
 
 # Estimate script duration (pacing: lento=130 wpm, normal=150 wpm, rapido=170 wpm)
-python scripts/estimar_duracao.py script.txt --ritmo normal --meta 30
+python scripts/estimate_duration.py script.txt --ritmo normal --meta 30
 
 # List bundled reference voices and Libra voices
-python scripts/vozes_prontas.py
+python scripts/bundled_voices.py
 python scripts/libra.py
 
 # Download Libra model (1.7 GB, resumable, stored in ~/.storyvoz/libra)
 python scripts/libra.py baixar
 
 # Narrate and verify with Libra (no API key, no --confirmar needed)
-python scripts/narrar_conferido.py script.txt --libra omar --idioma en --saida narration.mp3
+python scripts/narrate.py script.txt --libra omar --idioma en --saida narration.mp3
 
 # Narrate and verify with Voice Studio (--confirmar required after user consent)
-python scripts/narrar_conferido.py script.txt --confirmar --padrao young-female --idioma en --saida narration.mp3
+python scripts/narrate.py script.txt --confirmar --padrao young-female --idioma en --saida narration.mp3
 
 # Swap specific sentence takes after listening to narration-frases/escolher.html
-python scripts/narrar_conferido.py script.txt --aproveitar narration.mp3 --escolher 2:3 5:1 --saida narration-2.mp3
+python scripts/narrate.py script.txt --aproveitar narration.mp3 --escolher 2:3 5:1 --saida narration-2.mp3
 
 # Re-record only specific sentences (or changed lines)
-python scripts/narrar_conferido.py script.txt --confirmar --aproveitar narration.mp3 --refazer 3 5 --saida narration-2.mp3
+python scripts/narrate.py script.txt --confirmar --aproveitar narration.mp3 --refazer 3 5 --saida narration-2.mp3
 
 # Narrate with Google Gemini (single take to preserve daily quota)
-python scripts/gerar_audio.py script.txt --ferramenta gemini --voz Puck --estilo "warm and cheerful" --confirmar --saida narration.mp3
+python scripts/generate_audio.py script.txt --ferramenta gemini --voz Puck --estilo "warm and cheerful" --confirmar --saida narration.mp3
 
 # Search ElevenLabs voices and build a comparison HTML page
-python scripts/buscar_vozes.py --idioma pt --genero female --saida voices.json
-python scripts/pagina_comparativa.py voices.json --saida voices.html
+python scripts/search_voices.py --idioma pt --genero female --saida voices.json
+python scripts/comparison_page.py voices.json --saida voices.html
 
 # Narrate with ElevenLabs (spends credits; omit --confirmar first to preview text length)
-python scripts/gerar_audio.py script.txt --voz VOICE_ID --confirmar --saida narration.mp3
+python scripts/generate_audio.py script.txt --voz VOICE_ID --confirmar --saida narration.mp3
 
 # Check an existing audio file without regenerating anything
-python scripts/narrar_conferido.py script.txt --idioma en --so-conferir narration.mp3
+python scripts/narrate.py script.txt --idioma en --so-conferir narration.mp3
 
 # Normalize volume to -14 LUFS
 python scripts/volume.py narration.mp3 --saida narration-leveled.mp3
 
 # Put a narration on a finished video (script lines start with a time, like "[0:03] Hello.")
-python scripts/colocar_no_video.py video.mp4 script.txt narration.mp3 --saida video-narrated.mp4 --legendas captions.srt
+python scripts/place_on_video.py video.mp4 script.txt narration.mp3 --saida video-narrated.mp4 --legendas captions.srt
 
 # Generate .srt subtitles (synced to audio, or estimated with --duracao)
-python scripts/gerar_legendas.py script.txt --audio narration.mp3 --saida captions.srt
-python scripts/gerar_legendas.py script.txt --duracao 30 --saida captions.srt
+python scripts/generate_captions.py script.txt --audio narration.mp3 --saida captions.srt
+python scripts/generate_captions.py script.txt --duracao 30 --saida captions.srt
 
 # Clone your own voice in Voice Studio (requires explicit consent)
-python scripts/clonar_voz.py "recording.wav" --nome "My Voice" --idioma en --autorizado --confirmar
+python scripts/clone_voice.py "recording.wav" --nome "My Voice" --idioma en --autorizado --confirmar
 
 # Narrate a batch folder of .txt scripts sequentially (Libra or Voice Studio)
-python scripts/narrar_varios.py scripts_folder --pasta narrations --libra omar --idioma en
+python scripts/narrate_batch.py scripts_folder --pasta narrations --libra omar --idioma en
 
 # Manage pronunciation dictionary (~/.storyvoz/pronuncia.json)
-python scripts/pronuncia.py adicionar "Story Voz" "Stóri Vóz"
-python scripts/pronuncia.py listar
-python scripts/pronuncia.py remover "Story Voz"
+python scripts/pronunciation.py adicionar "Story Voz" "Stóri Vóz"
+python scripts/pronunciation.py listar
+python scripts/pronunciation.py remover "Story Voz"
 
 # Manage local preferences (~/.storyvoz/preferencias.json)
-python scripts/preferencias.py mostrar
-python scripts/preferencias.py guardar voz=omar plataforma=Reels duracao=30
-python scripts/preferencias.py esquecer tom
+python scripts/preferences.py mostrar
+python scripts/preferences.py guardar voz=omar plataforma=Reels duracao=30
+python scripts/preferences.py esquecer tom
 ```
 
 ---
@@ -284,32 +284,32 @@ StoryVoz/
 │   ├── finished-video.md         # Adding a voiceover to a finished video
 │   └── voicestudio.md          # Voice Studio install, licensing & troubleshooting
 ├── scripts/                    # 25 Python scripts (mostly stdlib; audio tools use ffmpeg/faster-whisper)
-│   ├── buscar_vozes.py         # ElevenLabs voice library search
-│   ├── clonar_voz.py           # Create Voice Studio voice clone profile
-│   ├── colocar_no_video.py     # Place each recorded line at its scene time in a video
-│   ├── conferir.py             # Detect pronunciation, stutter, pause & pacing defects
-│   ├── empacotar.py            # Build lightweight browser-safe storyvoz.zip
+│   ├── search_voices.py         # ElevenLabs voice library search
+│   ├── clone_voice.py           # Create Voice Studio voice clone profile
+│   ├── place_on_video.py     # Place each recorded line at its scene time in a video
+│   ├── check.py             # Detect pronunciation, stutter, pause & pacing defects
+│   ├── build_package.py            # Build lightweight browser-safe storyvoz.zip
 │   ├── en.json                 # English version of the script messages
-│   ├── estimar_duracao.py      # Estimate narration length from script & pace
-│   ├── frases_guardadas.py     # Manage saved sentence takes for reuse/swapping
+│   ├── estimate_duration.py      # Estimate narration length from script & pace
+│   ├── saved_phrases.py     # Manage saved sentence takes for reuse/swapping
 │   ├── gemini.py               # Google Gemini TTS request builder & client
-│   ├── gerar_audio.py          # Single-pass audio generator (Gemini, ElevenLabs, Voice Studio)
-│   ├── gerar_legendas.py       # .srt subtitle generator
+│   ├── generate_audio.py          # Single-pass audio generator (Gemini, ElevenLabs, Voice Studio)
+│   ├── generate_captions.py       # .srt subtitle generator
 │   ├── libra.py                # Libra-TTS downloader & local runner
 │   ├── lingua.py               # Choose the language of the script messages
-│   ├── narrar_conferido.py     # Multi-take generation + verification orchestrator
-│   ├── narrar_varios.py        # Resumable batch narration queue
-│   ├── pagina_comparativa.py   # Side-by-side HTML player for ElevenLabs candidates
-│   ├── pagina_versoes.py       # Interactive HTML take selector (escolher.html)
-│   ├── preferencias.py         # Local preferences manager
-│   ├── pronuncia.py            # Local pronunciation dictionary manager
-│   ├── roteiro.py              # Script reader/cleaner
-│   ├── sincronizar.py          # Align subtitle chunks to audio duration
-│   ├── transcritor.py          # faster-whisper wrapper
-│   ├── verificar.py            # System & backend prerequisite checker
+│   ├── narrate.py     # Multi-take generation + verification orchestrator
+│   ├── narrate_batch.py        # Resumable batch narration queue
+│   ├── comparison_page.py   # Side-by-side HTML player for ElevenLabs candidates
+│   ├── versions_page.py       # Interactive HTML take selector (escolher.html)
+│   ├── preferences.py         # Local preferences manager
+│   ├── pronunciation.py            # Local pronunciation dictionary manager
+│   ├── script.py              # Script reader/cleaner
+│   ├── sync.py          # Align subtitle chunks to audio duration
+│   ├── transcriber.py          # faster-whisper wrapper
+│   ├── check_setup.py            # System & backend prerequisite checker
 │   ├── voicestudio.py          # Local Voice Studio API client (port 3900)
 │   ├── volume.py               # ffmpeg -14 LUFS loudness normalization
-│   └── vozes_prontas.py        # List bundled reference voices
+│   └── bundled_voices.py        # List bundled reference voices
 ├── tests/                      # unittest modules
 ├── voices/
 │   ├── README.md               # Guide & licensing note for bundled voices

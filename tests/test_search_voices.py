@@ -3,9 +3,9 @@ import sys
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "buscar_vozes.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "search_voices.py"
 sys.path.insert(0, str(SCRIPT.parent))
-from buscar_vozes import escolher_amostra, montar_url, resumir
+from search_voices import escolher_amostra, montar_url, resumir
 
 
 class BuscarTest(unittest.TestCase):

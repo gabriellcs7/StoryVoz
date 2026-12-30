@@ -4,7 +4,7 @@ Here you can't reach the person's computer, so you **can't record the narration*
 
 ## Script
 
-Do steps 1 and 2 of [SKILL.md](../SKILL.md), without looking up preferences. If you can run code, `estimar_duracao.py` and `gerar_legendas.py` work without internet. If you can't, divide the number of words by 2.5 (normal pace) to get the seconds, and say that it is an approximation.
+Do steps 1 and 2 of [SKILL.md](../SKILL.md), without looking up preferences. If you can run code, `estimate_duration.py` and `generate_captions.py` work without internet. If you can't, divide the number of words by 2.5 (normal pace) to get the seconds, and say that it is an approximation.
 
 ## Voice
 
@@ -21,6 +21,6 @@ Deliver the narration text in a separate block, ready to copy, with only what sh
 
 Once the audio is ready, ask how many seconds it has:
 
-    python scripts/gerar_legendas.py roteiro.txt --duracao 30 --saida legendas.srt
+    python scripts/generate_captions.py roteiro.txt --duracao 30 --saida legendas.srt
 
 The times are approximate: ask the person to check them in the video editor.

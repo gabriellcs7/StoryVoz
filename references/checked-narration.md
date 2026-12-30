@@ -2,7 +2,7 @@
 
 Use it whenever you deliver a narration made with Libra or Voice Studio. With Voice Studio open:
 
-    python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao young-female --idioma en --saida narracao.mp3
+    python scripts/narrate.py roteiro.txt --confirmar --padrao young-female --idioma en --saida narracao.mp3
 
 With Libra, replace `--confirmar --padrao young-female` with `--libra omar`. It doesn't need the `--confirmar` in the examples below.
 
@@ -25,7 +25,7 @@ The script's score measures defects, but only the person knows which version sou
 
 With the choice:
 
-    python scripts/narrar_conferido.py roteiro.txt --aproveitar narracao.mp3 --escolher 2:3 5:1 --saida narracao-2.mp3
+    python scripts/narrate.py roteiro.txt --aproveitar narracao.mp3 --escolher 2:3 5:1 --saida narracao-2.mp3
 
 Swapping versions takes seconds: it records nothing and doesn't use Voice Studio. If the person also asks to redo a phrase, add `--refazer` and `--confirmar` to the same command.
 
@@ -35,7 +35,7 @@ Don't delete the folder: it is what makes it possible to change one part without
 
 If the person doesn't like phrase 3:
 
-    python scripts/narrar_conferido.py roteiro.txt --confirmar --aproveitar narracao.mp3 --refazer 3 --saida narracao-2.mp3
+    python scripts/narrate.py roteiro.txt --confirmar --aproveitar narracao.mp3 --refazer 3 --saida narracao-2.mp3
 
 - The numbers are the ones the script shows while recording. You can give several: `--refazer 3 5`.
 - If the text or pronunciation of a phrase changed, `--refazer` isn't needed: the script records only what is different.
@@ -53,10 +53,10 @@ Make the captions again afterwards, because the times change.
 
 ## Requirements
 
-`python scripts/verificar.py --para voicestudio` (or `--para libra`) shows what is missing and how to install it.
+`python scripts/check_setup.py --para voicestudio` (or `--para libra`) shows what is missing and how to install it.
 
 `ffmpeg` and `faster-whisper` (`pip install faster-whisper`). The first time, it downloads a model of about 500 MB: ask for the person's approval before using `--baixar-modelo`.
 
 To measure finished audio, including from ElevenLabs or Gemini, without recording anything:
 
-    python scripts/narrar_conferido.py roteiro.txt --idioma en --so-conferir narracao.mp3
+    python scripts/narrate.py roteiro.txt --idioma en --so-conferir narracao.mp3

@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import empacotar
+import build_package
 
 
 class EmpacotarTest(unittest.TestCase):
@@ -15,7 +15,7 @@ class EmpacotarTest(unittest.TestCase):
         temporaria = tempfile.TemporaryDirectory()
         self.addCleanup(temporaria.cleanup)
         self.pasta = Path(temporaria.name)
-        empacotar.empacotar(self.pasta / "storyvoz.zip")
+        build_package.empacotar(self.pasta / "storyvoz.zip")
         with zipfile.ZipFile(self.pasta / "storyvoz.zip") as pacote:
             pacote.extractall(self.pasta)
         self.skill = self.pasta / "storyvoz"
@@ -32,8 +32,8 @@ class EmpacotarTest(unittest.TestCase):
 
     def test_scripts_do_pacote_rodam_sozinhos(self):
         (self.pasta / "r.txt").write_text("Oi. Tudo bem com você?", encoding="utf-8")
-        for comando in (["estimar_duracao.py", "../r.txt"],
-                        ["gerar_legendas.py", "../r.txt", "--duracao", "5", "--saida", "../l.srt"]):
+        for comando in (["estimate_duration.py", "../r.txt"],
+                        ["generate_captions.py", "../r.txt", "--duracao", "5", "--saida", "../l.srt"]):
             subprocess.run([sys.executable, f"scripts/{comando[0]}", *comando[1:]],
                            cwd=self.skill, check=True, capture_output=True)
         self.assertIn("-->", (self.pasta / "l.srt").read_text(encoding="utf-8"))

@@ -62,7 +62,7 @@ Button names may change. If Gemini doesn't accept the file, extract the zip and 
 ## If something goes wrong
 
 - **The skill doesn't appear:** check that the file `storyvoz/SKILL.md` exists inside the `skills` folder, without an extra folder in between.
-- **A program is missing:** ask the AI to run `python scripts/verificar.py`, which shows what is missing and how to fix it.
+- **A program is missing:** ask the AI to run `python scripts/check_setup.py`, which shows what is missing and how to fix it.
 - **Messages in Portuguese:** run `python scripts/lingua.py en`.
 
 Information from the official pages, checked on 2026-12-28: [Codex](https://developers.openai.com/codex/skills), [Antigravity](https://antigravity.google/docs/skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [Cursor](https://cursor.com/docs/context/skills), [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills), [Windsurf](https://docs.windsurf.com/windsurf/cascade/skills) and [OpenCode](https://opencode.ai/docs/skills/).

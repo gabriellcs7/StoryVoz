@@ -13,7 +13,7 @@ All eight speak Portuguese, English, Spanish, French and Italian. The Portuguese
 
 ## Prepare
 
-    python scripts/verificar.py --para libra
+    python scripts/check_setup.py --para libra
 
 If Libra is missing, ask for approval first: the download is 1.7 GB, only once.
 
@@ -23,7 +23,7 @@ If the internet drops, run it again: it continues where it stopped. Everything s
 
 ## Narrate
 
-    python scripts/narrar_conferido.py roteiro.txt --libra omar --idioma en --saida narracao.mp3
+    python scripts/narrate.py roteiro.txt --libra omar --idioma en --saida narracao.mp3
 
 Don't use `--confirmar`, which is only for Voice Studio. The check, the page to choose versions and redoing a single phrase work as in [checked-narration.md](checked-narration.md).
 

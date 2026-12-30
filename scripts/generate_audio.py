@@ -11,8 +11,8 @@ import urllib.request
 from pathlib import Path
 
 import gemini
-import pronuncia
-import roteiro
+import pronunciation
+import script
 import voicestudio
 import volume
 from lingua import tr
@@ -109,14 +109,14 @@ def main():
 
     if args.ferramenta == "voicestudio" and (args.voz == "default") == (not args.descricao):
         parser.error(tr("no Voice Studio, use --descricao ou --voz; para as vozes que vêm com a "
-                        "skill, use narrar_conferido.py"))
+                        "skill, use narrate.py"))
 
-    texto = roteiro.ler(args.arquivo)
+    texto = script.ler(args.arquivo)
     if not args.sem_dicionario:
         try:
-            texto = pronuncia.aplicar(texto, pronuncia.carregar())
+            texto = pronunciation.aplicar(texto, pronunciation.carregar())
         except (OSError, ValueError) as erro:
-            sys.exit(tr("Não consegui ler {caminho}: {erro}", caminho=pronuncia.CAMINHO, erro=erro))
+            sys.exit(tr("Não consegui ler {caminho}: {erro}", caminho=pronunciation.CAMINHO, erro=erro))
     saidas = nomes_de_saida(args.saida, args.variacoes)
     for saida in saidas:
         if os.path.exists(saida):

@@ -3,8 +3,8 @@ import argparse
 import re
 import sys
 
-import conferir
-import roteiro
+import check
+import script
 from lingua import tr
 
 # Palavras por minuto: valores aproximados, variam conforme a voz.
@@ -25,7 +25,7 @@ def ajuste_para_meta(palavras, meta, ritmo="normal"):
 def estimar_fala(frase, ritmo="normal", idioma="pt"):
     """Segundos de uma frase curta, em que contar palavras erra mais."""
     pausas = len(re.findall(r"[,;:.!?…](?=\s)", frase))
-    segundos = conferir.silabas(frase, idioma) / 5.2 + 0.15 * pausas
+    segundos = check.silabas(frase, idioma) / 5.2 + 0.15 * pausas
     return segundos * RITMOS["normal"] / RITMOS[ritmo]
 
 
@@ -44,7 +44,7 @@ def main():
     if args.meta is not None and args.meta <= 0:
         parser.error(tr("--meta deve ser maior que zero"))
 
-    texto, tempos = roteiro.ler_com_tempos(args.arquivo)
+    texto, tempos = script.ler_com_tempos(args.arquivo)
     if tempos:
         for numero, (frase, inicio, fim) in enumerate(
                 zip(texto.splitlines(), tempos, tempos[1:] + [None]), 1):

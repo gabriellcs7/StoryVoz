@@ -6,7 +6,7 @@ import json
 import subprocess
 import sys
 
-import frases_guardadas
+import saved_phrases
 from lingua import tr
 
 NOME = "escolher.html"
@@ -148,10 +148,10 @@ def main():
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=tr(__doc__))
     parser.add_argument("narracao",
-                        help=tr("áudio feito por narrar_conferido.py, ou a pasta de frases"))
+                        help=tr("áudio feito por narrate.py, ou a pasta de frases"))
     args = parser.parse_args()
     try:
-        pasta, dados = frases_guardadas.abrir(args.narracao)
+        pasta, dados = saved_phrases.abrir(args.narracao)
     except (OSError, ValueError):
         sys.exit(tr("Não encontrei as frases guardadas dessa narração."))
     nome = pasta.name.removesuffix("-frases")

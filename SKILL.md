@@ -24,7 +24,7 @@ Reply in the language the person writes in, in plain words. The questions, warni
 
 First look at what is already saved, as explained in [references/preferences.md](references/preferences.md):
 
-    python scripts/preferencias.py mostrar
+    python scripts/preferences.py mostrar
 
 Ask everything at once, and only what you don't know yet:
 
@@ -38,7 +38,7 @@ Ask everything at once, and only what you don't know yet:
 
 Adapt the text for speech, or write it from the topic, with [references/script.md](references/script.md), and choose the pace and type of voice with [references/platforms.md](references/platforms.md). Check the duration:
 
-    python scripts/estimar_duracao.py roteiro.txt --ritmo normal --meta 30
+    python scripts/estimate_duration.py roteiro.txt --ritmo normal --meta 30
 
 The paces are `lento`, `normal` and `rapido`. `--meta` is the desired duration in seconds: adjust and run it again until it fits. It is an estimate, less accurate outside Portuguese.
 
@@ -48,7 +48,7 @@ Ask for approval of the text before generating any audio. The hook choice and th
 
 ## 3. Ask which voice to use
 
-Run `python scripts/vozes_prontas.py` and `python scripts/libra.py`, which list the voices, with the tone and the audio file of each one. Offer the options and **wait for the choice**, unless the person has already said which one they want:
+Run `python scripts/bundled_voices.py` and `python scripts/libra.py`, which list the voices, with the tone and the audio file of each one. Offer the options and **wait for the choice**, unless the person has already said which one they want:
 
 > How would you like the voice for your narration?
 > 1. **Libra:** four female and four male voices, free and unlimited, on your computer. It takes up 1.7 GB and can be used in commercial videos.
@@ -84,7 +84,7 @@ Every time Voice Studio is chosen, before installing, opening, cloning or genera
 
 > Do you really want to use Voice Studio? It can take up a lot of space on your computer (5 to 10 GB), and it takes a little while to generate the voices.
 
-Before asking, you may run `python scripts/verificar.py --para voicestudio`, which only looks at the computer. If the program is already installed, ask anyway and mention that it is already there.
+Before asking, you may run `python scripts/check_setup.py --para voicestudio`, which only looks at the computer. If the program is already installed, ask anyway and mention that it is already there.
 
 - **Yes:** ask which folder to save the narration in, if you don't know yet, go to step 5 and use `--confirmar` in the commands. Without it, the scripts stop and show the question. If the person wants to know how long it takes: a 20-second video takes 2 to 5 minutes with a graphics card, and much longer without one.
 - **No:** go back to the other options in step 3.
@@ -95,7 +95,7 @@ One answer covers the narration in progress, or the queue of scripts: don't repe
 
 First see whether everything is ready on the computer:
 
-    python scripts/verificar.py --para voicestudio
+    python scripts/check_setup.py --para voicestudio
 
 If something is missing, explain in plain language what it is and how to install it, all at once. Only install or download it yourself if the person asks. If **OPEN** appears, ask the person to open Voice Studio and tell you when it has loaded. Run it again until **READY** appears.
 
@@ -107,7 +107,7 @@ Read [references/voicestudio.md](references/voicestudio.md): installation, licen
 
 With the program open, generate the checked narration:
 
-    python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao young-female --idioma en --saida narracao.mp3
+    python scripts/narrate.py roteiro.txt --confirmar --padrao young-female --idioma en --saida narracao.mp3
 
 The script records each phrase at least 3 times, measures defects and joins the best versions. See [references/checked-narration.md](references/checked-narration.md) to understand the result and what to install. If the pace is not normal, set `--ritmo`.
 
@@ -121,7 +121,7 @@ The script records each phrase at least 3 times, measures defects and joins the 
 - **Mispronounced word:** teach the pronunciation with [references/pronunciation.md](references/pronunciation.md) and use `--aproveitar`: only the phrases with that word are recorded again.
 - **Captions**, if the person wants them, made from the final audio:
 
-      python scripts/gerar_legendas.py roteiro.txt --audio narracao.mp3 --saida legendas.srt
+      python scripts/generate_captions.py roteiro.txt --audio narracao.mp3 --saida legendas.srt
 
   It needs `ffmpeg`. Without it, or without audio, use `--duracao 30`. If the script or the audio changes, make them again. The times are approximate: ask the person to check them in the video editor.
 - **Preferences:** offer to save the choices for the next videos, and save them only after a yes.
