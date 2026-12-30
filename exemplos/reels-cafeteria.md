@@ -17,6 +17,8 @@ A indicada é a 1, porque combina com o tom animado e com o que aparece no víde
 
 **Estilo:** ritmo normal ou rápido, voz jovem e clara.
 
-**Uso:** comercial. Com assinatura da ElevenLabs, confira a licença do plano. Sem assinatura, o modelo padrão do Voice Studio não serve: ofereça as três opções do passo 3.
+**Uso:** comercial. As vozes do Voice Studio não servem, por causa da licença. Ofereça a Libra, o Gemini e a ElevenLabs, como no passo 3 do `SKILL.md`.
 
-**Busca:** `python scripts/buscar_vozes.py --genero female --idade young`
+**Se escolher a Libra:** `nina`, calorosa. Veja a gravação em [video-cafeteria-libra.md](video-cafeteria-libra.md).
+
+**Se escolher a ElevenLabs:** confira a licença do plano e busque com `python scripts/buscar_vozes.py --genero female --idade young`.
