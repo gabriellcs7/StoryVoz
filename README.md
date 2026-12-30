@@ -11,7 +11,7 @@ It works with **ChatGPT (Codex)**, **Claude (Code & Web)**, **Gemini (CLI & Web)
 
 Supported narration languages: **Portuguese**, **English**, **Spanish**, **French**, and **Italian**.
 
-> **Language note:** The skill's guides, scripts, and CLI flags are written in Portuguese. By default, StoryVoz replies in Brazilian Portuguese unless you write to it in another language (such as English). Scripts always keep the narration in the target language.
+> **Language note:** Write to StoryVoz in English and it follows the [English guides](references/en/guide.md) and replies in English. To see the script messages in English too, run `python scripts/lingua.py en` once. File names and CLI flags stay in Portuguese, and the narration keeps the language of your script.
 
 <div align="center">
   <video src="https://github.com/user-attachments/assets/78809220-f7ec-4d74-bd6e-db629db8592e" width="70%" poster=""> </video>
@@ -48,9 +48,9 @@ When triggered (for example: *"help me make a voiceover for my Reel"*), the assi
 3. **Choose a voice** — Lists bundled and Libra voices with audio previews, presents eligible options (filtering out non-commercial tools for commercial videos), and waits for your choice.
 4. **Confirm Voice Studio (when selected)** — Always asks for explicit confirmation before installing, opening, cloning, or generating with Voice Studio, explaining its 5–10 GB footprint and generation time.
 5. **Generate & verify** — Runs `verificar.py` to confirm prerequisites, then generates multi-take narration with Libra or Voice Studio (or single-take narration with Gemini/ElevenLabs).
-6. **Deliver & refine** — Reports any sentences flagged `CONFERIR`, points you to `escolher.html` to audition takes, handles targeted retakes or pronunciation fixes, creates `.srt` subtitles if requested, and offers to save preferences.
+6. **Deliver & refine** — Reports any sentences flagged `CHECK` (`CONFERIR`), points you to `escolher.html` to audition takes, handles targeted retakes or pronunciation fixes, creates `.srt` subtitles if requested, and offers to save preferences.
 
-See the worked examples in [`exemplos/reels-cafeteria.md`](exemplos/reels-cafeteria.md) and [`exemplos/voz-propria.md`](exemplos/voz-propria.md).
+See the worked examples (in Portuguese): a [café Reel script](exemplos/reels-cafeteria.md), a [finished video narrated with Libra](exemplos/video-cafeteria-libra.md), a [Short with Google Gemini](exemplos/curiosidade-gemini.md), and [your own voice](exemplos/voz-propria.md).
 
 ---
 
@@ -145,13 +145,13 @@ git -C "$HOME/.agents/skills/storyvoz" pull
 
 ### Browser & Mobile
 
-Download the lightweight **[storyvoz.zip](https://github.com/gabriellcs7/StoryVoz/releases/download/navegador/storyvoz.zip)** package from Releases. It excludes audio files (which Gemini rejects) and contains only the guides and offline scripts (`estimar_duracao.py`, `gerar_legendas.py`, `roteiro.py`, `sincronizar.py`).
+Download the lightweight **[storyvoz.zip](https://github.com/gabriellcs7/StoryVoz/releases/download/navegador/storyvoz.zip)** package from Releases. It excludes audio files (which Gemini rejects) and contains only the guides (in both languages) and the scripts that work offline (script timing and subtitles).
 
-- **ChatGPT:** Plugins → Skills → Add → Upload from your computer *(Business, Enterprise, Healthcare, and Edu plans)*. On personal plans, attach `storyvoz.zip` to the chat and ask it to follow `SKILL.md`.
+- **ChatGPT:** Plugins → Skills → Add → Upload from your computer *(Business, Enterprise, Healthcare, and Edu plans)*. On personal plans, attach `storyvoz.zip` to the chat and ask it to follow `references/en/guide.md`.
 - **Gemini:** Customize → Skills → Create → Upload *(18+)*. If the zip isn't accepted, extract it and upload the `storyvoz` folder.
 - **Claude:** Plugins → Add → Upload plugin *(with code execution enabled, available on all plans)*.
 
-See [`INSTALAR.md`](INSTALAR.md) (in Portuguese) for full per-tool instructions and troubleshooting.
+See [`INSTALL.md`](INSTALL.md) ([Portuguese version](INSTALAR.md)) for full per-tool instructions and troubleshooting.
 
 ---
 
@@ -184,9 +184,12 @@ python scripts/verificar.py --para elevenlabs
 
 ## Quick Script Reference
 
-Run commands from the StoryVoz folder (use `python3` if `python` isn't available). Use full paths for files stored outside the skill directory.
+Run commands from the StoryVoz folder (use `python3` if `python` isn't available). Use full paths for files stored outside the skill directory. Narration defaults to Portuguese (`--idioma pt`), so set `--idioma` to the language of your script.
 
 ```bash
+# Show script messages in English (saved for next time; use "pt" to switch back)
+python scripts/lingua.py en
+
 # Estimate script duration (pacing: lento=130 wpm, normal=150 wpm, rapido=170 wpm)
 python scripts/estimar_duracao.py script.txt --ritmo normal --meta 30
 
@@ -198,10 +201,10 @@ python scripts/libra.py
 python scripts/libra.py baixar
 
 # Narrate and verify with Libra (no API key, no --confirmar needed)
-python scripts/narrar_conferido.py script.txt --libra omar --saida narration.mp3
+python scripts/narrar_conferido.py script.txt --libra omar --idioma en --saida narration.mp3
 
 # Narrate and verify with Voice Studio (--confirmar required after user consent)
-python scripts/narrar_conferido.py script.txt --confirmar --padrao feminina-jovem --saida narration.mp3
+python scripts/narrar_conferido.py script.txt --confirmar --padrao feminina-jovem --idioma en --saida narration.mp3
 
 # Swap specific sentence takes after listening to narration-frases/escolher.html
 python scripts/narrar_conferido.py script.txt --aproveitar narration.mp3 --escolher 2:3 5:1 --saida narration-2.mp3
@@ -220,7 +223,7 @@ python scripts/pagina_comparativa.py voices.json --saida voices.html
 python scripts/gerar_audio.py script.txt --voz VOICE_ID --confirmar --saida narration.mp3
 
 # Check an existing audio file without regenerating anything
-python scripts/narrar_conferido.py script.txt --so-conferir narration.mp3
+python scripts/narrar_conferido.py script.txt --idioma en --so-conferir narration.mp3
 
 # Normalize volume to -14 LUFS
 python scripts/volume.py narration.mp3 --saida narration-leveled.mp3
@@ -233,10 +236,10 @@ python scripts/gerar_legendas.py script.txt --audio narration.mp3 --saida captio
 python scripts/gerar_legendas.py script.txt --duracao 30 --saida captions.srt
 
 # Clone your own voice in Voice Studio (requires explicit consent)
-python scripts/clonar_voz.py "recording.wav" --nome "My Voice" --autorizado --confirmar
+python scripts/clonar_voz.py "recording.wav" --nome "My Voice" --idioma en --autorizado --confirmar
 
 # Narrate a batch folder of .txt scripts sequentially (Libra or Voice Studio)
-python scripts/narrar_varios.py scripts_folder --pasta narrations --libra omar
+python scripts/narrar_varios.py scripts_folder --pasta narrations --libra omar --idioma en
 
 # Manage pronunciation dictionary (~/.storyvoz/pronuncia.json)
 python scripts/pronuncia.py adicionar "Story Voz" "Stóri Vóz"
@@ -258,9 +261,12 @@ StoryVoz/
 ├── .github/workflows/
 │   └── testes.yml              # CI matrix (Ubuntu & Windows, Python 3.10 & 3.x) + browser zip release
 ├── exemplos/
+│   ├── curiosidade-gemini.md   # Worked example: Short narrated with Google Gemini
 │   ├── reels-cafeteria.md      # Worked example: commercial coffee shop Reel
+│   ├── video-cafeteria-libra.md # Worked example: finished video narrated with Libra
 │   └── voz-propria.md          # Worked example: cloning your own voice
 ├── references/                 # 17 focused guides read on demand by the AI assistant
+│   ├── en/                     # English version of every guide (start at guide.md)
 │   ├── clonagem.md             # Voice cloning consent policy
 │   ├── clonar-minha-voz.md     # Recording & cloning workflow
 │   ├── conferencia.md          # Verification, picking takes & retakes
@@ -278,18 +284,20 @@ StoryVoz/
 │   ├── varios-roteiros.md      # Batch narration workflow
 │   ├── video-pronto.md         # Adding a voiceover to a finished video
 │   └── voicestudio.md          # Voice Studio install, licensing & troubleshooting
-├── scripts/                    # 24 Python scripts (mostly stdlib; audio tools use ffmpeg/faster-whisper)
+├── scripts/                    # 25 Python scripts (mostly stdlib; audio tools use ffmpeg/faster-whisper)
 │   ├── buscar_vozes.py         # ElevenLabs voice library search
 │   ├── clonar_voz.py           # Create Voice Studio voice clone profile
 │   ├── colocar_no_video.py     # Place each recorded line at its scene time in a video
 │   ├── conferir.py             # Detect pronunciation, stutter, pause & pacing defects
 │   ├── empacotar.py            # Build lightweight browser-safe storyvoz.zip
+│   ├── en.json                 # English version of the script messages
 │   ├── estimar_duracao.py      # Estimate narration length from script & pace
 │   ├── frases_guardadas.py     # Manage saved sentence takes for reuse/swapping
 │   ├── gemini.py               # Google Gemini TTS request builder & client
 │   ├── gerar_audio.py          # Single-pass audio generator (Gemini, ElevenLabs, Voice Studio)
 │   ├── gerar_legendas.py       # .srt subtitle generator
 │   ├── libra.py                # Libra-TTS downloader & local runner
+│   ├── lingua.py               # Choose the language of the script messages
 │   ├── narrar_conferido.py     # Multi-take generation + verification orchestrator
 │   ├── narrar_varios.py        # Resumable batch narration queue
 │   ├── pagina_comparativa.py   # Side-by-side HTML player for ElevenLabs candidates
@@ -310,6 +318,7 @@ StoryVoz/
 │   ├── *.wav                   # 4 Portuguese reference voice samples
 │   └── libra/                  # Metadata & PT/EN preview clips for 8 Libra voices
 ├── INSTALAR.md                 # Step-by-step installation guide (Portuguese)
+├── INSTALL.md                  # Step-by-step installation guide (English)
 ├── SKILL.md                    # Main Agent Skill instructions
 ├── LICENSE                     # MIT License (code only)
 └── README.md
