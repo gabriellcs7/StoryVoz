@@ -7,8 +7,8 @@
 *.mp3
 *.wav
 # As vozes que vem com a skill sao a excecao
-!vozes/*.wav
-!vozes/libra/*.mp3
+!voices/*.wav
+!voices/libra/*.mp3
 
 # Sistema
 .DS_Store

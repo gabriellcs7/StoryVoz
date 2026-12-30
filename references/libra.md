@@ -9,7 +9,7 @@ Eight free voices that run on the person's computer. They need no key, no intern
 | `bob`: storyteller | `aliya`: full-bodied |
 | `sam`: higher-pitched | `maya`: cozy |
 
-All eight speak Portuguese, English, Spanish, French and Italian. The Portuguese and English samples are in [vozes/libra](../vozes/libra): the names end in `-pt` and `-en`.
+All eight speak Portuguese, English, Spanish, French and Italian. The Portuguese and English samples are in [voices/libra](../voices/libra): the names end in `-pt` and `-en`.
 
 ## Prepare
 

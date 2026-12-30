@@ -11,7 +11,7 @@ They keep what repeats from one video to the next, in `.storyvoz/preferencias.js
 | Field | Meaning | Accepts |
 |---|---|---|
 | `ferramenta` | tool | `libra`, `gemini`, `voicestudio`, `elevenlabs` |
-| `voz` | voice | a default voice (`feminina-jovem`), Libra (`omar`), Gemini (`Puck`), a Voice Studio profile or an ElevenLabs ID |
+| `voz` | voice | a default voice (`young-female`), Libra (`omar`), Gemini (`Puck`), a Voice Studio profile or an ElevenLabs ID |
 | `idioma` | language | `pt`, `en`, `es`, `fr`, `it` |
 | `plataforma` | platform | free text |
 | `duracao` | duration | seconds |

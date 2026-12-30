@@ -10,7 +10,7 @@ from lingua import tr
 CAMINHO = Path.home() / ".storyvoz" / "preferencias.json"
 CAMPOS = {
     "ferramenta": tr("libra, gemini, voicestudio ou elevenlabs"),
-    "voz": tr("feminina-jovem, omar, Puck, nome do perfil ou ID da voz"),
+    "voz": tr("young-female, omar, Puck, nome do perfil ou ID da voz"),
     "idioma": tr("pt, en, es, fr ou it"),
     "plataforma": tr("por exemplo, Reels"),
     "duracao": tr("em segundos"),

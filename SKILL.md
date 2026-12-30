@@ -101,13 +101,13 @@ If something is missing, explain in plain language what it is and how to install
 
 Read [references/voicestudio.md](references/voicestudio.md): installation, license and troubleshooting. Use the voice chosen in step 3:
 
-- **Default voice:** `--padrao` with `feminina-jovem` (young female), `feminina-aguda` (higher-pitched female), `masculina-jovem` (young male) or `masculina-adulta` (adult male).
+- **Default voice:** `--padrao` with `young-female` (young female), `bright-female` (higher-pitched female), `young-male` (young male) or `adult-male` (adult male).
 - **A voice described by the person:** follow [references/other-voices.md](references/other-voices.md).
 - **Their own voice:** follow [references/clone-my-voice.md](references/clone-my-voice.md).
 
 With the program open, generate the checked narration:
 
-    python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao feminina-jovem --idioma en --saida narracao.mp3
+    python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao young-female --idioma en --saida narracao.mp3
 
 The script records each phrase at least 3 times, measures defects and joins the best versions. See [references/checked-narration.md](references/checked-narration.md) to understand the result and what to install. If the pace is not normal, set `--ritmo`.
 

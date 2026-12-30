@@ -12,9 +12,9 @@ For when the person wants to narrate a series of videos with the same voice.
 
 ## Narrate
 
-    python scripts/narrar_varios.py scripts-folder --pasta narracoes --confirmar --padrao feminina-jovem --idioma en
+    python scripts/narrar_varios.py scripts-folder --pasta narracoes --confirmar --padrao young-female --idioma en
 
-With Libra, replace `--confirmar --padrao feminina-jovem` with `--libra omar`. Gemini can't be used in the queue, because of the daily limit.
+With Libra, replace `--confirmar --padrao young-female` with `--libra omar`. Gemini can't be used in the queue, because of the daily limit.
 
 It accepts the same voice options as `narrar_conferido.py`: `--libra`, `--padrao`, `--voz`, `--idioma`, `--ritmo`, `--amostra` with `--texto-amostra`, `--tentativas` and `--rapido`. Run it in the background, if you can.
 

@@ -1,0 +1,34 @@
+{
+  "omar": {
+    "gender": "male",
+    "tone": "grave"
+  },
+  "jon": {
+    "gender": "male",
+    "tone": "clara"
+  },
+  "bob": {
+    "gender": "male",
+    "tone": "de contador de histórias"
+  },
+  "sam": {
+    "gender": "male",
+    "tone": "mais aguda"
+  },
+  "nina": {
+    "gender": "female",
+    "tone": "calorosa"
+  },
+  "sofia": {
+    "gender": "female",
+    "tone": "suave"
+  },
+  "aliya": {
+    "gender": "female",
+    "tone": "encorpada"
+  },
+  "maya": {
+    "gender": "female",
+    "tone": "aconchegante"
+  }
+}

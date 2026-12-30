@@ -30,9 +30,9 @@ def mensagens():
                 elif getattr(texto, "id", "") == "__doc__":
                     yield ast.get_docstring(arvore, clean=False)
     yield from pagina_versoes.FALAS
-    for catalogo in ("vozes/vozes.json", "vozes/libra/vozes.json"):
+    for catalogo in ("voices/voices.json", "voices/libra/voices.json"):
         for voz in json.loads((RAIZ / catalogo).read_text(encoding="utf-8")).values():
-            yield voz["combina"]
+            yield voz["tone"]
 
 
 def rodar(*comando, **ambiente):

@@ -2,9 +2,9 @@
 
 Use it whenever you deliver a narration made with Libra or Voice Studio. With Voice Studio open:
 
-    python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao feminina-jovem --idioma en --saida narracao.mp3
+    python scripts/narrar_conferido.py roteiro.txt --confirmar --padrao young-female --idioma en --saida narracao.mp3
 
-With Libra, replace `--confirmar --padrao feminina-jovem` with `--libra omar`. It doesn't need the `--confirmar` in the examples below.
+With Libra, replace `--confirmar --padrao young-female` with `--libra omar`. It doesn't need the `--confirmar` in the examples below.
 
 Replace `--padrao` with `--voz "My Voice"` for a profile, or with `--amostra` and `--texto-amostra` for a voice chosen in [other-voices.md](other-voices.md).
 

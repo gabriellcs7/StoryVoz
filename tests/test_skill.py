@@ -20,7 +20,7 @@ class SkillTest(unittest.TestCase):
         self.assertNotRegex(campos["description"], r": |[<>]")
 
     def test_links_dos_guias_existem(self):
-        for guia in GUIAS + [RAIZ / "README.md", RAIZ / "INSTALL.md", RAIZ / "vozes/LEIA-ME.md"]:
+        for guia in GUIAS + [RAIZ / "README.md", RAIZ / "INSTALL.md", RAIZ / "voices/README.md"]:
             for destino in re.findall(r"\]\((?!http)([^)#]+)", guia.read_text(encoding="utf-8")):
                 self.assertTrue((guia.parent / destino).exists(), f"{guia.name}: {destino}")
 

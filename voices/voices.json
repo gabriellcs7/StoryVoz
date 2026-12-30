@@ -1,0 +1,26 @@
+{
+  "young-female": {
+    "gender": "female",
+    "tone": "tom leve e próximo",
+    "file": "young-female.wav",
+    "text": "Qual voz de I.A. eu uso no meu Reels? Se você já travou nessa escolha, conheça a Story Voz. Gostou? Então, comente: voz."
+  },
+  "bright-female": {
+    "gender": "female",
+    "tone": "tom mais vivo",
+    "file": "bright-female.wav",
+    "text": "Qual voz de I.A. eu uso no meu Reels? Se você já travou nessa escolha, conheça a Story Voz. Gostou? Então, comente: voz."
+  },
+  "young-male": {
+    "gender": "male",
+    "tone": "conversa informal",
+    "file": "young-male.wav",
+    "text": "Qual voz de I.A. eu uso no meu Reels? Se você já travou nessa escolha, conheça a Story Voz. Gostou? Então, comente: voz."
+  },
+  "adult-male": {
+    "gender": "male",
+    "tone": "tom mais sério, de explicação",
+    "file": "adult-male.wav",
+    "text": "Qual voz de I.A. eu uso no meu Reels? Se você já travou nessa escolha, conheça a Story Voz. Gostou? Então, comente: voz."
+  }
+}

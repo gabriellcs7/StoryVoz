@@ -239,7 +239,7 @@ def main():
         args.idioma, args.ritmo = args.idioma or "pt", args.ritmo or "normal"
         padrao = args.padrao or vozes_prontas.PRIMEIRA
         vozes = libra.carregar_vozes() if args.libra else vozes_prontas.carregar()
-        args.genero = vozes[args.libra or padrao]["genero"]
+        args.genero = vozes[args.libra or padrao]["gender"]
     if args.so_conferir:
         ouvir = transcritor.carregar_ouvinte(args.modelo, args.baixar_modelo)
         _, problemas = conferir.avaliar(texto, ouvir(args.so_conferir, args.idioma),

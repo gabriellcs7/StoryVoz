@@ -21,10 +21,10 @@ class LibraTest(unittest.TestCase):
         temporaria = tempfile.TemporaryDirectory()
         self.addCleanup(temporaria.cleanup)
         self.pasta = Path(temporaria.name)
-        self.dados = {"tamanho": 6, "sha256": hashlib.sha256(b"abcdef").hexdigest()}
+        self.dados = {"size": 6, "sha256": hashlib.sha256(b"abcdef").hexdigest()}
 
     def test_quatro_vozes_de_cada(self):
-        generos = [voz["genero"] for voz in libra.carregar_vozes().values()]
+        generos = [voz["gender"] for voz in libra.carregar_vozes().values()]
         self.assertEqual((generos.count("male"), generos.count("female")), (4, 4))
 
     def test_toda_voz_tem_amostras(self):

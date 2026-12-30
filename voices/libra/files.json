@@ -1,66 +1,66 @@
 {
   "libra_tts/__init__.py": {
-    "tamanho": 215,
+    "size": 215,
     "sha256": "dcf6baf8f29e60f64d1736ede5b8b71bc2a70306631f66557c1b6b4caccd6a4c"
   },
   "libra_tts/api.py": {
-    "tamanho": 8678,
+    "size": 8678,
     "sha256": "04cb01c59bbafe8b361736896a581a3e006002872465409c41ab2fc6c265bf08"
   },
   "libra_tts/config.py": {
-    "tamanho": 3732,
+    "size": 3732,
     "sha256": "f7009182d5f5dd712fcf188130f5a27f9c46e71a9cb4622cb210ab9ee2620ed1"
   },
   "libra_tts/frontend.py": {
-    "tamanho": 130893,
+    "size": 130893,
     "sha256": "6f970334231360e0ceaa0b303d04ae510745c1884ce146467304eff7e7950d42"
   },
   "libra_tts/onnx_backend.py": {
-    "tamanho": 5071,
+    "size": 5071,
     "sha256": "413d54cfa58e4a1ad6f610c9f6eef43b1b3fbc906249b58a9782988cfa86eb04"
   },
   "libra_tts/prompt.py": {
-    "tamanho": 3226,
+    "size": 3226,
     "sha256": "12decc1e9787c4c30a33f614e1889250d42a8d5783fa2e0384c496c2e8908926"
   },
   "libra_tts/sampling.py": {
-    "tamanho": 2336,
+    "size": 2336,
     "sha256": "8d5f2aa6846ceafce84302371cd2b52855e1aabb37e1e3758b9e48da3af14ff4"
   },
   "LICENSE": {
-    "tamanho": 11357,
+    "size": 11357,
     "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
   },
   "config.json": {
-    "tamanho": 5117,
+    "size": 5117,
     "sha256": "d303cca62a64645eab90a33701efeb4a8651bcc1f0cb8a9f1938a8d072a27bab"
   },
   "tokenizer.json": {
-    "tamanho": 11424108,
+    "size": 11424108,
     "sha256": "21cbba93fc2b3723c68db44ba5a8ff1a22a3f7bed34a5adbd5a165e17fff551c"
   },
   "frontend/en_acronyms.txt": {
-    "tamanho": 1999,
+    "size": 1999,
     "sha256": "b822dfe17a9d52285954a2962a6405805ba8aa24719931e75466c1d5a49bfda5"
   },
   "frontend/en_lexicon.tsv": {
-    "tamanho": 10847,
+    "size": 10847,
     "sha256": "38bef48d028c75d0a2ac140d5411d90ce4efc58ac9f79a9ccb0506e060f749f3"
   },
   "frontend/zh_rare_tokens.json": {
-    "tamanho": 118848,
+    "size": 118848,
     "sha256": "87edf2f08cdb9db1b3632b5004fcb7dd449d364b7c9766967f790985a9cf2cd3"
   },
   "onnx/predictor.onnx": {
-    "tamanho": 175268473,
+    "size": 175268473,
     "sha256": "a4eecb0ec7842075f8d91e2ae32e62b399f220c334a8e3c63491e2d1a3792fc2"
   },
   "onnx/decoder.onnx": {
-    "tamanho": 456334536,
+    "size": 456334536,
     "sha256": "84dc39a3a7366002b721cc635d0f266dfde9846196f8f95796827b3ca604903e"
   },
   "onnx/talker.onnx": {
-    "tamanho": 1110407765,
+    "size": 1110407765,
     "sha256": "5cf29ea9c9ba21937e01f56be683bb6f6cc0e91cb309dd77b44f3925b9ab5eba"
   }
 }
