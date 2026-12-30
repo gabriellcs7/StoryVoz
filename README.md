@@ -21,9 +21,11 @@ Supported narration languages: **Portuguese**, **English**, **Spanish**, **Frenc
 
 ## Before and After
 
-[![A phone showing the café video, next to the list of languages: original, English, Portuguese and Spanish](examples/demo/preview.png)](https://cdn.jsdelivr.net/gh/gabriellcs7/StoryVoz@main/examples/demo/demo.mp4)
+<div align="center">
+  <video src="https://github.com/user-attachments/assets/088e7388-ef02-459d-8496-5890adb607eb" width="70%" poster=""> </video>
+</div>
 
-**[Watch with sound (28 seconds)](https://cdn.jsdelivr.net/gh/gabriellcs7/StoryVoz@main/examples/demo/demo.mp4):** first the original clip, with no narration, then the same clip in English, Portuguese and Spanish. The narrations and captions were made by StoryVoz with `nina`, a free Libra voice that runs on your computer. See [how it was made](examples/three-languages.md).
+Turn the sound on: first comes the original clip, with no narration, then the same clip in English, Portuguese and Spanish. The narrations and captions were made by StoryVoz with `nina`, a free Libra voice that runs on your computer. See [how it was made](examples/three-languages.md).
 
 ## What It Does
 
@@ -277,8 +279,7 @@ StoryVoz/
 │   ├── cafe-video-libra.md    # Worked example: finished video narrated with Libra
 │   ├── curiosity-gemini.md    # Worked example: Short narrated with Google Gemini
 │   ├── own-voice.md           # Worked example: cloning your own voice
-│   ├── three-languages.md     # Worked example: the same video in three languages
-│   └── demo/                  # Before-and-after video shown above
+│   └── three-languages.md     # Worked example: the same video in three languages
 ├── references/                 # 18 focused guides read on demand by the AI assistant
 │   ├── browser.md             # Browser / mobile fallback workflow
 │   ├── checked-narration.md   # Verification, picking takes & retakes
