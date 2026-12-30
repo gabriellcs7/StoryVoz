@@ -1,7 +1,5 @@
 # How to install StoryVoz
 
-[Em português](INSTALAR.md)
-
 The skill follows the open [Agent Skills](https://agentskills.io) standard, used by several AIs. What it can do depends on where you use it:
 
 | | Program on your computer | Website or phone |

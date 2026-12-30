@@ -151,7 +151,7 @@ Download the lightweight **[storyvoz.zip](https://github.com/gabriellcs7/StoryVo
 - **Gemini:** Customize → Skills → Create → Upload *(18+)*. If the zip isn't accepted, extract it and upload the `storyvoz` folder.
 - **Claude:** Plugins → Add → Upload plugin *(with code execution enabled, available on all plans)*.
 
-See [`INSTALL.md`](INSTALL.md) ([Portuguese version](INSTALAR.md)) for full per-tool instructions and troubleshooting.
+See [`INSTALL.md`](INSTALL.md) for full per-tool instructions and troubleshooting.
 
 ---
 
@@ -316,7 +316,6 @@ StoryVoz/
 │   ├── vozes.json              # Metadata for the 4 bundled voices
 │   ├── *.wav                   # 4 Portuguese reference voice samples
 │   └── libra/                  # Metadata & PT/EN preview clips for 8 Libra voices
-├── INSTALAR.md                 # Step-by-step installation guide (Portuguese)
 ├── INSTALL.md                  # Step-by-step installation guide (English)
 ├── SKILL.md                    # Main Agent Skill instructions
 ├── LICENSE                     # MIT License (code only)
