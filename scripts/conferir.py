@@ -84,6 +84,12 @@ def avaliar(texto, palavras, falado=None, idioma="pt"):
         problemas.append(f'pronúncia: ouvi "{ouvido}"')
     nota -= 14 * erro
 
+    # A transcrição põe "?" conforme a entonação e as palavras: é uma pista, não uma certeza.
+    perguntas, ouvidas = (len(re.findall(r"\?+", t)) for t in (texto, ouvido))
+    if ouvidas < perguntas:
+        problemas.append("pergunta: pode ter soado como afirmação")
+        nota -= 0.5
+
     pausado = 0.0
     for atual, proxima in zip(palavras, palavras[1:]):
         pausa = proxima[1] - atual[2]

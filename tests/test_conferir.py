@@ -42,6 +42,11 @@ class ConferirTest(unittest.TestCase):
         self.assertIn("pouco clara", str(avaliar("Conheça a skill.", ouvidas)[1]))
         self.assertEqual(avaliar("Conheça a skill.", ouvidas, "Conheça a isquíl.")[1], [])
 
+    def test_pergunta_que_soa_como_afirmacao(self):
+        self.assertIn("pergunta", str(avaliar("Quer mais?", ouvido("Quer mais."))[1]))
+        self.assertEqual(avaliar("Quer mais?", ouvido("Quer mais?"))[1], [])
+        self.assertEqual(avaliar("Quer mais.", ouvido("Quer mais?"))[1], [])
+
     def test_silencio(self):
         self.assertEqual(avaliar(TEXTO, [])[0], -100.0)
 

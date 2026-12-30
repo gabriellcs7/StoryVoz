@@ -12,7 +12,7 @@ Troque `--padrao` por `--voz "Minha Voz"` para um perfil, ou por `--amostra` e `
 
 1. Separa o roteiro em frases; a pergunta vai junto com a resposta.
 2. Grava cada frase 3 vezes (`--tentativas`), ou até o dobro se nenhuma passar. Enquanto grava uma, já confere a anterior.
-3. Transcreve cada gravação e procura pronúncia diferente, travamento, demora, fala arrastada ou atropelada e palavra pouco clara.
+3. Transcreve cada gravação e procura pronúncia diferente, travamento, demora, fala arrastada ou atropelada, palavra pouco clara e pergunta que soa como afirmação.
 4. Junta as melhores com a mesma pausa e o mesmo volume, perto de -14 LUFS, a referência usada pelas redes.
 
 No Voice Studio, conte com cerca de meio minuto por frase com placa de vídeo, e bem mais sem ela. Avise a pessoa antes de começar.
@@ -48,6 +48,7 @@ Refaça as legendas depois, porque os tempos mudam.
 
 - Linhas com **CONFERIR** ainda têm um defeito medido. Mostre à pessoa. Para pronúncia, use o dicionário ([pronuncia.md](pronuncia.md)) ou reescreva a frase, e refaça só essa frase.
 - **A conferência não garante uma narração perfeita.** A transcrição também erra e não julga se a voz soa natural. Peça sempre para a pessoa ouvir.
+- **"Pergunta: pode ter soado como afirmação"** é uma pista, tirada da pontuação que a transcrição ouviu. Se as versões continuarem assim, mude a frase para a pergunta ficar clara nas palavras, como "Você quer mais?" no lugar de "Quer mais?".
 - Os limites de ritmo foram ajustados em português. Em outros idiomas, trate os avisos de fala arrastada ou atropelada como dica.
 
 ## Requisitos
