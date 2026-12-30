@@ -1,6 +1,6 @@
 # Example: the same video in three languages (fictional café)
 
-The commands in this example were really run, on an 8-second test video. The numbers are the ones that appeared. The result is in the [demo video](demo/demo.mp4).
+The commands in this example were really run, on an 8-second test video. The numbers are the ones that appeared. The result is in the [demo video](https://cdn.jsdelivr.net/gh/gabriellcs7/StoryVoz@main/examples/demo/demo.mp4).
 
 **Request:** "I want this video of my café in English, Portuguese and Spanish, with the same voice."
 

@@ -21,9 +21,9 @@ Supported narration languages: **Portuguese**, **English**, **Spanish**, **Frenc
 
 ## Before and After
 
-[![A phone showing the café video, next to the list of languages: original, English, Portuguese and Spanish](examples/demo/preview.png)](examples/demo/demo.mp4)
+[![A phone showing the café video, next to the list of languages: original, English, Portuguese and Spanish](examples/demo/preview.png)](https://cdn.jsdelivr.net/gh/gabriellcs7/StoryVoz@main/examples/demo/demo.mp4)
 
-**[Watch with sound (28 seconds)](examples/demo/demo.mp4):** first the original clip, with no narration, then the same clip in English, Portuguese and Spanish. The narrations and captions were made by StoryVoz with `nina`, a free Libra voice that runs on your computer. See [how it was made](examples/three-languages.md).
+**[Watch with sound (28 seconds)](https://cdn.jsdelivr.net/gh/gabriellcs7/StoryVoz@main/examples/demo/demo.mp4):** first the original clip, with no narration, then the same clip in English, Portuguese and Spanish. The narrations and captions were made by StoryVoz with `nina`, a free Libra voice that runs on your computer. See [how it was made](examples/three-languages.md).
 
 ## What It Does
 
