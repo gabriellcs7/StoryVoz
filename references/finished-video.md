@@ -22,7 +22,7 @@ Start each line a little after the scene appears, and use what is already writte
 
     python scripts/estimate_duration.py script.txt
 
-Shorten the lines marked **TOO LONG**. The last one isn't measured, because it depends on the length of the video: check it yourself. Then ask for approval of the text.
+In another language, add `--language`. Shorten the lines marked **TOO LONG**. The last one isn't measured, because it depends on the length of the video: check it yourself. Then ask for approval of the text.
 
 ## 3. Record
 

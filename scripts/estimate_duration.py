@@ -38,6 +38,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", help="text file with the script (UTF-8)")
     parser.add_argument("--pace", choices=PACES, default="normal")
+    parser.add_argument("--language", choices=check.NUMBERS, default="pt",
+                        help="used in scripts with times")
     parser.add_argument("--target", type=int, help="desired duration in seconds")
     args = parser.parse_args()
     if args.target is not None and args.target <= 0:
@@ -47,7 +49,7 @@ def main():
     if times:
         for number, (phrase, start, end) in enumerate(
                 zip(text.splitlines(), times, times[1:] + [None]), 1):
-            speech = estimate_speech(phrase, args.pace)
+            speech = estimate_speech(phrase, args.pace, args.language)
             room = ("until the end of the video" if end is None
                     else f"{end - start:.1f}s available")
             warning = "  TOO LONG" if end is not None and speech > end - start else ""
