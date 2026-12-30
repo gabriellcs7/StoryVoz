@@ -61,7 +61,7 @@ class PlaceOnVideoTest(unittest.TestCase):
              "--captions", str(self.folder / "l.srt")],
             capture_output=True, text=True, encoding="utf-8")
 
-    @unittest.skipUnless(shutil.which("ffmpeg"), "precisa do ffmpeg")
+    @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
     def test_creates_the_video_with_and_without_original_sound(self):
         for sound in (True, False):
             with self.subTest(sound=sound):
@@ -73,7 +73,7 @@ class PlaceOnVideoTest(unittest.TestCase):
                 self.assertTrue(has_sound)
                 self.assertIn("00:00:02,", (self.folder / "l.srt").read_text(encoding="utf-8"))
 
-    @unittest.skipUnless(shutil.which("ffmpeg"), "precisa do ffmpeg")
+    @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
     def test_does_not_create_the_video_if_a_line_does_not_fit(self):
         result = self.build_items(False, "[0:00.5] Oi.\n[0:01] Tchau.\n")
         self.assertEqual(result.returncode, 1)
