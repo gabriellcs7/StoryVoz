@@ -39,7 +39,7 @@ class GeminiTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "without audio"):
             gemini.extract_audio('{"steps": []}')
 
-    @unittest.skipUnless(shutil.which("ffmpeg"), "precisa do ffmpeg")
+    @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
     def test_generates_from_request_to_mp3(self):
         sound = io.BytesIO()
         with wave.open(sound, "wb") as file:

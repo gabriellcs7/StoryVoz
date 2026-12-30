@@ -34,7 +34,7 @@ class NarrateTest(unittest.TestCase):
 
         def evaluate(phrase, file):
             score = scores[phrase][file[1] - 1]
-            return score, [] if score >= 0.9 else ["defeito"]
+            return score, [] if score >= 0.9 else ["defect"]
 
         narrate_phrases(list(scores), record, evaluate, minimum, 4,
                         lambda phrase, versions, chosen: done.append(

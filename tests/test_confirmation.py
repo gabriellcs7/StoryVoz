@@ -21,7 +21,7 @@ class ConfirmationTest(unittest.TestCase):
     def test_question_is_shown(self):
         for script, extras in (("generate_audio.py", ["--tool", "voicestudio", "--description", "male"]),
                                ("narrate.py", []),
-                               ("narrate_batch.py", ["--folder", "saidas"]),
+                               ("narrate_batch.py", ["--folder", "outputs"]),
                                ("clone_voice.py", ["--authorized"])):
             with self.subTest(script):
                 result = self.run_script(script, *extras)
